@@ -1,3 +1,4 @@
+import { createReport } from '../src/sim/report';
 import { EMPTY_MISSION, FIRST_MISSION, type MissionConfig } from '../src/data/missions';
 import { SIM_CONFIG } from '../src/data/sim';
 import { STARTING_SQUAD } from '../src/data/soldiers';
@@ -102,6 +103,7 @@ export function testWorld(rows: string[], units: Unit[], zombies: Zombie[] = [],
     zombies,
     shots: [],
     noises: [],
+    report: createReport(units),
     stats: { shotsFired: 0, hits: 0, kills: 0, damageTaken: 0, roundsSpent: 0, objective: 'clear', itemRecovered: false },
     squad: [],
     medkits: null,

@@ -1,3 +1,4 @@
+import type { PublicReport } from '../report';
 import type { RoleId } from '../../data/roles';
 import type { RunNodeKind, RewardKind } from '../../data/run';
 import type { WeaponId } from '../../data/weapons';
@@ -52,6 +53,8 @@ export interface MissionResult {
   itemRecovered: boolean;
   /** Field medkits left after the mission (6f); null = the mission did not track them. */
   medkitsLeft: number | null;
+  /** Detailed report (TASK 7b). Not kept in the saved run state (see reducer). */
+  report?: PublicReport;
 }
 
 export type RunLogEntry =

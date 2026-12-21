@@ -1,3 +1,4 @@
+import { addTimeline } from './report';
 import { isWalkable } from './map';
 import type { ObjectiveState } from './objective';
 import { livingInZone } from './objective';
@@ -55,6 +56,7 @@ export function spawnWave(
     (t) => Math.hypot(t.x - zone.x, t.y - zone.y) >= minDistance && !squadSees(world, tileCenter(t)),
   );
   const pool = good.length > 0 ? good : edge;
+  addTimeline(world, { kind: 'WaveSpawned', value: spawns.reduce((n, g) => n + g.count, 0) });
   for (const group of spawns) {
     for (let i = 0; i < group.count && pool.length > 0; i++) {
       const tile = pool.length > 1 ? pool.splice(world.rng.int(0, pool.length - 1), 1)[0] : pool[0];
