@@ -24,7 +24,7 @@ const PATHS = {
   skull: `<path d="M12 3a7 7 0 0 0-7 7c0 3 1.5 4.5 3 5.5V19h8v-3.5c1.5-1 3-2.5 3-5.5a7 7 0 0 0-7-7z" ${P}/><circle cx="9.5" cy="11" r="1.5" ${F}/><circle cx="14.5" cy="11" r="1.5" ${F}/>`,
   flag: `<path d="M6 21V4M6 4h11l-2 4 2 4H6" ${P}/>`,
   case: `<rect x="3" y="8" width="18" height="12" rx="2" ${P}/><path d="M9 8V5h6v3M3 13h18" ${P}/>`,
-  camp: `<path d="M3 20L12 5l9 15zM12 20v-6" ${P}/>`,
+  camp: `<path d="M3 20L12 5l9 15z" ${P}/><path d="M9.5 20l2.5-5 2.5 5" ${P}/>`,
   cache: `<rect x="4" y="9" width="16" height="11" ${P}/><path d="M3 9l2-4h14l2 4M10 13h4" ${P}/>`,
   soldier: `<circle cx="12" cy="7" r="4" ${P}/><path d="M4 21c0-4 4-7 8-7s8 3 8 7" ${P}/>`,
   kia: `<path d="M6 6l12 12M18 6L6 18" ${P}/>`,

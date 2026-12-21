@@ -2,100 +2,102 @@ import { RUN } from '../../data/run';
 import { t } from '../../i18n/en';
 import { currentNode } from '../../sim/run/reducer';
 import { cacheOptions } from '../../sim/run/rewards';
-import { belowCap, topUpAmmo } from '../../sim/run/roster';
-import type { RunAction, RunState } from '../../sim/run/types';
-import { button, el } from '../dom';
-import { frame } from './runMapScreen';
-import { nodeLabel, squadPanel } from './squadPanel';
+import type { RunState, SoldierState } from '../../sim/run/types';
+import { bar } from '../components/bar';
+import { uiButton } from '../components/button';
+import { el } from '../dom';
+import { formatTime } from '../format/time';
+import { icon } from '../theme/icons';
+import { healPreview } from '../viewmodels/runVM';
+import type { RunDispatch } from './briefingSheet';
+import { runLayout } from './runLayout';
 
-type Dispatch = (a: RunAction) => void;
+const REWARD_ICONS = { ammo: 'ammo', medkits: 'medkit', survivor: 'soldier' } as const;
 
-/** Mission briefing: objective, tier, hostiles, reward, ammo warnings; Start / Back. */
-export function briefingScreen(run: RunState, dispatch: Dispatch): HTMLElement {
-  const node = currentNode(run);
-  const main = el('div', 'run-main');
-  if (!node?.mission) return frame(main, squadPanel(run));
-  const m = node.mission;
-  main.append(el('h2', '', `${t.run.briefing.title}: ${nodeLabel(run, node.id)}`));
-  const rows: [string, string][] = [
-    [t.run.briefing.objective, t.run.objectives[m.objective]],
-    [t.run.map.risk, `${'☠'.repeat(node.risk)}  ${t.run.map.tier(node.tier)}`],
-    [t.run.briefing.hostiles, `${t.run.map.zombies(...m.zombieBand)} ${m.runners > 0 ? t.run.briefing.runners(m.runners) : ''}`],
-  ];
-  if (node.reward) rows.push([t.run.briefing.reward, t.run.rewards[node.reward.kind](node.reward.amount)]);
-  main.append(table(rows));
-  if (node.kind === 'final') main.append(el('p', 'run-note', t.run.briefing.finalText));
-  else {
-    main.append(el('p', 'run-note', t.run.briefing.silentHint(RUN.silentShotsThreshold)));
-    if (m.objective === 'retrieve') main.append(el('p', 'run-note', t.run.briefing.retrieveHint));
-  }
-  // Preview the automatic top-up to warn about soldiers who will start short.
-  const short = topUpAmmo(run.roster, run.reserve.mags).roster.filter(belowCap).map((s) => s.callsign);
-  if (short.length > 0) main.append(el('p', 'run-warning', t.run.briefing.ammoWarning(short.join(', '))));
-  const actions = el('div', 'run-actions');
-  actions.append(
-    button('run-primary', t.run.briefing.start, () => dispatch({ type: 'StartMission' })),
-    button('', t.run.briefing.back, () => dispatch({ type: 'Back' })),
-  );
-  main.append(actions);
-  return frame(main, squadPanel(run));
-}
-
-/** After a successful mission: loot, silent bonus, casualties; Continue to the map. */
-export function resultScreen(run: RunState, dispatch: Dispatch): HTMLElement {
-  const main = el('div', 'run-main');
-  main.append(el('h2', '', t.run.result.title));
+/** Short result screen: only shown when a saved run is resumed right after a mission. */
+export function resultScreen(run: RunState, prev: RunState | null, dispatch: RunDispatch): HTMLElement {
+  const layout = runLayout(run, prev);
+  layout.main.append(el('h2', 'run-title', t.run.result.title));
   const last = run.lastResult;
   if (last) {
     const fallen = run.fallen.filter((f) => last.fallen.includes(f.soldier.id)).map((f) => f.soldier.callsign);
-    const loot = last.reward ? t.run.rewards[last.reward.kind](last.reward.amount) : t.run.result.noLoot;
-    main.append(
+    layout.main.append(
       table([
-        [t.run.result.loot, loot],
-        [t.end.time, `${Math.floor(last.result.durationSeconds / 60)}:${String(Math.floor(last.result.durationSeconds % 60)).padStart(2, '0')}`],
+        [t.run.result.loot, last.reward ? t.run.rewards[last.reward.kind](last.reward.amount) : t.run.result.noLoot],
+        [t.end.time, formatTime(last.result.durationSeconds)],
         [t.end.shots, String(last.result.stats.shots)],
         [t.end.kills, String(last.result.stats.kills)],
         [t.run.result.casualties, fallen.length > 0 ? fallen.join(', ') : t.run.result.none],
       ]),
     );
-    if (last.silent) main.append(el('p', 'run-good', t.run.result.silent));
+    if (last.silent) layout.main.append(el('p', 'run-good', t.run.result.silent));
   }
-  main.append(button('run-primary', t.run.result.continue, () => dispatch({ type: 'Continue' })));
-  return frame(main, squadPanel(run));
+  layout.footer.append(uiButton({ label: t.run.result.continue, variant: 'primary', onPress: () => dispatch({ type: 'Continue' }) }).el);
+  return layout.root;
 }
 
-/** Camp: rest once, spend medkits on soldiers, move on. */
-export function campScreen(run: RunState, dispatch: Dispatch): HTMLElement {
-  const main = el('div', 'run-main');
-  main.append(el('h2', '', t.run.camp.title), el('p', 'run-note', t.run.map.campText));
-  const rest = button('run-primary', run.camp?.rested ? t.run.camp.rested : t.run.camp.rest, () => dispatch({ type: 'CampRest' }));
-  rest.disabled = !!run.camp?.rested;
-  main.append(rest, button('', t.run.camp.continue, () => dispatch({ type: 'Continue' })));
-  const healButton = (s: RunState['roster'][number]) => {
-    const b = button('run-heal', t.run.camp.heal(run.reserve.medkits), () => dispatch({ type: 'CampHeal', soldierId: s.id }));
-    b.disabled = run.reserve.medkits <= 0 || s.hp >= s.maxHp;
-    return b;
+/** Camp: rest once (with the HP preview), spend medkits per soldier (before -> after), move on. */
+export function campScreen(run: RunState, prev: RunState | null, dispatch: RunDispatch): HTMLElement {
+  const C = t.run.ui.camp;
+  const noMedkits = run.reserve.medkits <= 0;
+  const heal = (s: SoldierState) => {
+    const full = s.hp >= s.maxHp;
+    const b = uiButton({
+      label: full ? C.full : C.healPreview(s.hp, healPreview(s)),
+      icon: 'medkit',
+      disabled: full || noMedkits,
+      onPress: () => dispatch({ type: 'CampHeal', soldierId: s.id }),
+      className: 'run-heal',
+    });
+    return b.el;
   };
-  return frame(main, squadPanel(run, healButton));
+  const layout = runLayout(run, prev);
+  layout.main.append(el('h2', 'run-title', t.run.camp.title), el('p', 'run-note', t.run.map.campText));
+  const rest = el('div', 'run-card');
+  const rested = !!run.camp?.rested;
+  rest.append(
+    uiButton({ label: rested ? t.run.camp.rested : t.run.camp.rest, icon: rested ? 'check' : 'camp', disabled: rested, onPress: () => dispatch({ type: 'CampRest' }) }).el,
+    el('p', 'run-note', C.restPreview(Math.round(RUN.campRestHealPct * 100))),
+  );
+  const kits = el('p', noMedkits ? 'run-warning' : 'run-note', noMedkits ? C.noMedkits : C.medkitsLeft(run.reserve.medkits));
+  layout.main.append(rest, kits);
+  const list = el('div', 'run-camp-list');
+  for (const s of run.roster) {
+    const row = el('div', 'run-camp-row');
+    const who = el('div', 'run-camp-who');
+    who.append(el('strong', '', s.callsign), el('span', 'muted', t.roles[s.role].name), bar('hp', s.hp, s.maxHp));
+    row.append(who, heal(s));
+    list.append(row);
+  }
+  layout.main.append(list);
+  layout.footer.append(uiButton({ label: t.run.camp.continue, variant: 'primary', onPress: () => dispatch({ type: 'Continue' }) }).el);
+  return layout.root;
 }
 
-/** Cache: pick one bundle. */
-export function cacheScreen(run: RunState, dispatch: Dispatch): HTMLElement {
+/** Cache: pick one bundle; the survivor bundle is missing (and explained) when the squad is full. */
+export function cacheScreen(run: RunState, prev: RunState | null, dispatch: RunDispatch): HTMLElement {
+  const layout = runLayout(run, prev);
   const node = currentNode(run);
-  const main = el('div', 'run-main');
-  main.append(el('h2', '', t.run.cache.title), el('p', 'run-note', t.run.map.cacheText));
-  const cards = el('div', 'run-layer-nodes');
-  for (const o of node ? cacheOptions(run, node.tier) : []) {
-    const card = button('run-node cache-option', '', () => dispatch({ type: 'CachePick', option: o.kind }));
-    card.append(el('strong', '', t.run.rewardNames[o.kind]), el('span', `chip reward ${o.kind}`, t.run.rewards[o.kind](o.amount)));
+  layout.main.append(el('h2', 'run-title', t.run.cache.title), el('p', 'run-note', t.run.map.cacheText));
+  const cards = el('div', 'run-cache');
+  const options = node ? cacheOptions(run, node.tier) : [];
+  for (const o of options) {
+    const card = el('button', 'run-node run-node--open cache-option');
+    card.type = 'button';
+    const name = el('strong', 'run-node-name');
+    name.append(icon(REWARD_ICONS[o.kind]), document.createTextNode(t.run.rewardNames[o.kind]));
+    card.append(name, el('span', 'run-node-line', t.run.ui.cache.contents[o.kind](o.amount)), el('span', 'ui-chip ui-chip--accent', t.run.rewards[o.kind](o.amount)));
+    card.addEventListener('click', () => dispatch({ type: 'CachePick', option: o.kind }));
     cards.append(card);
   }
-  main.append(cards);
-  return frame(main, squadPanel(run));
+  layout.main.append(cards);
+  if (!options.some((o) => o.kind === 'survivor')) layout.main.append(el('p', 'run-note', t.run.ui.cache.rosterFull(RUN.maxRoster)));
+  layout.footer.remove();
+  return layout.root;
 }
 
 export function table(rows: readonly [string, string][]): HTMLElement {
-  const dl = el('dl', 'end-stats');
-  for (const [k, v] of rows) dl.append(el('dt', '', k), el('dd', '', v));
+  const dl = el('dl', 'run-brief-rows');
+  for (const [k, v] of rows) dl.append(el('dt', '', k), el('dd', 'num', v));
   return dl;
 }

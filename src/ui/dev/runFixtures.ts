@@ -28,7 +28,7 @@ function fakeResult(run: RunState, index: number, s: Script): MissionResult {
       id: x.id,
       hp: Math.max(1, x.hp - s.damage),
       ammo: { loaded: x.ammo.loaded, spare: Math.max(0, x.ammo.spare - (s.shots > 2 ? 1 : 0)) },
-      kills: x.kills + (s.shots > 2 ? 2 : 0),
+      kills: s.shots > 2 ? 2 : 0,
     }));
   const kills = s.shots > 2 ? Math.round(s.shots / 3) : 0;
   return {

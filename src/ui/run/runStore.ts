@@ -1,6 +1,7 @@
 import { RUN } from '../../data/run';
 import { applyRunAction } from '../../sim/run/reducer';
 import type { RunAction, RunLogEntry, RunState } from '../../sim/run/types';
+import type { ArchivedRun } from '../viewmodels/runVM';
 
 /** Result of reading the saved run: a run, nothing, or a save that had to be discarded. */
 export type LoadResult = { run: RunState } | { run: null; discarded: boolean };
@@ -33,20 +34,26 @@ function saveRun(run: RunState): void {
   }
 }
 
-/** Finished runs' logs, newest last, at most RUN.logRuns. */
-export function loadRunLogs(): RunLogEntry[][] {
+/** Finished runs, newest last, at most RUN.logRuns. Older saves stored bare logs (no date). */
+export function loadArchive(): ArchivedRun[] {
   try {
     const raw = localStorage.getItem(RUN.logKey);
-    const logs = raw ? (JSON.parse(raw) as RunLogEntry[][]) : [];
-    return Array.isArray(logs) ? logs : [];
+    const items: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(items)) return [];
+    return items.map((it) => (Array.isArray(it) ? { endedAt: null, log: it as RunLogEntry[] } : (it as ArchivedRun)));
   } catch {
     return [];
   }
 }
 
+/** Finished runs' logs, newest last (for "Copy run log"). */
+export function loadRunLogs(): RunLogEntry[][] {
+  return loadArchive().map((a) => a.log);
+}
+
 function archiveLog(run: RunState): void {
   try {
-    const logs = [...loadRunLogs(), run.log].slice(-RUN.logRuns);
+    const logs = [...loadArchive(), { endedAt: new Date().toISOString(), log: run.log }].slice(-RUN.logRuns);
     localStorage.setItem(RUN.logKey, JSON.stringify(logs));
   } catch {
     // ignore

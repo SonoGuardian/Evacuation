@@ -1,7 +1,7 @@
 import type { RunAction, RunState } from '../../sim/run/types';
 import { createMainMenu } from '../mainMenu';
 import { toast } from '../components/toast';
-import { campScreen, cacheScreen, briefingScreen, resultScreen } from '../run/phaseScreens';
+import { campScreen, cacheScreen, resultScreen } from '../run/phaseScreens';
 import { runEndScreen } from '../run/runEndScreen';
 import { runMapScreen } from '../run/runMapScreen';
 import { RUN_FIXTURES } from './runFixtures';
@@ -15,7 +15,7 @@ import { missionEndScreen } from '../missionEnd/missionEndScreen';
 type Render = (root: HTMLElement, fixture: string | null) => boolean;
 
 const noop = (what: string) => () => toast(`Preview: ${what}`);
-const dispatch = (a: RunAction) => toast(`Preview: ${a.type}`);
+const dispatch = (a: RunAction | RunAction[]) => toast(`Preview: ${(Array.isArray(a) ? a : [a]).map((x) => x.type).join(' + ')}`);
 
 function runScreen(build: (run: RunState) => HTMLElement, fallback: keyof typeof RUN_FIXTURES): Render {
   return (root, fixture) => {
@@ -50,14 +50,14 @@ export const PREVIEW_SCREENS: Record<string, Render> = {
     );
     return true;
   },
-  runMap: runScreen((run) => runMapScreen(run, dispatch, noop('menu')), 'runMap'),
-  briefing: runScreen((run) => briefingScreen(run, dispatch), 'briefing'),
-  result: runScreen((run) => resultScreen(run, dispatch), 'result'),
-  camp: runScreen((run) => campScreen(run, dispatch), 'camp'),
-  cache: runScreen((run) => cacheScreen(run, dispatch), 'cache'),
+  runMap: runScreen((run) => runMapScreen(run, RUN_FIXTURES.briefing(), dispatch, noop('menu')), 'runMap'),
+  briefing: runScreen((run) => runMapScreen(run, null, dispatch, noop('menu')), 'briefing'),
+  result: runScreen((run) => resultScreen(run, null, dispatch), 'result'),
+  camp: runScreen((run) => campScreen(run, null, dispatch), 'camp'),
+  cache: runScreen((run) => cacheScreen(run, null, dispatch), 'cache'),
   runEnd: (root, fixture) => {
     const run = fixture === 'lost' ? RUN_FIXTURES['runEnd-lost']() : RUN_FIXTURES['runEnd-won']();
-    root.replaceChildren(runEndScreen(run, { newRun: noop('new run'), menu: noop('menu') }));
+    root.replaceChildren(runEndScreen(run, { newRun: noop('new run'), sameSeed: noop('same seed'), menu: noop('menu') }));
     return true;
   },
 };
