@@ -44,6 +44,7 @@ export function addZombie(world: World, type: ZombieTypeId, tile: TilePos): Zomb
     attackCooldown: 0,
     repathIn: 0,
     investigate: null,
+    lastAttackTick: null,
   };
   world.zombies.push(zombie);
   return zombie;

@@ -1,4 +1,5 @@
-import { devSpawnZombie, focusFire, holdPosition, moveTo } from '../sim/commands';
+import { nextFireMode } from '../data/fireModes';
+import { devSpawnZombie, focusFire, holdPosition, moveTo, setFireMode } from '../sim/commands';
 import type { SimController } from '../sim/controller';
 import type { TilePos } from '../sim/types';
 import { isAlive } from '../sim/unit';
@@ -46,6 +47,15 @@ export function devPlaceAt(ctx: InputContext, sx: number, sy: number): boolean {
   const type = ctx.dev.placing;
   if (!type) return false;
   ctx.controller.issue(devSpawnZombie(type, screenToTile(ctx, sx, sy)));
+  return true;
+}
+
+/** Cycle Free -> Return -> Hold for the selection, starting from the first selected soldier's mode. */
+export function orderCycleFireMode(controller: SimController, selection: Selection): boolean {
+  const ids = selection.list;
+  const first = controller.world.units.find((u) => u.id === ids[0]);
+  if (!first) return false;
+  controller.issue(setFireMode(ids, nextFireMode(first.fireMode)));
   return true;
 }
 

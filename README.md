@@ -8,6 +8,10 @@ pause with queued orders, 1x/2x speed, camera pan/zoom, and basic combat: soldie
 (line of sight, cover, accuracy curve, limited ammo), Walker zombies chase what they see and attack in
 melee. Fog of war: you only see zombies your soldiers can see. A dev menu spawns zombies for testing.
 
+TASK 4 (in progress): missions have objectives - reach the extraction point (City block), retrieve
+the case and extract (District), or kill everything (City block: sweep); fire discipline (Free /
+Return / Hold).
+
 TASK 3: gunshots make noise that draws zombies; Runner zombies (fast, fragile); mission ends with
 Area clear / Squad lost and stats; main menu with two missions (City block, larger District).
 
@@ -44,6 +48,7 @@ npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 | Select all | A, or the All button | All button |
 | Move | Right click on the ground | Tap the ground |
 | Focus fire | Right click on a zombie | Tap a zombie |
+| Fire mode (Free / Return / Hold) | X, or the Fire button | Fire button |
 | Hold position | H, or the Hold button | Hold button |
 | Pause / resume | Space, or the Pause button | Pause button |
 | Speed 1x/2x | F, or the Speed button | Speed button |

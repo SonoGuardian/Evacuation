@@ -211,6 +211,10 @@ body {
   font-size: 15px;
 }
 
+.squad-callsign {
+  padding-right: 12px;
+}
+
 .squad-name,
 .squad-role {
   font-size: 11px;
@@ -280,6 +284,35 @@ body {
   margin: 2px 0 0;
   font-size: 11px;
   color: var(--muted);
+}
+
+.squad-card {
+  position: relative;
+}
+
+.squad-fire {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.squad-fire[data-mode='return'] {
+  color: var(--amber);
+}
+
+.squad-fire[data-mode='hold'] {
+  color: var(--muted);
+}
+
+.hud-btn.fire[data-mode='return'] {
+  color: var(--amber);
+}
+
+.hud-btn.fire[data-mode='hold'] {
+  color: #8fb0c0;
 }
 
 .squad-card.dead {

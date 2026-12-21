@@ -6,6 +6,10 @@ export const COMBAT = {
   coverReach: 1.6,
   /** Hit chance multiplier when the shooter is walking. */
   movingAccuracyMultiplier: 0.75,
+  /** Return fire: shoot a chasing zombie once it is this close (tiles) to any soldier. */
+  returnFireRange: 5,
+  /** Return fire: also shoot a zombie that hurt a soldier within this many seconds. */
+  returnFireMemorySeconds: 2,
   minHitChance: 0.05,
   maxHitChance: 0.95,
   /** Zombies re-plan their chase path at most this often (seconds). */

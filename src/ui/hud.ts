@@ -1,5 +1,6 @@
+import type { FireMode } from '../data/fireModes';
 import { t } from '../i18n/en';
-import { orderHold, selectAll } from '../input/orders';
+import { orderCycleFireMode, orderHold, selectAll } from '../input/orders';
 import type { DevState } from '../input/devState';
 import type { Selection } from '../input/selection';
 import type { SimController } from '../sim/controller';
@@ -18,6 +19,7 @@ export class Hud {
   private readonly pauseBtn: HTMLButtonElement;
   private readonly speedBtn: HTMLButtonElement;
   private readonly holdBtn: HTMLButtonElement;
+  private readonly fireBtn: HTMLButtonElement;
   private readonly banner: HTMLElement;
   private readonly bannerQueued: HTMLElement;
   private readonly objectiveLine: HTMLElement;
@@ -51,9 +53,12 @@ export class Hud {
     this.squad = new SquadList(controller, selection);
     const actionBar = el('div', 'hud-actions');
     this.holdBtn = button('hold', t.hud.hold, () => orderHold(controller, selection));
+    this.fireBtn = button('fire', t.fireMode.label(t.fireMode.free), () => orderCycleFireMode(controller, selection));
+    this.fireBtn.title = t.fireMode.hint;
     actionBar.append(
       button('all', t.hud.selectAll, () => selectAll(controller, selection)),
       this.holdBtn,
+      this.fireBtn,
     );
     bottom.append(this.squad.root, actionBar);
 
@@ -77,6 +82,10 @@ export class Hud {
     this.pauseBtn.classList.toggle('active', c.paused);
     setText(this.speedBtn, t.hud.speed(c.speed));
     this.holdBtn.disabled = this.selection.selected.size === 0;
+    this.fireBtn.disabled = this.selection.selected.size === 0;
+    const mode = selectionFireMode(c, this.selection);
+    setText(this.fireBtn, t.fireMode.label(mode ? t.fireMode[mode] : t.fireMode.mixed));
+    this.fireBtn.dataset.mode = mode ?? 'mixed';
     this.banner.classList.toggle('hidden', !c.paused);
     const n = c.pendingCommands.length;
     setText(this.bannerQueued, n > 0 ? `${t.hud.queuedOrders(n)} · ${t.hud.ordersOnResume}` : t.hud.ordersOnResume);
@@ -88,4 +97,11 @@ export class Hud {
       this.root.append(createEndScreen(c.world, this.actions));
     }
   }
+}
+
+/** The selection's shared fire mode; null if mixed. With nothing selected, the squad's shared mode. */
+function selectionFireMode(c: SimController, selection: Selection): FireMode | null {
+  const ids = selection.selected.size > 0 ? selection.selected : new Set(c.world.units.map((u) => u.id));
+  const modes = new Set(c.world.units.filter((u) => ids.has(u.id)).map((u) => u.fireMode));
+  return modes.size === 1 ? [...modes][0] : null;
 }

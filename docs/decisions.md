@@ -120,3 +120,56 @@ Simplest-option choices made where the spec left room. Revisit when a later task
 - **One Phaser scene reused** across missions (`scene.start` restarts it); per-mission state is reset
   in `create()`. The DOM HUD is rebuilt per mission.
 - **District map**: 48x32, 4x3 blocks, 14-18 Walkers and 4-5 Runners, spawn distance 13.
+
+## TASK 4
+
+### 4a. Mission objectives
+
+- **Outcomes**: `cleared` (clear objective), `extracted` (reach/retrieve), `failed` (squad dead). Kept
+  `cleared` as-is so the old clear behaviour and its tests are unchanged.
+- **Objective state** lives in `world.objective` (`src/sim/objective.ts`): zone tile, item
+  `{pos, carriedBy}`, `holdTimer`, `searchTimer`, `complete`. It is updated once per tick after movement,
+  then the outcome is checked: squad dead first, then objective complete.
+- **Reach**: every living soldier within `radius` of the zone tile's center for `holdSeconds`.
+  Dead soldiers don't count. The timer resets as soon as one living soldier is outside.
+- **Retrieve - search**: any living soldier within `radius` of the case keeps the search timer running
+  (it doesn't matter which one); the lowest-id soldier in range picks it up when it completes. The timer
+  resets when nobody is in range. Extraction then needs the case carried (so the carrier is alive).
+- **Carrier death**: the case drops at the carrier's position on the next tick and can be picked up again.
+- **Zone placement**: the walkable street tile on a map edge farthest (straight line) from spawn; any
+  walkable edge tile if no street touches an edge. Ties: first in row-major order. Cover props touching
+  the zone radius are removed so the whole squad fits.
+- **Item placement**: random (seeded) interior floor tile at least 10 tiles from spawn; any floor tile at
+  that distance if the map has no interiors. Reachability comes from the generator's connectivity
+  guarantee (tested on 50 seeds).
+- **Quiet-route guarantee** (`src/sim/quietRoute.ts`): a route must exist (8-way moves, no corner cutting,
+  the same moves units make) that stays >= `quietClearance` (3) tiles from every zombie. If not, zombies
+  within 3 tiles of the shortest route are moved to the nearest free walkable tile at least 3.5 tiles
+  from that route; after 5 rounds any remaining offenders are removed. No randomness, so it is
+  deterministic from the seed. **Note:** until 4c adds `idleSight`, zombies still notice soldiers at
+  8 tiles, so a 3-tile quiet route is guaranteed to exist but walking it doesn't guarantee staying
+  unseen yet. 4c makes it a real stealth route.
+- **Generation order**: map -> objective placement (uses RNG for the item) -> zombie spawns -> quiet
+  route fix. Adding the objective changes zombie positions for a given seed compared with TASK 3.
+- **HUD objective line** replaces the hostiles counter: clear shows "Clear the area · Hostiles left N";
+  reach shows "Reach the extraction point" or "Extract 2/4 in zone"; retrieve shows "Retrieve the case
+  0/1", "Searching for the case 40%" while searching, then "Retrieve the case 1/1 · Extract ...".
+- **Render**: zone = faint filled circle + dashed ring + "EXTRACTION" label; case = small brown box with
+  "CASE" label; search and hold progress drawn as an arc. Both are above the fog. A carried case is
+  drawn small at the carrier's shoulder.
+- **Missions**: `block` (reach), `district` (retrieve), `block-clear` (the old kill-all City block,
+  listed third in the menu as "City block: sweep").
+
+### 4b. Fire discipline
+
+- **Modes** in `src/data/fireModes.ts`; per soldier, default `free`. `SetFireMode` command.
+- **Return**: a zombie qualifies if it is chasing (has a soldier target) and is within 5 tiles of any
+  living soldier, or if it hit a soldier in the last 2 s (`lastAttackTick` on zombies). Investigating a
+  noise is not chasing, so return fire doesn't shoot it.
+- **Hold**: no automatic targets at all.
+- **FocusFire** always wins for its target until it dies; after that the mode applies again.
+- **Button**: "Fire: Free / Return / Hold" in the command column (under All and Hold). It cycles from the
+  first selected soldier's mode and applies the next mode to the whole selection; shows "Mixed" when
+  the selection disagrees. With nothing selected it is disabled and shows the squad's shared mode.
+- **Hotkey X** (was free; existing keys: Space, F, H, A, 1-9, Esc, arrows).
+- **Card glyph**: ● free, ◐ return, ○ hold (top-right corner of each squad card).

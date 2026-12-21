@@ -19,6 +19,9 @@ export function applyCommand(world: World, cmd: Command): void {
     case 'FocusFire':
       applyFocus(world, cmd);
       break;
+    case 'SetFireMode':
+      for (const unit of commandedUnits(world, cmd.unitIds)) unit.fireMode = cmd.mode;
+      break;
     case 'DevSpawnZombie':
       addZombie(world, cmd.zombieType, cmd.tile);
       break;

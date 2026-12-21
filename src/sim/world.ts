@@ -82,6 +82,7 @@ export function createWorld(seed: number, mission: MissionConfig, squad: readonl
       cooldown: 0,
       targetId: null,
       focusTargetId: null,
+      fireMode: 'free',
     };
   });
   const world: World = {

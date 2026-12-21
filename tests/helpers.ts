@@ -59,6 +59,7 @@ export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Un
     cooldown: 0,
     targetId: null,
     focusTargetId: null,
+    fireMode: 'free',
     ...over,
   };
 }
@@ -79,6 +80,7 @@ export function makeZombie(id: number, pos: Vec2, over: Partial<Zombie> = {}): Z
     attackCooldown: 0,
     repathIn: 0,
     investigate: null,
+    lastAttackTick: null,
     ...over,
   };
 }

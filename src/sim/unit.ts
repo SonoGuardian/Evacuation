@@ -1,3 +1,4 @@
+import type { FireMode } from '../data/fireModes';
 import type { RoleId } from '../data/roles';
 import type { WeaponId } from '../data/weapons';
 import type { ZombieTypeId } from '../data/zombies';
@@ -46,8 +47,10 @@ export interface Unit extends Combatant {
   cooldown: number;
   /** Enemy currently being shot at (chosen automatically or by FocusFire). */
   targetId: number | null;
-  /** Player-ordered priority target. Cleared when it dies. */
+  /** Player-ordered priority target. Cleared when it dies. Overrides fireMode for that target. */
   focusTargetId: number | null;
+  /** Fire discipline: when the soldier shoots on their own. */
+  fireMode: FireMode;
 }
 
 export interface Zombie extends Combatant {
@@ -60,6 +63,8 @@ export interface Zombie extends Combatant {
   repathIn: number;
   /** Tile of a noise it is walking toward, or null. */
   investigate: TilePos | null;
+  /** Tick of its last successful strike on a soldier (for return fire), or null. */
+  lastAttackTick: number | null;
 }
 
 export function isAlive(c: Combatant): boolean {

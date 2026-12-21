@@ -1,3 +1,4 @@
+import type { FireMode } from '../data/fireModes';
 import type { ZombieTypeId } from '../data/zombies';
 import type { TilePos } from './types';
 
@@ -5,7 +6,14 @@ import type { TilePos } from './types';
  * Every player action is a Command. Input code builds these and hands them to the
  * SimController; only the sim applies them. Future: UseAbility, Retreat.
  */
-export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand | DevCommand;
+export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand | SetFireModeCommand | DevCommand;
+
+/** Fire discipline for the given soldiers (free / return / hold). */
+export interface SetFireModeCommand {
+  type: 'SetFireMode';
+  unitIds: number[];
+  mode: FireMode;
+}
 
 /** Debug commands from the dev menu. They go through the sim like any order, so replays stay exact. */
 export type DevCommand = DevSpawnZombieCommand | DevRefillAmmoCommand;
@@ -60,4 +68,8 @@ export function devSpawnZombie(zombieType: ZombieTypeId, tile: TilePos): DevSpaw
 
 export function devRefillAmmo(unitIds: readonly number[]): DevRefillAmmoCommand {
   return { type: 'DevRefillAmmo', unitIds: [...unitIds] };
+}
+
+export function setFireMode(unitIds: readonly number[], mode: FireMode): SetFireModeCommand {
+  return { type: 'SetFireMode', unitIds: [...unitIds], mode };
 }

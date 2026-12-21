@@ -36,6 +36,7 @@ export function stepZombie(world: World, z: Zombie, dt: number): void {
     z.moveTarget = null;
     if (z.attackCooldown === 0) {
       applyDamage(world, target, def.attackDamage);
+      z.lastAttackTick = world.tick;
       z.attackCooldown = def.attackInterval;
     }
     return;

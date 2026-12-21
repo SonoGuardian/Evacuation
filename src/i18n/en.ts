@@ -27,6 +27,16 @@ export const en = {
     walker: 'Walker',
     runner: 'Runner',
   } satisfies Record<ZombieTypeId, string>,
+  fireMode: {
+    label: (mode: string) => `Fire: ${mode}`,
+    free: 'Free',
+    return: 'Return',
+    hold: 'Hold',
+    mixed: 'Mixed',
+    /** Small glyph on squad cards: full / half / no fire. */
+    glyph: { free: '●', return: '◐', hold: '○' },
+    hint: 'Fire mode (X): Free = shoot any zombie. Return = only zombies attacking the squad. Hold = never on their own.',
+  },
   objective: {
     clear: 'Clear the area',
     reach: 'Reach the extraction point',
@@ -112,13 +122,14 @@ export const en = {
       'Right click to move. Right click a zombie to focus fire.',
       'Right drag or middle drag to pan.',
       'Mouse wheel to zoom. Arrow keys to pan.',
-      'Space: pause. F: speed. H: hold. A: select all. 1-4: select soldier. Esc: clear.',
+      'Space: pause. F: speed. H: hold position. X: fire mode. A: select all. 1-4: select soldier. Esc: clear.',
     ],
     touchTitle: 'Touch',
     touch: [
       'Tap a soldier to select. Tap ground to move. Tap a zombie to focus fire.',
       'Drag with one finger to pan. Pinch with two fingers to zoom.',
       'Use the squad list and the buttons for everything else.',
+      'Fire button: Free (shoot anything) / Return (only attackers) / Hold (never on their own).',
     ],
   },
 } as const;
