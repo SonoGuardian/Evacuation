@@ -7,10 +7,10 @@ import { Selection } from './input/selection';
 import { GameScene, type GameSceneDeps } from './render/GameScene';
 import { PALETTE } from './render/palette';
 import { SimController } from './sim/controller';
-import { seedFromString } from './sim/rng';
 import { createWorld } from './sim/world';
 import { Hud } from './ui/hud';
 import { createMainMenu } from './ui/mainMenu';
+import { randomSeed, urlSeed } from './ui/seed';
 
 const SCENE_KEY = 'game';
 
@@ -38,13 +38,13 @@ export class App {
   boot(): void {
     const params = new URLSearchParams(window.location.search);
     const mission = findMission(params.get('mission') ?? '');
-    if (mission) this.start(mission, readSeed(params) ?? randomSeed());
+    if (mission) this.start(mission, urlSeed(params) ?? randomSeed());
     else this.showMenu();
   }
 
   showMenu(): void {
     this.stopMission();
-    this.menuRoot.replaceChildren(createMainMenu((m) => this.start(m, readSeed() ?? randomSeed())));
+    this.menuRoot.replaceChildren(createMainMenu(urlSeed() ?? randomSeed(), (m, seed) => this.start(m, seed)));
   }
 
   start(mission: MissionConfig, seed: number): void {
@@ -66,15 +66,4 @@ export class App {
     this.hud = null;
     if (this.game.scene.isActive(SCENE_KEY) || this.game.scene.isPaused(SCENE_KEY)) this.game.scene.stop(SCENE_KEY);
   }
-}
-
-function readSeed(params = new URLSearchParams(window.location.search)): number | null {
-  const raw = params.get('seed');
-  if (!raw) return null;
-  return /^\d+$/.test(raw) ? Number(raw) >>> 0 : seedFromString(raw);
-}
-
-/** A fresh map each time from the menu (browser randomness is fine here; the sim stays seeded). */
-function randomSeed(): number {
-  return crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
 }

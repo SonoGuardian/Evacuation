@@ -113,7 +113,8 @@ Simplest-option choices made where the spec left room. Revisit when a later task
 - **Stats** (shots, hits, kills) are counted in the sim; time comes from ticks; casualties from units.
 - **Hostiles left** counter in the HUD, so the player knows the area isn't clear yet. It shows the
   count only, not positions.
-- **Main menu** lists missions from `src/data/missions.ts`. Each start uses a fresh random seed
+- **Main menu** lists missions from `src/data/missions.ts` and has a seed field (pre-filled with a
+  random seed, "New" rolls another, any text works). Originally each start used a fresh random seed
   (chosen in the browser, outside the sim); Restart reuses the same seed. `?mission=` skips the menu,
   `?seed=` fixes the seed. "Quit to menu" is in the Help panel to keep the top bar short on phones.
 - **One Phaser scene reused** across missions (`scene.start` restarts it); per-mission state is reset

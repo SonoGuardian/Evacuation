@@ -389,6 +389,46 @@ body {
   color: var(--muted);
 }
 
+.seed-label {
+  margin-top: 4px;
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.seed-row {
+  display: flex;
+  gap: 8px;
+}
+
+.seed-input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: #0f1214;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* 16px keeps mobile browsers from zooming in on focus */
+  font-variant-numeric: tabular-nums;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.seed-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.seed-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .menu-mission {
   display: flex;
   flex-direction: column;

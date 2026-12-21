@@ -8,6 +8,10 @@ export const en = {
   menu: {
     subtitle: 'Squad tactics in a dead city',
     chooseMission: 'Choose mission',
+    seed: 'Map seed',
+    newSeed: 'New',
+    newSeedHint: 'Roll a new random seed',
+    seedHint: 'Same seed + same mission = same map. Numbers or any text.',
     controls: 'Controls',
     quitToMenu: 'Quit to menu',
   },

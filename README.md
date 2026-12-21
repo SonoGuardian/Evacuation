@@ -22,7 +22,8 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints (usually http://localhost:5173/) and pick a mission in the main menu.
+Open the URL Vite prints (usually http://localhost:5173/) and pick a mission in the main menu. The
+map seed field is pre-filled with a random seed; type your own (numbers or text) or press New.
 URL options: `?mission=block` or `?mission=district` skips the menu; `?seed=123` (or any text) fixes
 the map, otherwise every start gets a new random seed (shown on the end screen).
 
