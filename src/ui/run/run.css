@@ -1,0 +1,282 @@
+/* Run mode screens (map, briefing, camp, cache, result, end). Mobile first. */
+
+.run-screen {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at top, #15191d 0%, #0a0c0e 80%);
+  color: var(--text);
+}
+
+.run-main,
+.run-squad {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.run-main h2 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.run-squad {
+  padding: 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.run-squad h3 {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Wide screens: squad panel on the right. */
+@media (min-width: 760px) {
+  .run-screen {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .run-main {
+    flex: 1;
+  }
+  .run-squad {
+    position: sticky;
+    top: 0;
+    width: 300px;
+    flex: 0 0 300px;
+  }
+}
+
+.run-layer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.run-layer.future,
+.run-layer.past {
+  opacity: 0.5;
+}
+
+.run-layer-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.run-layer-nodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.run-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+button.run-node {
+  cursor: pointer;
+  border-color: #4a5240;
+}
+
+button.run-node:active {
+  background: #262b30;
+}
+
+.run-node.chosen {
+  border-color: var(--accent);
+}
+
+.run-node.final {
+  border-color: var(--amber);
+}
+
+.run-node-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.skulls {
+  color: #b0503e;
+  letter-spacing: 1px;
+}
+
+.run-node-line {
+  font-size: 13px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.chip.reward {
+  color: var(--accent);
+  border-color: #4a5240;
+}
+
+.run-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.run-screen .hud-btn {
+  min-height: var(--touch);
+}
+
+.hud-btn.run-primary {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.hud-btn.run-abandon {
+  color: #d07a5e;
+}
+
+.hud-btn.run-dev {
+  border-color: #5a4a2a;
+  color: var(--amber);
+  font-size: 13px;
+}
+
+.run-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.run-warning {
+  margin: 0;
+  font-size: 13px;
+  color: #d07a5e;
+}
+
+.run-good {
+  margin: 0;
+  color: var(--accent);
+}
+
+.run-soldier {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #1f2327;
+}
+
+.run-soldier .squad-badge {
+  flex: 0 0 auto;
+}
+
+.run-soldier-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.run-soldier-head,
+.run-soldier-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.run-hp {
+  position: relative;
+  height: 14px;
+  border-radius: 3px;
+  background: #23272b;
+  overflow: hidden;
+}
+
+.run-hp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #6f7d55;
+}
+
+.run-hp-text {
+  position: relative;
+  padding-left: 6px;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.run-reserve,
+.run-fallen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.fallen-name {
+  color: #80867f;
+  text-decoration: line-through;
+}
+
+.hud-btn.run-heal {
+  min-width: 96px;
+  font-size: 13px;
+}
+
+.run-end.won h2 {
+  color: var(--accent);
+}
+
+.run-end.lost h2 {
+  color: #d07a5e;
+}
+
+.copy-fallback {
+  width: 100%;
+  min-height: 160px;
+  font: 12px monospace;
+  background: #0c0e10;
+  color: var(--text);
+}
+
+.hud-btn.menu-run strong {
+  color: var(--accent);
+}

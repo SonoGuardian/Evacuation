@@ -1,7 +1,8 @@
 import { nextFireMode } from '../data/fireModes';
 import type { FormationId } from '../data/formations';
+import { getRole } from '../data/roles';
 import { effectiveFireMode, effectiveFormation, effectiveGait } from '../sim/pending';
-import { devSpawnZombie, focusFire, holdPosition, moveTo, setFireMode, setFormation, setGait } from '../sim/commands';
+import { devSpawnZombie, focusFire, holdPosition, moveTo, setFireMode, setFormation, setGait, useMedkit } from '../sim/commands';
 import type { SimController } from '../sim/controller';
 import type { TilePos } from '../sim/types';
 import { isAlive } from '../sim/unit';
@@ -73,6 +74,23 @@ export function orderToggleGait(controller: SimController, selection: Selection)
 /** Set the squad formation (picked from the Formation menu). No-op if it is already the queued one. */
 export function orderFormation(controller: SimController, formation: FormationId): void {
   if (effectiveFormation(controller) !== formation) controller.issue(setFormation(formation));
+}
+
+/** Medic + wounded ally in the selection: the patient (most wounded) and the medic, or null. */
+export function healPair(controller: SimController, selection: Selection): { medicId: number; targetId: number } | null {
+  const units = controller.world.units.filter((u) => isAlive(u) && selection.selected.has(u.id));
+  const medic = units.find((u) => getRole(u.roleId).fieldMedic);
+  if (!medic) return null;
+  const wounded = units.filter((u) => u.id !== medic.id && u.hp < u.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.id - b.id);
+  return wounded[0] ? { medicId: medic.id, targetId: wounded[0].id } : null;
+}
+
+/** Field medkit: the selected medic treats the most wounded selected ally. */
+export function orderHeal(controller: SimController, selection: Selection): boolean {
+  const pair = healPair(controller, selection);
+  if (!pair) return false;
+  controller.issue(useMedkit(pair.medicId, pair.targetId));
+  return true;
 }
 
 export function selectAll(controller: SimController, selection: Selection): void {

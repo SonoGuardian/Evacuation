@@ -1,3 +1,4 @@
+import { enRun } from './enRun';
 import type { WeaponId } from '../data/weapons';
 import type { GameEventType } from '../data/events';
 import type { FormationId } from '../data/formations';
@@ -7,6 +8,7 @@ import type { ZombieTypeId } from '../data/zombies';
 
 /** Every player-facing string. Add a sibling file (e.g. de.ts) with the same shape to translate. */
 export const en = {
+  run: enRun,
   title: 'Evacuation',
   menu: {
     subtitle: 'Squad tactics in a dead city',
@@ -185,7 +187,7 @@ export const en = {
       'Right click to move. Right click a zombie to focus fire.',
       'Right drag or middle drag to pan.',
       'Mouse wheel to zoom. Arrow keys to pan.',
-      'Space: pause. F: speed. H: hold position. X: fire mode. C: sneak. G: formation menu. A: select all. 1-4: select soldier. Esc: clear.',
+      'Space: pause. F: speed. H: hold position. X: fire mode. C: sneak. G: formation menu. E: field medkit. A: select all. 1-4: select soldier. Esc: clear.',
       'With a formation and 2+ soldiers selected, hovering the map shows where each soldier will stand.',
     ],
     touchTitle: 'Touch',
@@ -196,6 +198,7 @@ export const en = {
       'Fire button: Free (shoot anything) / Return (only attackers) / Hold (never on their own).',
       'Move button: Walk or Sneak (half speed, quiet, idle zombies notice you only up close).',
       'Formation button: opens a list; pick how a group lines up on a move order (Free, Column, Line, Wedge).',
+      'Heal button: select the Medic and a wounded soldier; the Medic walks over and uses a medkit (3 s, interrupted by moving or being hit).',
     ],
   },
 } as const;

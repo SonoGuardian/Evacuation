@@ -2,6 +2,8 @@ import { t } from '../i18n/en';
 import { effectiveFireMode, effectiveGait } from '../sim/pending';
 import {
   orderCycleFireMode,
+  healPair,
+  orderHeal,
   orderHold,
   orderToggleGait,
   selectAll,
@@ -32,6 +34,7 @@ export class Hud {
   private readonly fireBtn: ModeButton;
   private readonly gaitBtn: ModeButton;
   private readonly formationMenu: FormationMenu;
+  private readonly healBtn: ModeButton;
   private readonly banner: HTMLElement;
   private readonly bannerQueued: HTMLElement;
   private readonly bannerReason: HTMLElement;
@@ -76,12 +79,14 @@ export class Hud {
     );
     this.gaitBtn = new ModeButton('gait', t.gait.caption, t.gait.hint, () => orderToggleGait(controller, selection));
     this.formationMenu = new FormationMenu(controller);
+    this.healBtn = new ModeButton('heal', t.run.mission.heal, t.run.mission.healHint, () => orderHeal(controller, selection));
     actionBar.append(
       button('all', t.hud.selectAll, () => selectAll(controller, selection)),
       this.holdBtn,
       this.fireBtn.root,
       this.gaitBtn.root,
       this.formationMenu.button.root,
+      this.healBtn.root,
     );
     bottom.append(this.squad.root, actionBar);
 
@@ -112,6 +117,8 @@ export class Hud {
     const gait = shared(this.scope().map((u) => effectiveGait(c, u)));
     this.gaitBtn.set(gait ? t.gait[gait] : t.gait.mixed, gait ?? 'mixed', none);
     this.formationMenu.update();
+    const kits = c.world.medkits;
+    this.healBtn.set(kits === null ? t.run.mission.unlimited : String(kits), 'heal', !healPair(c, this.selection));
     this.banner.classList.toggle('hidden', !c.paused);
     const reason = c.autoPauseReason;
     setText(this.bannerReason, reason ? t.autoPause.banner(eventText(c.world, reason)) : '');

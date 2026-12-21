@@ -7,6 +7,8 @@ import { button, el } from './dom';
 export interface EndScreenActions {
   restart: () => void;
   menu: () => void;
+  /** Run mode: the only way on (no restart, no quit). */
+  continueRun?: () => void;
 }
 
 /** Mission result: cleared or squad lost, with a few numbers and the way out. */
@@ -33,11 +35,9 @@ export function createEndScreen(world: World, actions: EndScreenActions): HTMLEl
   ];
   const table = el('dl', 'end-stats');
   for (const [k, v] of rows) table.append(el('dt', '', k), el('dd', '', v));
-  box.append(
-    table,
-    button('end-btn primary', t.end.restart, actions.restart),
-    button('end-btn', t.end.menu, actions.menu),
-  );
+  box.append(table);
+  if (actions.continueRun) box.append(button('end-btn primary', t.run.mission.continue, actions.continueRun));
+  else box.append(button('end-btn primary', t.end.restart, actions.restart), button('end-btn', t.end.menu, actions.menu));
   root.append(box);
   return root;
 }
