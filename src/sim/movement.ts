@@ -1,11 +1,11 @@
 import { tileCenter } from './types';
-import type { Unit } from './unit';
+import type { Mover } from './unit';
 
 /** Absorbs float drift so a unit lands exactly on the tile center instead of a hair short. */
 const ARRIVE_EPSILON = 1e-6;
 
 /** Advance one unit along its path by `dt` seconds. Overshoot carries into the next path node. */
-export function stepUnitMovement(unit: Unit, dt: number): void {
+export function stepMovement(unit: Mover, dt: number): void {
   let budget = unit.moveSpeed * dt;
   while (budget > 0 && unit.path.length > 0) {
     const target = tileCenter(unit.path[0]);

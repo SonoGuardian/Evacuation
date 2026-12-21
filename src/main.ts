@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CITY_BLOCK_MAP } from './data/maps';
+import { FIRST_MISSION } from './data/missions';
 import { SIM_CONFIG } from './data/sim';
 import { STARTING_SQUAD } from './data/soldiers';
 import { t } from './i18n/en';
@@ -18,7 +18,7 @@ function readSeed(): number {
   return /^\d+$/.test(raw) ? Number(raw) >>> 0 : seedFromString(raw);
 }
 
-const world = createWorld(readSeed(), CITY_BLOCK_MAP, STARTING_SQUAD);
+const world = createWorld(readSeed(), FIRST_MISSION, STARTING_SQUAD);
 const controller = new SimController(world, SIM_CONFIG);
 const selection = new Selection();
 document.title = t.title;

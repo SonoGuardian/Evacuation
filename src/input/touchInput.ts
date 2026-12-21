@@ -1,8 +1,8 @@
 import type Phaser from 'phaser';
 import type { InputContext } from './context';
-import { orderMove } from './orders';
+import { orderAt } from './orders';
 import { unitAt } from './picking';
-import { movedBeyond, pickRadius, screenToTile, screenToTileUnits } from './pointerUtil';
+import { movedBeyond, pickRadius, screenToTileUnits } from './pointerUtil';
 
 interface Point {
   x: number;
@@ -10,7 +10,7 @@ interface Point {
 }
 
 /**
- * Touch scheme: tap soldier = select, tap ground = move, one-finger drag = pan,
+ * Touch scheme: tap soldier = select, tap ground = move, tap zombie = focus fire, one-finger drag = pan,
  * two-finger pinch = zoom + pan. Produces the same Commands as the mouse via ./orders.
  */
 export class TouchInput {
@@ -71,6 +71,6 @@ export class TouchInput {
       else selection.set([unit.id]);
       return;
     }
-    orderMove(controller, selection, screenToTile(this.ctx, sx, sy));
+    orderAt(this.ctx, sx, sy, 0.6);
   }
 }

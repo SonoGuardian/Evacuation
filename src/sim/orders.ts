@@ -1,9 +1,9 @@
-import type { Command, HoldPositionCommand, MoveToCommand } from './commands';
+import type { Command, FocusFireCommand, HoldPositionCommand, MoveToCommand } from './commands';
 import { nearestWalkableTiles } from './map';
 import { findPath } from './pathfinding';
 import { type TilePos, tileOf } from './types';
-import type { Unit } from './unit';
-import { type World, findUnit } from './world';
+import { type Unit, isAlive } from './unit';
+import { type World, findUnit, findZombie } from './world';
 
 /** Apply one command to the world. Called by the SimController at a tick boundary. */
 export function applyCommand(world: World, cmd: Command): void {
@@ -14,6 +14,9 @@ export function applyCommand(world: World, cmd: Command): void {
     case 'HoldPosition':
       applyHold(world, cmd);
       break;
+    case 'FocusFire':
+      applyFocus(world, cmd);
+      break;
   }
 }
 
@@ -21,7 +24,7 @@ function commandedUnits(world: World, ids: readonly number[]): Unit[] {
   const units: Unit[] = [];
   for (const id of ids) {
     const u = findUnit(world, id);
-    if (u && u.hp > 0 && !units.includes(u)) units.push(u);
+    if (u && isAlive(u) && !units.includes(u)) units.push(u);
   }
   return units;
 }
@@ -57,11 +60,17 @@ function applyHold(world: World, cmd: HoldPositionCommand): void {
   }
 }
 
+function applyFocus(world: World, cmd: FocusFireCommand): void {
+  const target = findZombie(world, cmd.targetId);
+  if (!target || !isAlive(target)) return;
+  for (const unit of commandedUnits(world, cmd.unitIds)) unit.focusTargetId = target.id;
+}
+
 /** Tiles other (non-commanded) units stand on or are heading to. */
 function reservedTiles(world: World, commanded: readonly Unit[]): Set<string> {
   const set = new Set<string>();
   for (const u of world.units) {
-    if (commanded.includes(u) || u.hp <= 0) continue;
+    if (commanded.includes(u) || !isAlive(u)) continue;
     set.add(key(u.moveTarget ?? tileOf(u.pos)));
   }
   return set;

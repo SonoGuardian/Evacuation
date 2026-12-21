@@ -1,25 +1,62 @@
 import type { RoleId } from '../data/roles';
+import type { WeaponId } from '../data/weapons';
+import type { ZombieTypeId } from '../data/zombies';
 import type { TilePos, Vec2 } from './types';
 
-/** How a unit behaves when it has no move order. HoldPosition is a stub until combat exists. */
+/** How a unit behaves when it has no move order. HoldPosition is a stub until abilities exist. */
 export type Stance = 'normal' | 'hold';
 
-/**
- * A soldier in the simulation. Plain data only (JSON-serializable).
- * Selection is NOT stored here: it is UI state owned by src/input/.
- */
-export interface Unit {
-  id: number;
-  /** Reference to the SoldierDef in src/data/soldiers.ts (name, callsign). */
-  soldierId: string;
-  roleId: RoleId;
-  hp: number;
-  /** Tiles per second, copied from the role when the unit is created. */
-  moveSpeed: number;
+/** Anything that walks along a tile path. */
+export interface Mover {
   pos: Vec2;
   /** Remaining tiles to walk through, next one first. Empty when idle. */
   path: TilePos[];
-  /** Final destination of the current move order, or null when idle. */
+  /** Final destination of the current move, or null when idle. */
   moveTarget: TilePos | null;
+  /** Tiles per second. */
+  moveSpeed: number;
+}
+
+/** Anything that can be hurt. Ids are unique across soldiers and zombies. */
+export interface Combatant extends Mover {
+  id: number;
+  hp: number;
+  maxHp: number;
+  /** Tick of death, or null while alive. Dead bodies stay in the world (death markers). */
+  diedAt: number | null;
+}
+
+/**
+ * A soldier. Plain data only (JSON-serializable).
+ * Selection is NOT stored here: it is UI state owned by src/input/.
+ */
+export interface Unit extends Combatant {
+  /** Reference to the SoldierDef in src/data/soldiers.ts (name, callsign). */
+  soldierId: string;
+  roleId: RoleId;
   stance: Stance;
+  weaponId: WeaponId;
+  ammo: number;
+  /** Seconds of reload left; 0 when not reloading. */
+  reloadLeft: number;
+  /** Seconds until the weapon can fire again. */
+  cooldown: number;
+  /** Enemy currently being shot at (chosen automatically or by FocusFire). */
+  targetId: number | null;
+  /** Player-ordered priority target. Cleared when it dies. */
+  focusTargetId: number | null;
+}
+
+export interface Zombie extends Combatant {
+  type: ZombieTypeId;
+  /** Soldier being chased, if any. */
+  targetId: number | null;
+  /** Seconds until it can strike again. */
+  attackCooldown: number;
+  /** Seconds until the chase path may be re-planned. */
+  repathIn: number;
+}
+
+export function isAlive(c: Combatant): boolean {
+  return c.diedAt === null;
 }

@@ -4,12 +4,15 @@ import { InputRouter } from '../input/inputRouter';
 import type { Selection } from '../input/selection';
 import type { SimController } from '../sim/controller';
 import { tileCenter } from '../sim/types';
+import { isAlive } from '../sim/unit';
 import { CameraControl } from './camera';
 import { tileToWorld } from './coords';
+import { EffectsView } from './effectsView';
 import { drawMap } from './mapView';
 import { MarkerView } from './markerView';
 import { PALETTE } from './palette';
 import { UnitView } from './unitView';
+import { ZombieView } from './zombieView';
 
 export interface GameSceneDeps {
   controller: SimController;
@@ -20,6 +23,8 @@ export interface GameSceneDeps {
 export class GameScene extends Phaser.Scene {
   private deps!: GameSceneDeps;
   private units!: UnitView;
+  private zombies!: ZombieView;
+  private effects!: EffectsView;
   private markers!: MarkerView;
   private router!: InputRouter;
   private camera!: CameraControl;
@@ -37,7 +42,9 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(PALETTE.background);
     drawMap(this, controller.world.map);
     this.markers = new MarkerView(this);
+    this.zombies = new ZombieView(this);
     this.units = new UnitView(this);
+    this.effects = new EffectsView(this);
     this.camera = new CameraControl(this.cameras.main, controller.world.map);
     this.camera.fit(tileToWorld(tileCenter(controller.world.map.spawn)));
     this.scale.on(Phaser.Scale.Events.RESIZE, () => this.camera.clamp());
@@ -50,8 +57,11 @@ export class GameScene extends Phaser.Scene {
     const { controller, selection } = this.deps;
     controller.advance(delta);
     this.router.update(delta);
-    const units = controller.world.units;
-    this.markers.draw(units, controller.pendingCommands, selection.selected, selection.box);
-    this.units.draw(units, selection.selected);
+    const world = controller.world;
+    selection.retain((id) => world.units.some((u) => u.id === id && isAlive(u)));
+    this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box);
+    this.zombies.draw(world.zombies);
+    this.units.draw(world.units, selection.selected);
+    this.effects.draw(world);
   }
 }

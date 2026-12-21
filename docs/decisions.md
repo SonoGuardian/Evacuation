@@ -48,3 +48,30 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   `@types/node` (dev only, so the architecture test that reads source files type-checks).
 - **Known limitation**: Phaser 3 renders the canvas at CSS resolution, so on high-DPI phones the map
   looks slightly soft. Fine for shapes; revisit with pixel art.
+
+## TASK 2 (combat basics)
+
+- **Soldiers and zombies are separate arrays** (`world.units`, `world.zombies`) sharing a `Combatant`
+  shape. Ids are unique across both (`world.nextId`), so commands can name any target.
+- **Weapons are per role** (`src/data/weapons.ts`): Assault = rifle, Marksman = DMR, Medic = PDW.
+  Shooting range is `min(weapon range, role sight range)`.
+- **Line of sight**: exact grid traversal between unit centers. Walls block; cover and doors don't.
+  A line passing exactly through a corner checks both side tiles, so it can't slip between walls.
+- **Cover**: the target counts as in cover if the line of fire crosses a cover tile within 1.6 tiles of
+  it. It halves hit chance. Only soldiers shoot right now, so cover mostly protects zombies behind cars;
+  it will matter for soldiers once ranged enemies or ability effects exist.
+- **Hit roll**: weapon accuracy, reduced linearly past `falloffStart` (to 60% at max range), x0.5 in
+  cover, x0.75 while walking, clamped to 5..95%. One seeded RNG roll per shot.
+- **Damage** falls off linearly past `falloffStart` to `minDamageFactor` at max range.
+- **Soldiers shoot while moving** (with the penalty). Target choice: FocusFire target if it is visible
+  and in range, otherwise the nearest visible zombie. Focus is kept until the target dies.
+- **Walker**: chases the nearest soldier it can see (sight 8), re-plans its path every 0.5 s, keeps
+  walking to the last seen position when it loses sight, strikes within 1.5 tiles. Idle Walkers stand
+  still until the noise system gives them a reason to move.
+- **Zombies don't block each other** (same as soldiers). Local separation can come later.
+- **Death**: units stay in the world with `diedAt` set; the renderer draws a death marker. Dead soldiers
+  drop out of the selection; their squad card shows KIA.
+- **Tracers** come from a short shot log in the sim (`world.shots`, last 0.5 s). Misses are drawn flying
+  past the target with a deterministic offset; this is cosmetic only.
+- **Tick order**: zombies decide, soldiers shoot, then everyone moves. Matters for determinism.
+- **No win/lose yet**: the mission doesn't end when all zombies or all soldiers are dead.

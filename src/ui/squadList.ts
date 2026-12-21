@@ -3,12 +3,13 @@ import { t } from '../i18n/en';
 import type { Selection } from '../input/selection';
 import { roleColor } from '../render/palette';
 import type { SimController } from '../sim/controller';
-import type { Unit } from '../sim/unit';
+import { type Unit, isAlive } from '../sim/unit';
 import { cssColor, el, setText } from './dom';
 
 interface Card {
   root: HTMLButtonElement;
   status: HTMLElement;
+  hp: HTMLElement;
 }
 
 /** One large card per soldier. Tap = select that soldier (Shift+click adds on desktop). */
@@ -36,7 +37,10 @@ export class SquadList {
       el('span', 'squad-role', t.roles[u.roleId].name),
     );
     const status = el('span', 'squad-status');
-    text.append(status);
+    const hpBar = el('span', 'squad-hp');
+    const hp = el('span', 'squad-hp-fill');
+    hpBar.append(hp);
+    text.append(status, hpBar);
     root.append(badge, text);
     root.addEventListener('pointerdown', (e) => e.preventDefault());
     root.addEventListener('click', (e) => {
@@ -45,7 +49,7 @@ export class SquadList {
       root.blur();
     });
     this.root.append(root);
-    this.cards.set(u.id, { root, status });
+    this.cards.set(u.id, { root, status, hp });
   }
 
   update(): void {
@@ -55,13 +59,20 @@ export class SquadList {
       const card = this.cards.get(u.id);
       if (!card) continue;
       card.root.classList.toggle('selected', this.selection.has(u.id));
+      card.root.classList.toggle('dead', !isAlive(u));
+      card.root.disabled = !isAlive(u);
       setText(card.status, statusText(u, queued.has(u.id)));
+      const width = `${Math.round((100 * u.hp) / u.maxHp)}%`;
+      if (card.hp.style.width !== width) card.hp.style.width = width;
     }
   }
 }
 
 function statusText(u: Unit, queued: boolean): string {
+  if (!isAlive(u)) return t.status.dead;
   if (queued) return t.status.queued;
+  if (u.reloadLeft > 0) return t.status.reloading;
+  if (u.targetId !== null) return t.status.engaging;
   if (u.moveTarget) return t.status.moving;
   if (u.stance === 'hold') return t.stance.hold;
   return t.status.idle;

@@ -1,16 +1,16 @@
 import type Phaser from 'phaser';
 import { RENDER_CONFIG } from '../render/config';
 import type { InputContext } from './context';
-import { orderMove } from './orders';
+import { orderAt } from './orders';
 import { unitAt, unitsInRect } from './picking';
-import { movedBeyond, pickRadius, screenToTile, screenToTileUnits } from './pointerUtil';
+import { movedBeyond, pickRadius, screenToTileUnits } from './pointerUtil';
 
 type Drag =
   | { kind: 'select'; sx: number; sy: number; boxing: boolean }
   | { kind: 'pan'; sx: number; sy: number; lastX: number; lastY: number; moved: boolean };
 
 /**
- * Desktop scheme: left click / box select, right click = move, right or middle drag = pan,
+ * Desktop scheme: left click / box select, right click = move (or focus fire on a zombie), right or middle drag = pan,
  * wheel = zoom. Produces the same Commands as touch via ./orders.
  */
 export class MouseInput {
@@ -54,7 +54,7 @@ export class MouseInput {
       if (d.boxing) this.finishBox(d.sx, d.sy, p.x, p.y, shift);
       else this.click(p.x, p.y, shift);
     } else if (!d.moved && p.button === 2) {
-      orderMove(this.ctx.controller, this.ctx.selection, screenToTile(this.ctx, p.x, p.y));
+      orderAt(this.ctx, p.x, p.y, 0.5);
     }
   }
 

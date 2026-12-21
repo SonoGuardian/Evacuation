@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import type { Command } from '../sim/commands';
 import type { TilePos } from '../sim/types';
-import type { Unit } from '../sim/unit';
+import { type Unit, isAlive } from '../sim/unit';
+import { type World, findZombie } from '../sim/world';
 import { RENDER_CONFIG } from './config';
 import { tileToWorld } from './coords';
 import { PALETTE } from './palette';
@@ -15,7 +16,7 @@ export interface BoxRect {
   y2: number;
 }
 
-/** Order markers (active paths and queued orders) and the selection box. */
+/** Order markers (active paths, queued orders, focus targets) and the selection box. */
 export class MarkerView {
   private readonly g: Phaser.GameObjects.Graphics;
 
@@ -23,16 +24,12 @@ export class MarkerView {
     this.g = scene.add.graphics().setDepth(10);
   }
 
-  draw(
-    units: readonly Unit[],
-    pending: readonly Command[],
-    selected: ReadonlySet<number>,
-    box: BoxRect | null,
-  ): void {
+  draw(world: World, pending: readonly Command[], selected: ReadonlySet<number>, box: BoxRect | null): void {
     const g = this.g;
     g.clear();
     const queued = queuedTargets(pending);
-    for (const u of units) {
+    for (const u of world.units) {
+      if (!isAlive(u)) continue;
       const alpha = selected.has(u.id) ? 0.85 : 0.4;
       const q = queued.get(u.id);
       if (q !== undefined) {
@@ -41,6 +38,7 @@ export class MarkerView {
         this.drawPath(u, alpha);
       }
     }
+    this.drawFocus(world, pending, selected);
     if (box) {
       const x = Math.min(box.x1, box.x2);
       const y = Math.min(box.y1, box.y2);
@@ -48,6 +46,34 @@ export class MarkerView {
       const h = Math.abs(box.y2 - box.y1);
       g.fillStyle(PALETTE.boxFill, 0.08).fillRect(x, y, w, h);
       g.lineStyle(1.5, PALETTE.boxFill, 0.7).strokeRect(x, y, w, h);
+    }
+  }
+
+  /** Brackets around focus targets of selected soldiers (red), and queued focus orders (amber). */
+  private drawFocus(world: World, pending: readonly Command[], selected: ReadonlySet<number>): void {
+    const active = new Set<number>();
+    for (const u of world.units) {
+      if (isAlive(u) && selected.has(u.id) && u.focusTargetId !== null) active.add(u.focusTargetId);
+    }
+    const queued = new Set<number>();
+    for (const cmd of pending) if (cmd.type === 'FocusFire') queued.add(cmd.targetId);
+    for (const id of queued) this.brackets(world, id, PALETTE.queuedLine);
+    for (const id of active) if (!queued.has(id)) this.brackets(world, id, PALETTE.focus);
+  }
+
+  private brackets(world: World, zombieId: number, color: number): void {
+    const z = findZombie(world, zombieId);
+    if (!z || !isAlive(z)) return;
+    const p = tileToWorld(z.pos);
+    const s = T * 0.5;
+    const k = T * 0.18;
+    const g = this.g;
+    g.lineStyle(2, color, 0.95);
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const cx = p.x + sx * s;
+      const cy = p.y + sy * s;
+      g.lineBetween(cx, cy, cx - sx * k, cy);
+      g.lineBetween(cx, cy, cx, cy - sy * k);
     }
   }
 
@@ -87,6 +113,7 @@ export class MarkerView {
 function queuedTargets(pending: readonly Command[]): Map<number, TilePos | null> {
   const map = new Map<number, TilePos | null>();
   for (const cmd of pending) {
+    if (cmd.type === 'FocusFire') continue;
     for (const id of cmd.unitIds) map.set(id, cmd.type === 'MoveTo' ? cmd.target : null);
   }
   return map;

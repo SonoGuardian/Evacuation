@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
 import { t } from '../i18n/en';
-import type { Unit } from '../sim/unit';
+import { type Unit, isAlive } from '../sim/unit';
 import { RENDER_CONFIG } from './config';
 import { tileToWorld } from './coords';
 import { PALETTE, roleColor } from './palette';
 
 const T = RENDER_CONFIG.tileSize;
 
-/** Draws units as colored circles with their role letter. Reads unit state only. */
+/** Draws soldiers as colored circles with their role letter. Reads unit state only. */
 export class UnitView {
   private readonly g: Phaser.GameObjects.Graphics;
   private readonly labels = new Map<number, Phaser.GameObjects.Text>();
@@ -22,6 +22,15 @@ export class UnitView {
     const r = RENDER_CONFIG.unitRadius * T;
     for (const u of units) {
       const p = tileToWorld(u.pos);
+      const label = this.label(u).setPosition(p.x, p.y);
+      if (!isAlive(u)) {
+        // Fallen soldier: grey body with a dark cross. Stays where they fell.
+        g.fillStyle(PALETTE.deadSoldier, 0.8).fillCircle(p.x, p.y, r);
+        g.lineStyle(3, PALETTE.deadMark).lineBetween(p.x - r * 0.6, p.y - r * 0.6, p.x + r * 0.6, p.y + r * 0.6);
+        g.lineBetween(p.x - r * 0.6, p.y + r * 0.6, p.x + r * 0.6, p.y - r * 0.6);
+        label.setVisible(false);
+        continue;
+      }
       if (selected.has(u.id)) {
         g.lineStyle(3, PALETTE.selection, 0.95).strokeCircle(p.x, p.y, r + 5);
       }
@@ -31,7 +40,6 @@ export class UnitView {
       if (u.stance === 'hold') {
         g.lineStyle(2, PALETTE.hold, 0.9).strokeRect(p.x - r - 3, p.y - r - 3, (r + 3) * 2, (r + 3) * 2);
       }
-      this.label(u).setPosition(p.x, p.y);
     }
   }
 

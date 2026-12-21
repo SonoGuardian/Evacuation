@@ -5,20 +5,13 @@ import { SimController } from '../src/sim/controller';
 import { isWalkable } from '../src/sim/map';
 import { tileOf } from '../src/sim/types';
 import type { World } from '../src/sim/world';
-import { asciiMap, makeController, runTicks } from './helpers';
+import { asciiMap, makeController, makeSoldier, runTicks, testWorld } from './helpers';
 
 function corridorWorld(): World {
-  const map = asciiMap(['..........', '..........', '..........']);
-  return {
-    seed: 0,
-    tick: 0,
-    map,
-    rng: { state: 0 } as World['rng'],
-    units: [
-      { id: 1, soldierId: 'a', roleId: 'assault', hp: 100, moveSpeed: 2, pos: { x: 0.5, y: 1.5 }, path: [], moveTarget: null, stance: 'normal' },
-      { id: 2, soldierId: 'b', roleId: 'medic', hp: 100, moveSpeed: 2, pos: { x: 0.5, y: 0.5 }, path: [], moveTarget: null, stance: 'normal' },
-    ],
-  };
+  return testWorld(
+    ['..........', '..........', '..........'],
+    [makeSoldier(1, { x: 0.5, y: 1.5 }), makeSoldier(2, { x: 0.5, y: 0.5 }, { roleId: 'medic', moveSpeed: 2 })],
+  );
 }
 
 describe('movement', () => {

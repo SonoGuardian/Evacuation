@@ -1,7 +1,8 @@
+import type { WeaponId } from './weapons';
+
 /**
  * Unit roles. Plain data: adding a role should only need a new entry here
  * (plus its display name in src/i18n/en.ts and a color in src/render/palette.ts).
- * Combat-related numbers are placeholders until combat exists.
  */
 export type RoleId = 'assault' | 'marksman' | 'medic';
 
@@ -10,16 +11,15 @@ export interface RoleDef {
   maxHp: number;
   /** Movement speed in tiles per second. */
   moveSpeed: number;
-  /** Placeholder 0..1 base hit chance. Unused until combat. */
-  accuracy: number;
-  /** Placeholder sight range in tiles. Unused until line of sight. */
+  /** How far the soldier can spot enemies, in tiles (also capped by weapon range for shooting). */
   sightRange: number;
+  weaponId: WeaponId;
 }
 
 export const ROLES: Record<RoleId, RoleDef> = {
-  assault: { id: 'assault', maxHp: 100, moveSpeed: 3.2, accuracy: 0.6, sightRange: 9 },
-  marksman: { id: 'marksman', maxHp: 80, moveSpeed: 2.8, accuracy: 0.85, sightRange: 14 },
-  medic: { id: 'medic', maxHp: 90, moveSpeed: 3.0, accuracy: 0.5, sightRange: 8 },
+  assault: { id: 'assault', maxHp: 100, moveSpeed: 3.2, sightRange: 10, weaponId: 'rifle' },
+  marksman: { id: 'marksman', maxHp: 80, moveSpeed: 2.8, sightRange: 14, weaponId: 'dmr' },
+  medic: { id: 'medic', maxHp: 90, moveSpeed: 3.0, sightRange: 9, weaponId: 'pdw' },
 };
 
 export function getRole(id: RoleId): RoleDef {
