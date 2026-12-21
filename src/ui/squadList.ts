@@ -1,5 +1,6 @@
 import { findSoldier } from '../data/soldiers';
 import { t } from '../i18n/en';
+import { effectiveFireMode } from '../sim/pending';
 import type { Selection } from '../input/selection';
 import { roleColor } from '../render/palette';
 import type { SimController } from '../sim/controller';
@@ -76,9 +77,10 @@ export class SquadList {
       card.root.classList.toggle('dead', !isAlive(u));
       card.root.disabled = !isAlive(u);
       setText(card.status, statusText(u, queued.has(u.id)));
-      setText(card.fire, isAlive(u) ? t.fireMode.glyph[u.fireMode] : '');
-      card.fire.dataset.mode = u.fireMode;
-      card.fire.title = t.fireMode.label(t.fireMode[u.fireMode]);
+      const mode = effectiveFireMode(this.controller, u);
+      setText(card.fire, isAlive(u) ? t.fireMode.glyph[mode] : '');
+      card.fire.dataset.mode = mode;
+      card.fire.title = t.fireMode.label(t.fireMode[mode]);
       setText(card.ammoText, isAlive(u) ? t.ammo(u.ammo, u.spareMags) : '');
       setText(card.magsLabel, isAlive(u) ? t.magsLabel(u.spareMags) : '');
       card.ammo.classList.toggle('low', u.ammo === 0 || (u.spareMags === 0 && u.ammo < 10));

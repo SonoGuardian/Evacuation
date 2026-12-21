@@ -8,9 +8,16 @@ pause with queued orders, 1x/2x speed, camera pan/zoom, and basic combat: soldie
 (line of sight, cover, accuracy curve, limited ammo), Walker zombies chase what they see and attack in
 melee. Fog of war: you only see zombies your soldiers can see. A dev menu spawns zombies for testing.
 
-TASK 4 (in progress): missions have objectives - reach the extraction point (City block), retrieve
-the case and extract (District), or kill everything (City block: sweep); fire discipline (Free /
-Return / Hold).
+TASK 4: missions have objectives - reach the extraction point (City block), retrieve the case and
+extract (District), or kill everything (City block: sweep). Fire discipline (Free / Return / Hold),
+sneaking (half speed, quiet footsteps, idle zombies notice you only up close), squad formations
+(Column / Line / Wedge, the group arrives together), an event log, auto-pause on important events,
+and "last seen" markers for zombies that left your view. Every mission can be finished without a shot.
+
+Missions:
+- **City block**: reach the extraction point at the map edge.
+- **District** (larger): find the case inside a building, then reach extraction with it.
+- **City block: sweep**: kill every zombie.
 
 TASK 3: gunshots make noise that draws zombies; Runner zombies (fast, fragile); mission ends with
 Area clear / Squad lost and stats; main menu with two missions (City block, larger District).
@@ -49,14 +56,20 @@ npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 | Move | Right click on the ground | Tap the ground |
 | Focus fire | Right click on a zombie | Tap a zombie |
 | Fire mode (Free / Return / Hold) | X, or the Fire button | Fire button |
+| Walk / Sneak | C, or the Move button | Move button |
+| Formation (Free / Column / Line / Wedge) | G, or the Formation button (preview on hover) | Formation button |
 | Hold position | H, or the Hold button | Hold button |
 | Pause / resume | Space, or the Pause button | Pause button |
 | Speed 1x/2x | F, or the Speed button | Speed button |
-| Dev tools | Dev button (spawn Walker, reveal map, refill ammo) | Dev button |
+| Auto-pause settings | Help panel checkboxes (saved in the browser) | Help panel |
+| Jump to auto-pause reason | Show button in the paused banner | Show button |
+| Dev tools | Dev button (spawn zombies, reveal map, refill ammo, teleport to extraction, complete objective) | Dev button |
 | Pan | Right or middle drag, arrow keys | One-finger drag |
 | Zoom | Mouse wheel | Pinch |
 
-Orders given while paused are shown as dashed amber lines and execute when you resume.
+Orders given while paused are shown as dashed amber lines (to each soldier's formation slot) and
+execute when you resume. By default the game auto-pauses on first contact with a zombie (at most once
+every 5 s), when a soldier goes down, and when a soldier runs out of ammo.
 
 ## Deploy (GitHub Pages)
 

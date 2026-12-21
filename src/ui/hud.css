@@ -140,6 +140,7 @@ body {
 
 .hud-btn.banner-show {
   margin-top: 4px;
+  pointer-events: auto;
   min-height: var(--touch);
   font-size: 14px;
 }

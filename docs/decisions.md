@@ -142,13 +142,15 @@ Simplest-option choices made where the spec left room. Revisit when a later task
 - **Item placement**: random (seeded) interior floor tile at least 10 tiles from spawn; any floor tile at
   that distance if the map has no interiors. Reachability comes from the generator's connectivity
   guarantee (tested on 50 seeds).
-- **Quiet-route guarantee** (`src/sim/quietRoute.ts`): a route must exist (8-way moves, no corner cutting,
-  the same moves units make) that stays >= `quietClearance` (3) tiles from every zombie. If not, zombies
-  within 3 tiles of the shortest route are moved to the nearest free walkable tile at least 3.5 tiles
-  from that route; after 5 rounds any remaining offenders are removed. No randomness, so it is
-  deterministic from the seed. **Note:** until 4c adds `idleSight`, zombies still notice soldiers at
-  8 tiles, so a 3-tile quiet route is guaranteed to exist but walking it doesn't guarantee staying
-  unseen yet. 4c makes it a real stealth route.
+- **Quiet-route guarantee** (`src/sim/quietRoute.ts`): the *shortest* route spawn -> (case ->)
+  extraction must stay >= `quietClearance` tiles from every zombie (stricter than the spec's "some route
+  exists": the 4c playtest showed squads take the shortest route, not an arbitrary quiet one). Zombies
+  too close are moved to the nearest free walkable tile at least clearance + 0.5 from that route; after
+  5 rounds any remaining offenders are removed. No randomness, so it is deterministic from the seed.
+  `quietClearance` is **4**, not 3: sneaking Runner idle detection is 2.5 tiles and a 4-soldier group
+  spreads about a tile off the route. `tests/quietRun.test.ts` plays every block and district seed 1-20
+  with sneak + Hold in 6-tile legs along the route and requires extraction with zero shots (60 seeds
+  also passed during development).
 - **Generation order**: map -> objective placement (uses RNG for the item) -> zombie spawns -> quiet
   route fix. Adding the objective changes zombie positions for a given seed compared with TASK 3.
 - **HUD objective line** replaces the hostiles counter: clear shows "Clear the area · Hostiles left N";
@@ -173,3 +175,75 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   the selection disagrees. With nothing selected it is disabled and shows the squad's shared mode.
 - **Hotkey X** (was free; existing keys: Space, F, H, A, 1-9, Esc, arrows).
 - **Card glyph**: ● free, ◐ return, ○ hold (top-right corner of each squad card).
+
+### 4c. Gait and footstep noise
+
+- **Gait** per soldier (`walk` default, `sneak`), data in `src/data/noise.ts`. `SetGait` command.
+  Effective speed = role speed x gait speed factor x formation factor (`unitSpeed`).
+- **Footsteps**: a moving soldier makes a sound every 0.4 s (first one the tick it starts moving) through
+  the same `emitNoise` as gunshots, with `kind: 'step'`. Footsteps are not stored in `world.noises`
+  (that log only feeds the renderer's gunshot rings), so they never draw.
+- **Idle vs alerted**: a zombie is idle when it is neither chasing nor investigating a sound. Idle zombies
+  notice a soldier within `idleSight x gait.detectionFactor` (Walker 4, Runner 5; halved when sneaking);
+  alerted ones use the full `sightRange`. LOS is always required. A zombie that loses its target and
+  finishes its path becomes idle again.
+- **Existing tests**: three chase tests started zombies at 7-9 tiles and relied on 8-tile idle sight;
+  they now start the zombie already alerted (`targetId` set). Their intent (chase speed, return fire)
+  is unchanged.
+- **Render**: sneaking soldiers are drawn 15% smaller with a darker shade.
+- **Button**: "Move: Walk / Sneak" (hotkey C, was free). Shows the selection's gait or "Mixed".
+- **Queued settings**: fire mode, gait and formation buttons read the value *including orders queued
+  during pause* (`src/sim/pending.ts`), so pressing X twice while paused goes Free -> Return -> Hold
+  (in 4b it would have queued Return twice).
+
+### 4d. Formations
+
+- **Slots** in `src/data/formations.ts` (8 per formation, so a larger roster still fits). Facing =
+  squad centroid -> target, snapped to 8 directions. Diagonal facings use the unnormalized grid
+  diagonal (1,1) so rounded slots never collide (tested for all formations and facings).
+- **Role order** (`slotPriority`): column = Assault, Medic, Marksman; line = Assault, Marksman, Medic;
+  wedge = Assault, Medic, Marksman. Ties go to the lowest id; the "lowest total distance" tie-break
+  from the spec was dropped (id order is simpler and already deterministic).
+- **Snapping**: each slot takes the nearest free tile among the first ~12 per unit walkable tiles found
+  by BFS from the target. Because the BFS walks from the target, a slot behind a wall snaps to the near
+  side instead of a tile inside the next building.
+- **Synchronized arrival**: per-order speed factor = this unit's travel time / the slowest unit's travel
+  time (path length / own speed incl. gait), clamped to 0.6..1. This uses time rather than raw path
+  length because roles have different speeds. Reset to 1 on arrival or on any new move order.
+- **Single-unit moves** ignore the formation. `free` keeps the old spread-around-the-target behaviour.
+- **Preview**: on desktop, hovering the map with 2+ soldiers selected and a formation active draws faint
+  circles where each soldier would stand. **No preview on touch** (no hover; a long-press-drag gesture
+  would conflict with panning) - queued orders during pause still show each slot.
+- **Button**: "Formation: Free / Column / Line / Wedge" (hotkey G); a squad setting, enabled without a
+  selection.
+
+### 4e. Information under fog
+
+- **Events** (`src/sim/events.ts`): ring buffer of 32 in `world.events`, each with a running `seq`.
+  Contact = first time any soldier sees a zombie (`spotted` flag on zombies, so once per zombie, also for
+  dev spawns). OutOfAmmo once per soldier (reset by the dev refill). ObjectiveReady = "everyone is in the
+  zone and the hold countdown started" (for reach missions all other conditions are always met, so this
+  is the useful moment); it can fire again if the countdown breaks. The optional `Noise` event was
+  skipped: footsteps would flood the log.
+- **Auto-pause** is decided by a pure function (`checkAutoPause`) and applied by the SimController right
+  after the tick that produced the event (remaining ticks of that frame are dropped). Defaults: Contact,
+  SoldierDown, OutOfAmmo on; SoldierHit, ItemPickedUp, ObjectiveReady off. Contact cooldown 5 s of sim
+  time. Tests and replays run with auto-pause off (`controller.autoPause = null`).
+- **Settings**: checkboxes in the Help panel (in game and in the main menu), saved in `localStorage`,
+  silently ignored if storage is unavailable.
+- **Banner**: the paused banner adds "Auto-paused: <event>" and a Show button that centers the camera on
+  the zombie (Contact) or the soldier.
+- **Event log**: last 4 lines under the objective line, each hidden 8 s of *sim* time after its event (so
+  they stay while paused). Narrow screens show only the newest line.
+- **Ghosts** (`src/render/ghosts.ts`, not sim): a living zombie that leaves vision leaves a dashed "?"
+  marker at the position where it vanished (its first unseen tick: using the last *seen* tile would
+  remove the ghost at once, because that tile is still in view). Removed when it is seen again, its tile
+  is seen without it, or after 20 s of sim time. Zombies killed in view leave none. Not clickable.
+- **Hostiles left** is shown only in clear missions (part of the objective line since 4a).
+
+### 4f. Dev tools
+
+- `DevTeleport` (squad to free tiles around the extraction zone) and `DevCompleteObjective` (marks the
+  objective done; in retrieve missions the first living soldier gets the case, so the end screen shows it
+  recovered). Both are sim Commands, like the other dev tools, so replays stay exact.
+
