@@ -76,6 +76,7 @@ export function makeZombie(id: number, pos: Vec2, over: Partial<Zombie> = {}): Z
     targetId: null,
     attackCooldown: 0,
     repathIn: 0,
+    investigate: null,
     ...over,
   };
 }
@@ -89,6 +90,10 @@ export function testWorld(rows: string[], units: Unit[], zombies: Zombie[] = [],
     units,
     zombies,
     shots: [],
+    noises: [],
+    stats: { shotsFired: 0, hits: 0, kills: 0 },
+    outcome: null,
+    missionId: 'test',
     nextId: 1000,
     rng: new Rng(seed),
   };

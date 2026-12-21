@@ -9,9 +9,10 @@ export const RENDER_CONFIG = {
   /** Fraction of the screen the map fills on start. */
   fitMargin: 0.92,
   unitRadius: 0.36, // in tiles
-  zombieRadius: 0.32, // in tiles
   /** How long a tracer stays visible, in sim ticks. */
   tracerTicks: 4,
+  /** How long a gunshot noise ring is shown, in sim ticks. */
+  noiseRingTicks: 16,
   /** Minimum pick radius in screen pixels (half of a 44px touch target). */
   minPickRadiusPx: 22,
   keyboardPanSpeed: 600, // screen px per second

@@ -2,7 +2,7 @@ import { COMBAT } from '../data/combat';
 import { stepMovement } from './movement';
 import { stepSoldierCombat } from './soldierAi';
 import { isAlive } from './unit';
-import type { World } from './world';
+import type { MissionOutcome, World } from './world';
 import { stepZombie } from './zombieAi';
 
 /**
@@ -14,7 +14,18 @@ export function stepWorld(world: World, dt: number): void {
   for (const u of world.units) if (isAlive(u)) stepSoldierCombat(world, u, dt);
   for (const z of world.zombies) if (isAlive(z)) stepMovement(z, dt);
   for (const u of world.units) if (isAlive(u)) stepMovement(u, dt);
-  const keepTicks = Math.round(COMBAT.shotLogSeconds / dt);
-  world.shots = world.shots.filter((s) => world.tick - s.tick < keepTicks);
+  const keepShots = Math.round(COMBAT.shotLogSeconds / dt);
+  const keepNoise = Math.round(COMBAT.noiseLogSeconds / dt);
+  world.shots = world.shots.filter((s) => world.tick - s.tick < keepShots);
+  world.noises = world.noises.filter((n) => world.tick - n.tick < keepNoise);
+  world.outcome = checkOutcome(world);
   world.tick++;
+}
+
+/** Squad dead = failed (checked first); every zombie dead = cleared. Empty missions never end. */
+export function checkOutcome(world: World): MissionOutcome | null {
+  if (world.outcome) return world.outcome;
+  if (world.units.length > 0 && !world.units.some(isAlive)) return 'failed';
+  if (world.zombies.length > 0 && !world.zombies.some(isAlive)) return 'cleared';
+  return null;
 }

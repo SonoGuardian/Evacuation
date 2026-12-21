@@ -3,7 +3,7 @@ import { type Combatant, isAlive } from '../sim/unit';
 import type { World } from '../sim/world';
 import { RENDER_CONFIG } from './config';
 import { tileToWorld } from './coords';
-import { PALETTE } from './palette';
+import { PALETTE, ZOMBIE_STYLES } from './palette';
 
 const T = RENDER_CONFIG.tileSize;
 
@@ -23,13 +23,20 @@ export class EffectsView {
     b.clear();
     for (const u of world.units) if (isAlive(u)) this.bar(u, PALETTE.hpSquad, RENDER_CONFIG.unitRadius);
     for (const z of world.zombies) {
-      if (isAlive(z) && z.hp < z.maxHp && visibleZombies.has(z.id)) this.bar(z, PALETTE.hpZombie, RENDER_CONFIG.zombieRadius);
+      if (isAlive(z) && z.hp < z.maxHp && visibleZombies.has(z.id)) this.bar(z, PALETTE.hpZombie, ZOMBIE_STYLES[z.type].radius);
     }
   }
 
   private drawTracers(world: World): void {
     const g = this.tracers;
     g.clear();
+    // Gunshot noise: one faint ring at the hearing radius, fading out. Shows how far shots carry.
+    for (const n of world.noises) {
+      const age = (world.tick - n.tick) / RENDER_CONFIG.noiseRingTicks;
+      if (age >= 1) continue;
+      const p = tileToWorld(n.pos);
+      g.lineStyle(1, PALETTE.noise, 0.12 * (1 - age)).strokeCircle(p.x, p.y, n.radius * T * (0.6 + 0.4 * age));
+    }
     for (const s of world.shots) {
       const age = world.tick - s.tick;
       if (age >= RENDER_CONFIG.tracerTicks) continue;

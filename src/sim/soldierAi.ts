@@ -3,6 +3,7 @@ import { getRole } from '../data/roles';
 import { getWeapon } from '../data/weapons';
 import { applyDamage, damageAt, distance, hitChance, rollHit, tickDown } from './combat';
 import { hasLineOfSight, isBehindCover } from './los';
+import { emitNoise } from './noise';
 import { type Unit, type Zombie, isAlive } from './unit';
 import { type World, findZombie } from './world';
 
@@ -72,6 +73,7 @@ function fire(world: World, unit: Unit, target: Zombie): void {
     shooterMoving: unit.path.length > 0,
   });
   const hit = rollHit(world.rng, chance);
+  world.stats.shotsFired++;
   unit.ammo--;
   unit.cooldown = weapon.fireInterval;
   world.shots.push({
@@ -82,5 +84,10 @@ function fire(world: World, unit: Unit, target: Zombie): void {
     to: { ...target.pos },
     hit,
   });
-  if (hit) applyDamage(world, target, damageAt(weapon, d));
+  if (hit) {
+    world.stats.hits++;
+    applyDamage(world, target, damageAt(weapon, d));
+    if (!isAlive(target)) world.stats.kills++;
+  }
+  emitNoise(world, unit.pos, weapon.noiseRadius);
 }

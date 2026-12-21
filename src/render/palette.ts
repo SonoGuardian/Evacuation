@@ -1,4 +1,5 @@
 import type { RoleId } from '../data/roles';
+import type { ZombieTypeId } from '../data/zombies';
 
 /** Dark, muted palette. Colors are 0xRRGGBB. */
 export const PALETTE = {
@@ -25,8 +26,7 @@ export const PALETTE = {
   queuedLine: 0xd09a48,
   boxFill: 0xd8dfb0,
   hold: 0xb0b8c0,
-  walker: 0x5e6450,
-  walkerDark: 0x3d4234,
+  noise: 0xc8b890,
   deadMark: 0x4a2622,
   deadSoldier: 0x50534f,
   tracer: 0xe6dcb4,
@@ -47,3 +47,9 @@ export const ROLE_COLORS: Record<RoleId, number> = {
 export function roleColor(id: RoleId): number {
   return ROLE_COLORS[id] ?? 0x888888;
 }
+
+/** Look of each zombie type: body color, outline/core color, radius in tiles. */
+export const ZOMBIE_STYLES: Record<ZombieTypeId, { body: number; dark: number; radius: number }> = {
+  walker: { body: 0x5e6450, dark: 0x3d4234, radius: 0.32 },
+  runner: { body: 0x7d7262, dark: 0x4a3f33, radius: 0.26 },
+};

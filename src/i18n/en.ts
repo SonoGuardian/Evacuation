@@ -1,8 +1,38 @@
+import type { MissionId } from '../data/missions';
 import type { RoleId } from '../data/roles';
+import type { ZombieTypeId } from '../data/zombies';
 
 /** Every player-facing string. Add a sibling file (e.g. de.ts) with the same shape to translate. */
 export const en = {
   title: 'Evacuation',
+  menu: {
+    subtitle: 'Squad tactics in a dead city',
+    chooseMission: 'Choose mission',
+    controls: 'Controls',
+    quitToMenu: 'Quit to menu',
+  },
+  missions: {
+    block: { name: 'City block', description: 'Small map. 6-8 Walkers, 2 Runners.' },
+    district: { name: 'District', description: 'Large map. 14-18 Walkers, 4-5 Runners.' },
+  } satisfies Record<MissionId, { name: string; description: string }>,
+  zombies: {
+    walker: 'Walker',
+    runner: 'Runner',
+  } satisfies Record<ZombieTypeId, string>,
+  end: {
+    cleared: 'AREA CLEAR',
+    failed: 'SQUAD LOST',
+    clearedText: 'All hostiles in the area are down.',
+    failedText: 'No one made it out.',
+    time: 'Time',
+    kills: 'Kills',
+    shots: 'Shots fired',
+    accuracy: 'Accuracy',
+    casualties: 'Casualties',
+    seed: 'Map seed',
+    restart: 'Restart mission',
+    menu: 'Main menu',
+  },
   hud: {
     pause: 'Pause',
     resume: 'Resume',
@@ -13,6 +43,7 @@ export const en = {
     queuedOrders: (n: number) => (n === 1 ? '1 order queued' : `${n} orders queued`),
     ordersOnResume: 'Orders execute on resume',
     squad: 'Squad',
+    hostiles: (n: number) => `Hostiles left: ${n}`,
     help: 'Help',
     close: 'Close',
   },
@@ -40,11 +71,11 @@ export const en = {
   dev: {
     open: 'Dev',
     title: 'Dev tools',
-    placeWalker: 'Place Walker',
-    walkerNearSquad: 'Walker near squad',
+    placeZombie: (name: string) => `Place ${name}`,
+    nearSquad: (name: string) => `${name} near squad`,
     reveal: 'Reveal map',
     refillAmmo: 'Refill ammo',
-    hint: 'While "Place Walker" is on (Dev button lit), each left click or tap on the map spawns one. Orders and spawns given during pause happen on resume.',
+    hint: 'While a "Place" mode is on (Dev button lit), each left click or tap on the map spawns one. Orders and spawns given during pause happen on resume.',
   },
   helpText: {
     desktopTitle: 'Mouse and keyboard',

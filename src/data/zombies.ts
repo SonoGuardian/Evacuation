@@ -1,5 +1,5 @@
-/** Zombie types as plain data. Distances in tiles, times in seconds. */
-export type ZombieTypeId = 'walker';
+/** Zombie types as plain data. Distances in tiles, times in seconds. Walker: slow, tough. Runner: fast, fragile. */
+export type ZombieTypeId = 'walker' | 'runner';
 
 export interface ZombieDef {
   id: ZombieTypeId;
@@ -21,6 +21,15 @@ export const ZOMBIES: Record<ZombieTypeId, ZombieDef> = {
     attackRange: 1.5,
     attackDamage: 12,
     attackInterval: 1.4,
+  },
+  runner: {
+    id: 'runner',
+    maxHp: 45,
+    moveSpeed: 3.6,
+    sightRange: 10,
+    attackRange: 1.5,
+    attackDamage: 8,
+    attackInterval: 0.8,
   },
 };
 

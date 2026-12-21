@@ -8,6 +8,9 @@ pause with queued orders, 1x/2x speed, camera pan/zoom, and basic combat: soldie
 (line of sight, cover, accuracy curve, limited ammo), Walker zombies chase what they see and attack in
 melee. Fog of war: you only see zombies your soldiers can see. A dev menu spawns zombies for testing.
 
+TASK 3: gunshots make noise that draws zombies; Runner zombies (fast, fragile); mission ends with
+Area clear / Squad lost and stats; main menu with two missions (City block, larger District).
+
 ## Requirements
 
 - Node.js 22 (or 20.19+) and npm.
@@ -19,8 +22,9 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints (usually http://localhost:5173/). Add `?seed=123` (or any text) to the URL
-to get a different map; the same seed always gives the same map.
+Open the URL Vite prints (usually http://localhost:5173/) and pick a mission in the main menu.
+URL options: `?mission=block` or `?mission=district` skips the menu; `?seed=123` (or any text) fixes
+the map, otherwise every start gets a new random seed (shown on the end screen).
 
 ## Test and build
 

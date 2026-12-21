@@ -58,7 +58,7 @@ describe('Walker', () => {
     expect(s.hp).toBe(s.maxHp - 2 * walker.attackDamage);
     runTicks(c, 20 * 60);
     expect(isAlive(s)).toBe(false);
-    expect(world.zombies[0].targetId).toBeNull();
+    expect(world.outcome).toBe('failed');
   });
 
   it('spawn away from the squad on walkable tiles, as the mission says', () => {

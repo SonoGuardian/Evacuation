@@ -58,6 +58,8 @@ export interface Zombie extends Combatant {
   attackCooldown: number;
   /** Seconds until the chase path may be re-planned. */
   repathIn: number;
+  /** Tile of a noise it is walking toward, or null. */
+  investigate: TilePos | null;
 }
 
 export function isAlive(c: Combatant): boolean {

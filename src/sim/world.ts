@@ -5,6 +5,7 @@ import { getWeapon } from '../data/weapons';
 import { type GridMap, nearestWalkableTiles } from './map';
 import { generateCityMap } from './mapgen';
 import { Rng } from './rng';
+import type { NoiseEvent } from './noise';
 import { spawnZombies } from './spawn';
 import { type Vec2, tileCenter } from './types';
 import type { Combatant, Unit, Zombie } from './unit';
@@ -19,6 +20,15 @@ export interface ShotEvent {
   hit: boolean;
 }
 
+export type MissionOutcome = 'cleared' | 'failed';
+
+/** Counters for the end-of-mission screen. */
+export interface MissionStats {
+  shotsFired: number;
+  hits: number;
+  kills: number;
+}
+
 /** Complete simulation state. Plain data plus the RNG, so it can be compared and saved. */
 export interface World {
   seed: number;
@@ -28,6 +38,11 @@ export interface World {
   units: Unit[];
   zombies: Zombie[];
   shots: ShotEvent[];
+  noises: NoiseEvent[];
+  stats: MissionStats;
+  /** Set once when every zombie or every soldier is dead; the sim stops advancing. */
+  outcome: MissionOutcome | null;
+  missionId: string;
   nextId: number;
   rng: Rng;
 }
@@ -59,7 +74,20 @@ export function createWorld(seed: number, mission: MissionConfig, squad: readonl
       focusTargetId: null,
     };
   });
-  const world: World = { seed, tick: 0, map, units, zombies: [], shots: [], nextId: units.length + 1, rng };
+  const world: World = {
+    seed,
+    tick: 0,
+    map,
+    units,
+    zombies: [],
+    shots: [],
+    noises: [],
+    stats: { shotsFired: 0, hits: 0, kills: 0 },
+    outcome: null,
+    missionId: mission.id,
+    nextId: units.length + 1,
+    rng,
+  };
   spawnZombies(world, mission);
   return world;
 }
@@ -84,6 +112,9 @@ export function snapshot(world: World): string {
     units: world.units,
     zombies: world.zombies,
     shots: world.shots,
+    noises: world.noises,
+    stats: world.stats,
+    outcome: world.outcome,
     tiles: world.map.tiles,
   });
 }

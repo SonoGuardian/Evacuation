@@ -96,3 +96,26 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   click/tap spawns one), Walker near squad, Reveal map (render only, no sim change), Refill ammo.
   Spawns and refills are sim Commands (`DevSpawnZombie`, `DevRefillAmmo`), so they obey pause and keep
   replays deterministic.
+
+## TASK 3 (noise, Runner, mission end, menu, second map)
+
+- **Noise** (`src/sim/noise.ts`): every shot emits noise with the weapon's `noiseRadius` (rifle 14,
+  DMR 18, PDW 10). Living zombies inside the radius that aren't chasing a soldier path to the shot's
+  tile and investigate; when they see a soldier on the way they switch to chasing. Straight-line
+  distance; walls don't muffle sound yet. A zombie already heading to a sound within 3 tiles of the
+  new one doesn't re-plan, so sustained fire doesn't run A* for every round.
+- **Noise rings**: a faint ring at the hearing radius shows how far a shot carries. Only one ring is
+  logged per spot at a time to avoid clutter. Easy to remove if it feels too "gamey".
+- **Runner**: same behaviour code as the Walker; only data differs (3.6 tiles/s, 45 HP, quicker and
+  weaker hits). Drawn smaller and browner. City block has exactly 2 Runners.
+- **Outcome**: checked at the end of each tick. Squad dead = failed (checked first), all zombies dead =
+  cleared. Once set, the sim stops advancing. A mission with no zombies never ends (tests).
+- **Stats** (shots, hits, kills) are counted in the sim; time comes from ticks; casualties from units.
+- **Hostiles left** counter in the HUD, so the player knows the area isn't clear yet. It shows the
+  count only, not positions.
+- **Main menu** lists missions from `src/data/missions.ts`. Each start uses a fresh random seed
+  (chosen in the browser, outside the sim); Restart reuses the same seed. `?mission=` skips the menu,
+  `?seed=` fixes the seed. "Quit to menu" is in the Help panel to keep the top bar short on phones.
+- **One Phaser scene reused** across missions (`scene.start` restarts it); per-mission state is reset
+  in `create()`. The DOM HUD is rebuilt per mission.
+- **District map**: 48x32, 4x3 blocks, 14-18 Walkers and 4-5 Runners, spawn distance 13.

@@ -73,7 +73,7 @@ export class SimController {
 
   /** Feed real elapsed time; runs as many fixed ticks as it covers. Returns ticks run. */
   advance(realMs: number): number {
-    if (this._paused) return 0;
+    if (this._paused || this.world.outcome) return 0;
     this.accumulatorMs += realMs * this.speed;
     const max = this.config.maxTicksPerAdvance * this.speed;
     let ran = 0;
@@ -86,9 +86,9 @@ export class SimController {
     return ran;
   }
 
-  /** Run exactly one tick (does nothing while paused). Applies queued commands first. */
+  /** Run exactly one tick (does nothing while paused or after the mission ended). Applies queued commands first. */
   tick(): void {
-    if (this._paused) return;
+    if (this._paused || this.world.outcome) return;
     const cmds = this.queue;
     this.queue = [];
     for (const cmd of cmds) applyCommand(this.world, cmd);

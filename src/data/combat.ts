@@ -10,6 +10,10 @@ export const COMBAT = {
   maxHitChance: 0.95,
   /** Zombies re-plan their chase path at most this often (seconds). */
   chaseRepathInterval: 0.5,
+  /** A zombie already investigating a sound ignores new ones closer than this to its goal (tiles). */
+  noiseReplanDistance: 3,
+  /** How long noise events are kept for the renderer (seconds). */
+  noiseLogSeconds: 1,
   /** How long shots are kept for the renderer to draw tracers (seconds). */
   shotLogSeconds: 0.5,
 } as const;
