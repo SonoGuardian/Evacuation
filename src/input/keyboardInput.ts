@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { RENDER_CONFIG } from '../render/config';
 import type { InputContext } from './context';
+import { isAlive } from '../sim/unit';
 import { orderHold, selectAll } from './orders';
 
 /** Desktop hotkeys. Same actions as the HUD buttons. */
@@ -50,7 +51,7 @@ export class KeyboardInput {
     const digit = /^Digit([1-9])$/.exec(e.code);
     if (digit) {
       const unit = controller.world.units[Number(digit[1]) - 1];
-      if (!unit || unit.hp <= 0) return;
+      if (!unit || !isAlive(unit)) return;
       if (e.shiftKey) selection.toggle(unit.id);
       else selection.set([unit.id]);
     }

@@ -1,0 +1,41 @@
+import Phaser from 'phaser';
+import { type Zombie, isAlive } from '../sim/unit';
+import { RENDER_CONFIG } from './config';
+import { tileToWorld } from './coords';
+import { PALETTE } from './palette';
+
+const T = RENDER_CONFIG.tileSize;
+
+/** Zombies the squad can see: dull grey-green bodies. The dead leave a dark stain with a cross. */
+export class ZombieView {
+  private readonly bodies: Phaser.GameObjects.Graphics;
+  private readonly corpses: Phaser.GameObjects.Graphics;
+
+  constructor(scene: Phaser.Scene) {
+    this.corpses = scene.add.graphics().setDepth(5);
+    this.bodies = scene.add.graphics().setDepth(18);
+  }
+
+  draw(zombies: readonly Zombie[], visible: ReadonlySet<number>): void {
+    const g = this.bodies;
+    const c = this.corpses;
+    g.clear();
+    c.clear();
+    const r = RENDER_CONFIG.zombieRadius * T;
+    for (const z of zombies) {
+      const p = tileToWorld(z.pos);
+      if (!isAlive(z)) {
+        c.fillStyle(PALETTE.deadMark, 0.75).fillEllipse(p.x, p.y + 2, r * 2.4, r * 1.6);
+        c.lineStyle(2, PALETTE.walkerDark, 0.9);
+        c.lineBetween(p.x - r * 0.5, p.y - r * 0.5, p.x + r * 0.5, p.y + r * 0.5);
+        c.lineBetween(p.x - r * 0.5, p.y + r * 0.5, p.x + r * 0.5, p.y - r * 0.5);
+        continue;
+      }
+      if (!visible.has(z.id)) continue;
+      g.fillStyle(0x000000, 0.35).fillCircle(p.x + 1.5, p.y + 2.5, r);
+      g.fillStyle(PALETTE.walker).fillCircle(p.x, p.y, r);
+      g.lineStyle(2, PALETTE.walkerDark).strokeCircle(p.x, p.y, r);
+      g.fillStyle(PALETTE.walkerDark).fillCircle(p.x, p.y, r * 0.35);
+    }
+  }
+}

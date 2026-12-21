@@ -1,6 +1,10 @@
-import { holdPosition, moveTo } from '../sim/commands';
+import { devSpawnZombie, focusFire, holdPosition, moveTo } from '../sim/commands';
 import type { SimController } from '../sim/controller';
 import type { TilePos } from '../sim/types';
+import { isAlive } from '../sim/unit';
+import type { InputContext } from './context';
+import { unitAt } from './picking';
+import { pickRadius, screenToTile, screenToTileUnits } from './pointerUtil';
 import type { Selection } from './selection';
 
 /** The single place where player intent becomes Commands. Mouse, touch, keys and HUD all call these. */
@@ -18,6 +22,33 @@ export function orderHold(controller: SimController, selection: Selection): bool
   return true;
 }
 
+export function orderFocus(controller: SimController, selection: Selection, targetId: number): boolean {
+  const ids = selection.list;
+  if (ids.length === 0) return false;
+  controller.issue(focusFire(ids, targetId));
+  return true;
+}
+
+/**
+ * The context action at a screen point (right click / tap on the map with soldiers selected):
+ * on a zombie = focus fire, anywhere else = move there.
+ */
+export function orderAt(ctx: InputContext, sx: number, sy: number, minPickTiles: number): boolean {
+  const { controller, selection } = ctx;
+  const visible = controller.world.zombies.filter((z) => ctx.visibility.zombies.has(z.id));
+  const zombie = unitAt(visible, screenToTileUnits(ctx, sx, sy), pickRadius(ctx, minPickTiles));
+  if (zombie) return orderFocus(controller, selection, zombie.id);
+  return orderMove(controller, selection, screenToTile(ctx, sx, sy));
+}
+
+/** Dev menu placement mode: spawn the chosen zombie type at a screen point. Returns false if not placing. */
+export function devPlaceAt(ctx: InputContext, sx: number, sy: number): boolean {
+  const type = ctx.dev.placing;
+  if (!type) return false;
+  ctx.controller.issue(devSpawnZombie(type, screenToTile(ctx, sx, sy)));
+  return true;
+}
+
 export function selectAll(controller: SimController, selection: Selection): void {
-  selection.set(controller.world.units.filter((u) => u.hp > 0).map((u) => u.id));
+  selection.set(controller.world.units.filter(isAlive).map((u) => u.id));
 }

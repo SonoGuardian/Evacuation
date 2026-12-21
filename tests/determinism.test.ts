@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { Command } from '../src/sim/commands';
 import { holdPosition, moveTo } from '../src/sim/commands';
 import { snapshot } from '../src/sim/world';
-import { makeController } from './helpers';
+import { FIRST_MISSION, makeController } from './helpers';
 
 /** A scripted session: commands issued at given ticks, with pauses in between. */
-function play(seed: number): string {
-  const c = makeController(seed);
+function play(seed: number, withZombies = false): string {
+  const c = withZombies ? makeController(seed, FIRST_MISSION) : makeController(seed);
   const ids = c.world.units.map((u) => u.id);
   const s = c.world.map.spawn;
   const script: Record<number, Command[]> = {
@@ -31,6 +31,24 @@ function play(seed: number): string {
 describe('determinism', () => {
   it('same seed + same commands = identical state after N ticks', () => {
     expect(play(2024)).toBe(play(2024));
+  });
+
+  it('holds with combat: zombies, shooting, hit rolls and deaths', () => {
+    const a = play(31, true);
+    expect(a).toBe(play(31, true));
+    const state = JSON.parse(a);
+    expect(state.zombies.length).toBeGreaterThan(0);
+    // The run must actually contain combat for this test to mean anything.
+    const c = makeController(31, FIRST_MISSION);
+    const ids = c.world.units.map((u) => u.id);
+    const zombie = c.world.zombies[0];
+    c.issue({ type: 'MoveTo', unitIds: ids, target: { x: Math.floor(zombie.pos.x), y: Math.floor(zombie.pos.y) } });
+    let shots = 0;
+    for (let i = 0; i < 600; i++) {
+      c.tick();
+      shots += c.world.shots.filter((s) => s.tick === c.world.tick - 1).length;
+    }
+    expect(shots).toBeGreaterThan(0);
   });
 
   it('different seeds give different results', () => {

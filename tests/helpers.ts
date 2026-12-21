@@ -1,13 +1,22 @@
-import { CITY_BLOCK_MAP } from '../src/data/maps';
+import { EMPTY_MISSION, FIRST_MISSION, type MissionConfig } from '../src/data/missions';
 import { SIM_CONFIG } from '../src/data/sim';
 import { STARTING_SQUAD } from '../src/data/soldiers';
 import { SimController } from '../src/sim/controller';
 import { type GridMap, TILE, createMap, setTile } from '../src/sim/map';
-import { createWorld } from '../src/sim/world';
+import { getRole } from '../src/data/roles';
+import { getWeapon } from '../src/data/weapons';
+import { getZombieDef } from '../src/data/zombies';
+import { Rng } from '../src/sim/rng';
+import type { Vec2 } from '../src/sim/types';
+import type { Unit, Zombie } from '../src/sim/unit';
+import { type World, createWorld } from '../src/sim/world';
 
-export function makeController(seed = 42): SimController {
-  return new SimController(createWorld(seed, CITY_BLOCK_MAP, STARTING_SQUAD), SIM_CONFIG);
+/** Controller on a generated map. No zombies unless a mission with zombies is passed. */
+export function makeController(seed = 42, mission: MissionConfig = EMPTY_MISSION): SimController {
+  return new SimController(createWorld(seed, mission, STARTING_SQUAD), SIM_CONFIG);
 }
+
+export { FIRST_MISSION };
 
 /** Build a map from ASCII rows: '.' floor, '#' wall, 'D' door, 'C' cover. */
 export function asciiMap(rows: string[]): GridMap {
@@ -24,4 +33,67 @@ export function asciiMap(rows: string[]): GridMap {
 
 export function runTicks(c: SimController, n: number): void {
   for (let i = 0; i < n; i++) c.tick();
+}
+
+/** A soldier at `pos` (tile units) with full HP and a loaded weapon. */
+export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Unit {
+  const role = getRole(over.roleId ?? 'assault');
+  return {
+    id,
+    soldierId: `s${id}`,
+    roleId: role.id,
+    hp: role.maxHp,
+    maxHp: role.maxHp,
+    diedAt: null,
+    moveSpeed: 2,
+    pos: { ...pos },
+    path: [],
+    moveTarget: null,
+    stance: 'normal',
+    weaponId: role.weaponId,
+    ammo: getWeapon(role.weaponId).magazine,
+    spareMags: getWeapon(role.weaponId).spareMagazines,
+    reloadLeft: 0,
+    cooldown: 0,
+    targetId: null,
+    focusTargetId: null,
+    ...over,
+  };
+}
+
+export function makeZombie(id: number, pos: Vec2, over: Partial<Zombie> = {}): Zombie {
+  const def = getZombieDef('walker');
+  return {
+    id,
+    type: 'walker',
+    hp: def.maxHp,
+    maxHp: def.maxHp,
+    diedAt: null,
+    moveSpeed: def.moveSpeed,
+    pos: { ...pos },
+    path: [],
+    moveTarget: null,
+    targetId: null,
+    attackCooldown: 0,
+    repathIn: 0,
+    ...over,
+  };
+}
+
+/** A hand-built world on an ASCII map. */
+export function testWorld(rows: string[], units: Unit[], zombies: Zombie[] = [], seed = 1): World {
+  return {
+    seed,
+    tick: 0,
+    map: asciiMap(rows),
+    units,
+    zombies,
+    shots: [],
+    nextId: 1000,
+    rng: new Rng(seed),
+  };
+}
+
+export function testController(world: World): SimController {
+  return new SimController(world, SIM_CONFIG);
 }

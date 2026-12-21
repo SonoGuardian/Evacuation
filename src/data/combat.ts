@@ -1,0 +1,15 @@
+/** Global combat tuning shared by all weapons and creatures. */
+export const COMBAT = {
+  /** Hit chance multiplier when cover sits between shooter and target (next to the target). */
+  coverHitMultiplier: 0.5,
+  /** A cover tile counts if the line of fire crosses it within this many tiles of the target. */
+  coverReach: 1.6,
+  /** Hit chance multiplier when the shooter is walking. */
+  movingAccuracyMultiplier: 0.75,
+  minHitChance: 0.05,
+  maxHitChance: 0.95,
+  /** Zombies re-plan their chase path at most this often (seconds). */
+  chaseRepathInterval: 0.5,
+  /** How long shots are kept for the renderer to draw tracers (seconds). */
+  shotLogSeconds: 0.5,
+} as const;

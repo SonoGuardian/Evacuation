@@ -25,6 +25,17 @@ export const PALETTE = {
   queuedLine: 0xd09a48,
   boxFill: 0xd8dfb0,
   hold: 0xb0b8c0,
+  walker: 0x5e6450,
+  walkerDark: 0x3d4234,
+  deadMark: 0x4a2622,
+  deadSoldier: 0x50534f,
+  tracer: 0xe6dcb4,
+  focus: 0xb0503e,
+  hpBack: 0x14161a,
+  hpSquad: 0x8fa070,
+  hpZombie: 0x9a5a4a,
+  fog: 0x05070a,
+  fogAlpha: 0.6,
 } as const;
 
 export const ROLE_COLORS: Record<RoleId, number> = {

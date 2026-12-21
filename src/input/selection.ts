@@ -43,6 +43,12 @@ export class Selection {
     this.emit();
   }
 
+  /** Drop ids that fail `keep` (e.g. soldiers who died). */
+  retain(keep: (id: number) => boolean): void {
+    const next = [...this.ids].filter(keep);
+    if (next.length !== this.ids.size) this.set(next);
+  }
+
   onChange(fn: Listener): void {
     this.listeners.push(fn);
   }

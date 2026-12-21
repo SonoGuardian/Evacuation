@@ -1,25 +1,36 @@
 import Phaser from 'phaser';
 import type { InputContext } from '../input/context';
 import { InputRouter } from '../input/inputRouter';
+import type { DevState } from '../input/devState';
 import type { Selection } from '../input/selection';
 import type { SimController } from '../sim/controller';
 import { tileCenter } from '../sim/types';
+import { isAlive } from '../sim/unit';
 import { CameraControl } from './camera';
 import { tileToWorld } from './coords';
+import { EffectsView } from './effectsView';
+import { FogView } from './fogView';
 import { drawMap } from './mapView';
 import { MarkerView } from './markerView';
 import { PALETTE } from './palette';
 import { UnitView } from './unitView';
+import { VisibilityCache } from './visibilityCache';
+import { ZombieView } from './zombieView';
 
 export interface GameSceneDeps {
   controller: SimController;
   selection: Selection;
+  dev: DevState;
 }
 
 /** Top-down view of the sim. Advances the sim loop each frame, then draws its state. */
 export class GameScene extends Phaser.Scene {
   private deps!: GameSceneDeps;
   private units!: UnitView;
+  private zombies!: ZombieView;
+  private effects!: EffectsView;
+  private fog!: FogView;
+  private readonly visibility = new VisibilityCache();
   private markers!: MarkerView;
   private router!: InputRouter;
   private camera!: CameraControl;
@@ -33,25 +44,34 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { controller, selection } = this.deps;
+    const { controller, selection, dev } = this.deps;
     this.cameras.main.setBackgroundColor(PALETTE.background);
     drawMap(this, controller.world.map);
+    this.fog = new FogView(this);
     this.markers = new MarkerView(this);
+    this.zombies = new ZombieView(this);
     this.units = new UnitView(this);
+    this.effects = new EffectsView(this);
     this.camera = new CameraControl(this.cameras.main, controller.world.map);
     this.camera.fit(tileToWorld(tileCenter(controller.world.map.spawn)));
     this.scale.on(Phaser.Scale.Events.RESIZE, () => this.camera.clamp());
 
-    const ctx: InputContext = { controller, selection, camera: this.camera };
+    const ctx: InputContext = { controller, selection, dev, camera: this.camera, visibility: this.visibility };
     this.router = new InputRouter(this, ctx);
   }
 
   override update(_time: number, delta: number): void {
-    const { controller, selection } = this.deps;
+    const { controller, selection, dev } = this.deps;
     controller.advance(delta);
     this.router.update(delta);
-    const units = controller.world.units;
-    this.markers.draw(units, controller.pendingCommands, selection.selected, selection.box);
-    this.units.draw(units, selection.selected);
+    const world = controller.world;
+    selection.retain((id) => world.units.some((u) => u.id === id && isAlive(u)));
+    this.visibility.update(world, dev.revealMap);
+    const seen = this.visibility.zombies;
+    this.fog.draw(world.map, this.visibility.tiles);
+    this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box, seen);
+    this.zombies.draw(world.zombies, seen);
+    this.units.draw(world.units, selection.selected);
+    this.effects.draw(world, seen);
   }
 }
