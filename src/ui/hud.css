@@ -102,15 +102,16 @@ body {
   min-width: 104px;
 }
 
-.hud-hostiles {
+.hud-objective {
   position: absolute;
   top: max(62px, calc(env(safe-area-inset-top) + 62px));
   left: max(10px, env(safe-area-inset-left));
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  color: var(--muted);
+  max-width: calc(100vw - 20px);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--accent);
   pointer-events: none !important;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: 0 1px 2px #000, 0 0 6px #000;
 }
 
 .hud-banner {

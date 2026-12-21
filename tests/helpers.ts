@@ -6,6 +6,8 @@ import { type GridMap, TILE, createMap, setTile } from '../src/sim/map';
 import { getRole } from '../src/data/roles';
 import { getWeapon } from '../src/data/weapons';
 import { getZombieDef } from '../src/data/zombies';
+import { CLEAR } from '../src/data/objectives';
+import { createObjectiveState } from '../src/sim/objective';
 import { Rng } from '../src/sim/rng';
 import type { Vec2 } from '../src/sim/types';
 import type { Unit, Zombie } from '../src/sim/unit';
@@ -91,7 +93,8 @@ export function testWorld(rows: string[], units: Unit[], zombies: Zombie[] = [],
     zombies,
     shots: [],
     noises: [],
-    stats: { shotsFired: 0, hits: 0, kills: 0 },
+    stats: { shotsFired: 0, hits: 0, kills: 0, objective: 'clear', itemRecovered: false },
+    objective: createObjectiveState(CLEAR),
     outcome: null,
     missionId: 'test',
     nextId: 1000,

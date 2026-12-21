@@ -12,6 +12,7 @@ import { EffectsView } from './effectsView';
 import { FogView } from './fogView';
 import { drawMap } from './mapView';
 import { MarkerView } from './markerView';
+import { ObjectiveView } from './objectiveView';
 import { PALETTE } from './palette';
 import { UnitView } from './unitView';
 import { VisibilityCache } from './visibilityCache';
@@ -30,6 +31,7 @@ export class GameScene extends Phaser.Scene {
   private zombies!: ZombieView;
   private effects!: EffectsView;
   private fog!: FogView;
+  private objective!: ObjectiveView;
   private visibility = new VisibilityCache();
   private markers!: MarkerView;
   private router!: InputRouter;
@@ -54,6 +56,7 @@ export class GameScene extends Phaser.Scene {
     this.zombies = new ZombieView(this);
     this.units = new UnitView(this);
     this.effects = new EffectsView(this);
+    this.objective = new ObjectiveView(this);
     this.camera = new CameraControl(this.cameras.main, controller.world.map);
     this.camera.fit(tileToWorld(tileCenter(controller.world.map.spawn)));
     const onResize = () => this.camera.clamp();
@@ -77,5 +80,6 @@ export class GameScene extends Phaser.Scene {
     this.zombies.draw(world.zombies, seen);
     this.units.draw(world.units, selection.selected);
     this.effects.draw(world, seen);
+    this.objective.draw(world.objective);
   }
 }

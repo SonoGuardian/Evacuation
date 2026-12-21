@@ -11,21 +11,24 @@ export interface EndScreenActions {
 
 /** Mission result: cleared or squad lost, with a few numbers and the way out. */
 export function createEndScreen(world: World, actions: EndScreenActions): HTMLElement {
-  const cleared = world.outcome === 'cleared';
-  const root = el('div', `end-screen ${cleared ? 'cleared' : 'failed'}`);
+  const outcome = world.outcome ?? 'failed';
+  const won = outcome !== 'failed';
+  const root = el('div', `end-screen ${won ? 'cleared' : 'failed'}`);
   const box = el('div', 'end-box');
-  box.append(
-    el('h2', '', cleared ? t.end.cleared : t.end.failed),
-    el('p', 'end-text', cleared ? t.end.clearedText : t.end.failedText),
-  );
+  const title = { cleared: t.end.cleared, extracted: t.end.extracted, failed: t.end.failed }[outcome];
+  const text = { cleared: t.end.clearedText, extracted: t.end.extractedText, failed: t.end.failedText }[outcome];
+  box.append(el('h2', '', title), el('p', 'end-text', text));
   const s = world.stats;
   const lost = world.units.filter((u) => !isAlive(u)).length;
+  const result = won ? t.end.objectiveResult[s.objective] : t.end.objectiveResult.failed;
   const rows: [string, string][] = [
+    [t.end.objective, result],
     [t.end.time, formatTime(world.tick / SIM_CONFIG.ticksPerSecond)],
     [t.end.kills, String(s.kills)],
     [t.end.shots, String(s.shotsFired)],
     [t.end.accuracy, s.shotsFired > 0 ? `${Math.round((100 * s.hits) / s.shotsFired)}%` : '-'],
     [t.end.casualties, `${lost} / ${world.units.length}`],
+    ...(outcome === 'extracted' ? ([[t.end.survivors, String(world.units.length - lost)]] as [string, string][]) : []),
     [t.end.seed, String(world.seed)],
   ];
   const table = el('dl', 'end-stats');

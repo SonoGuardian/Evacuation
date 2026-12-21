@@ -3,7 +3,7 @@ import { orderHold, selectAll } from '../input/orders';
 import type { DevState } from '../input/devState';
 import type { Selection } from '../input/selection';
 import type { SimController } from '../sim/controller';
-import { isAlive } from '../sim/unit';
+import { objectiveText } from './objectiveText';
 import { button, el, setText } from './dom';
 import { DevMenu } from './devMenu';
 import { type EndScreenActions, createEndScreen } from './endScreen';
@@ -20,7 +20,7 @@ export class Hud {
   private readonly holdBtn: HTMLButtonElement;
   private readonly banner: HTMLElement;
   private readonly bannerQueued: HTMLElement;
-  private readonly hostiles: HTMLElement;
+  private readonly objectiveLine: HTMLElement;
   private readonly squad: SquadList;
 
   private readonly devMenu: DevMenu;
@@ -57,8 +57,8 @@ export class Hud {
     );
     bottom.append(this.squad.root, actionBar);
 
-    this.hostiles = el('div', 'hud-hostiles');
-    root.append(top, this.hostiles, this.banner, bottom, help, this.devMenu.panel);
+    this.objectiveLine = el('div', 'hud-objective');
+    root.append(top, this.objectiveLine, this.banner, bottom, help, this.devMenu.panel);
     const loop = () => {
       this.update();
       this.frame = requestAnimationFrame(loop);
@@ -80,7 +80,7 @@ export class Hud {
     this.banner.classList.toggle('hidden', !c.paused);
     const n = c.pendingCommands.length;
     setText(this.bannerQueued, n > 0 ? `${t.hud.queuedOrders(n)} · ${t.hud.ordersOnResume}` : t.hud.ordersOnResume);
-    setText(this.hostiles, t.hud.hostiles(c.world.zombies.filter(isAlive).length));
+    setText(this.objectiveLine, objectiveText(c.world));
     this.squad.update();
     this.devMenu.update();
     if (c.world.outcome && !this.endShown) {

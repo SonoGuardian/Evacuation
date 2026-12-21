@@ -1,4 +1,5 @@
 import type { MissionConfig } from '../data/missions';
+import type { ObjectiveType } from '../data/objectives';
 import { getRole } from '../data/roles';
 import type { SoldierDef } from '../data/soldiers';
 import { getWeapon } from '../data/weapons';
@@ -6,6 +7,9 @@ import { type GridMap, nearestWalkableTiles } from './map';
 import { generateCityMap } from './mapgen';
 import { Rng } from './rng';
 import type { NoiseEvent } from './noise';
+import { type ObjectiveState, createObjectiveState } from './objective';
+import { placeObjective } from './objectivePlacement';
+import { enforceQuietRoute } from './quietRoute';
 import { spawnZombies } from './spawn';
 import { type Vec2, tileCenter } from './types';
 import type { Combatant, Unit, Zombie } from './unit';
@@ -20,13 +24,18 @@ export interface ShotEvent {
   hit: boolean;
 }
 
-export type MissionOutcome = 'cleared' | 'failed';
+/** 'cleared' = clear objective done, 'extracted' = reach/retrieve done, 'failed' = squad dead. */
+export type MissionOutcome = 'cleared' | 'extracted' | 'failed';
 
 /** Counters for the end-of-mission screen. */
 export interface MissionStats {
   shotsFired: number;
   hits: number;
   kills: number;
+  /** Which objective the mission had. */
+  objective: ObjectiveType;
+  /** Retrieve missions: the case was carried out. */
+  itemRecovered: boolean;
 }
 
 /** Complete simulation state. Plain data plus the RNG, so it can be compared and saved. */
@@ -40,6 +49,7 @@ export interface World {
   shots: ShotEvent[];
   noises: NoiseEvent[];
   stats: MissionStats;
+  objective: ObjectiveState;
   /** Set once when every zombie or every soldier is dead; the sim stops advancing. */
   outcome: MissionOutcome | null;
   missionId: string;
@@ -82,13 +92,16 @@ export function createWorld(seed: number, mission: MissionConfig, squad: readonl
     zombies: [],
     shots: [],
     noises: [],
-    stats: { shotsFired: 0, hits: 0, kills: 0 },
+    stats: { shotsFired: 0, hits: 0, kills: 0, objective: mission.objective.type, itemRecovered: false },
+    objective: createObjectiveState(mission.objective),
     outcome: null,
     missionId: mission.id,
     nextId: units.length + 1,
     rng,
   };
+  placeObjective(map, rng, world.objective);
   spawnZombies(world, mission);
+  enforceQuietRoute(world);
   return world;
 }
 
@@ -114,6 +127,7 @@ export function snapshot(world: World): string {
     shots: world.shots,
     noises: world.noises,
     stats: world.stats,
+    objective: world.objective,
     outcome: world.outcome,
     tiles: world.map.tiles,
   });
