@@ -1,0 +1,91 @@
+import Phaser from 'phaser';
+import type { GridMap } from '../sim/map';
+import { RENDER_CONFIG } from './config';
+
+/**
+ * Pan/zoom for the main camera, with our own screen<->world math so results never depend
+ * on a stale camera matrix. World coordinates here are pixels; see coords.ts for tiles.
+ */
+export class CameraControl {
+  constructor(
+    private readonly cam: Phaser.Cameras.Scene2D.Camera,
+    private readonly map: GridMap,
+  ) {}
+
+  get zoom(): number {
+    return this.cam.zoom;
+  }
+
+  private get mapW(): number {
+    return this.map.width * RENDER_CONFIG.tileSize;
+  }
+
+  private get mapH(): number {
+    return this.map.height * RENDER_CONFIG.tileSize;
+  }
+
+  screenToWorld(sx: number, sy: number): { x: number; y: number } {
+    const c = this.cam;
+    return {
+      x: c.scrollX + c.width / 2 + (sx - c.x - c.width / 2) / c.zoom,
+      y: c.scrollY + c.height / 2 + (sy - c.y - c.height / 2) / c.zoom,
+    };
+  }
+
+  panByScreen(dx: number, dy: number): void {
+    this.cam.scrollX -= dx / this.cam.zoom;
+    this.cam.scrollY -= dy / this.cam.zoom;
+    this.clamp();
+  }
+
+  /** Zoom by `factor`, keeping the world point under (sx, sy) fixed on screen. */
+  zoomAt(factor: number, sx: number, sy: number): void {
+    this.setZoomAt(this.cam.zoom * factor, sx, sy);
+  }
+
+  setZoomAt(zoom: number, sx: number, sy: number): void {
+    const c = this.cam;
+    const anchor = this.screenToWorld(sx, sy);
+    c.zoom = Phaser.Math.Clamp(zoom, RENDER_CONFIG.minZoom, RENDER_CONFIG.maxZoom);
+    c.scrollX = anchor.x - (sx - c.x - c.width / 2) / c.zoom - c.width / 2;
+    c.scrollY = anchor.y - (sy - c.y - c.height / 2) / c.zoom - c.height / 2;
+    this.clamp();
+  }
+
+  /**
+   * Starting view: fit the whole map if tiles stay readable, otherwise (phones in portrait)
+   * use a readable zoom and center on `focus` (world px), usually the squad.
+   */
+  fit(focus: { x: number; y: number }): void {
+    const c = this.cam;
+    const fitZoom = Math.min(c.width / this.mapW, c.height / this.mapH) * RENDER_CONFIG.fitMargin;
+    const readable = RENDER_CONFIG.minStartTilePx / RENDER_CONFIG.tileSize;
+    c.zoom = Phaser.Math.Clamp(Math.max(fitZoom, readable), RENDER_CONFIG.minZoom, RENDER_CONFIG.maxZoom);
+    const center = fitZoom >= readable ? { x: this.mapW / 2, y: this.mapH / 2 } : focus;
+    c.scrollX = center.x - c.width / 2;
+    c.scrollY = center.y - c.height / 2;
+    this.clampToEdges();
+  }
+
+  /** Like clamp(), but keeps the map edge at the screen edge when the map is larger than the view. */
+  private clampToEdges(): void {
+    const c = this.cam;
+    const halfW = c.width / 2 / c.zoom;
+    const halfH = c.height / 2 / c.zoom;
+    let cx = c.scrollX + c.width / 2;
+    let cy = c.scrollY + c.height / 2;
+    if (this.mapW > halfW * 2) cx = Phaser.Math.Clamp(cx, halfW, this.mapW - halfW);
+    if (this.mapH > halfH * 2) cy = Phaser.Math.Clamp(cy, halfH, this.mapH - halfH);
+    c.scrollX = cx - c.width / 2;
+    c.scrollY = cy - c.height / 2;
+  }
+
+  /** Keep the view center inside the map so the player can't lose it. */
+  clamp(): void {
+    const c = this.cam;
+    const cx = Phaser.Math.Clamp(c.scrollX + c.width / 2, 0, this.mapW);
+    const cy = Phaser.Math.Clamp(c.scrollY + c.height / 2, 0, this.mapH);
+    c.scrollX = cx - c.width / 2;
+    c.scrollY = cy - c.height / 2;
+  }
+}

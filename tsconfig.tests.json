@@ -1,0 +1,8 @@
+{
+  "//": "Tests run in Node, so they get Node types; the game itself does not.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src", "tests"]
+}

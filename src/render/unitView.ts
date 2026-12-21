@@ -1,0 +1,55 @@
+import Phaser from 'phaser';
+import { t } from '../i18n/en';
+import type { Unit } from '../sim/unit';
+import { RENDER_CONFIG } from './config';
+import { tileToWorld } from './coords';
+import { PALETTE, roleColor } from './palette';
+
+const T = RENDER_CONFIG.tileSize;
+
+/** Draws units as colored circles with their role letter. Reads unit state only. */
+export class UnitView {
+  private readonly g: Phaser.GameObjects.Graphics;
+  private readonly labels = new Map<number, Phaser.GameObjects.Text>();
+
+  constructor(private readonly scene: Phaser.Scene) {
+    this.g = scene.add.graphics().setDepth(20);
+  }
+
+  draw(units: readonly Unit[], selected: ReadonlySet<number>): void {
+    const g = this.g;
+    g.clear();
+    const r = RENDER_CONFIG.unitRadius * T;
+    for (const u of units) {
+      const p = tileToWorld(u.pos);
+      if (selected.has(u.id)) {
+        g.lineStyle(3, PALETTE.selection, 0.95).strokeCircle(p.x, p.y, r + 5);
+      }
+      g.fillStyle(0x000000, 0.35).fillCircle(p.x + 1.5, p.y + 2.5, r);
+      g.fillStyle(roleColor(u.roleId)).fillCircle(p.x, p.y, r);
+      g.lineStyle(2, PALETTE.unitOutline).strokeCircle(p.x, p.y, r);
+      if (u.stance === 'hold') {
+        g.lineStyle(2, PALETTE.hold, 0.9).strokeRect(p.x - r - 3, p.y - r - 3, (r + 3) * 2, (r + 3) * 2);
+      }
+      this.label(u).setPosition(p.x, p.y);
+    }
+  }
+
+  private label(u: Unit): Phaser.GameObjects.Text {
+    let text = this.labels.get(u.id);
+    if (!text) {
+      text = this.scene.add
+        .text(0, 0, t.roles[u.roleId].letter, {
+          fontFamily: 'system-ui, sans-serif',
+          fontSize: '15px',
+          fontStyle: 'bold',
+          color: PALETTE.unitText,
+        })
+        .setOrigin(0.5)
+        .setResolution(3)
+        .setDepth(21);
+      this.labels.set(u.id, text);
+    }
+    return text;
+  }
+}

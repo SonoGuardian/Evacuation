@@ -1,0 +1,9 @@
+{
+  "//": "Type-checks src/sim and src/data WITHOUT DOM types, so browser APIs cannot leak into the simulation.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src/sim", "src/data"]
+}
