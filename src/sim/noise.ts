@@ -1,0 +1,35 @@
+import { COMBAT } from '../data/combat';
+import { findPath } from './pathfinding';
+import { type Vec2, tileOf } from './types';
+import { isAlive } from './unit';
+import type { World } from './world';
+
+/** A loud sound (gunshot). Kept briefly so the renderer can show it. */
+export interface NoiseEvent {
+  tick: number;
+  pos: Vec2;
+  radius: number;
+}
+
+/**
+ * Make a noise: every living zombie within `radius` tiles that isn't already chasing a soldier
+ * starts walking toward the sound. Distance is straight-line (walls don't muffle yet).
+ */
+export function emitNoise(world: World, pos: Vec2, radius: number): void {
+  // Log one event per spot while it is still fresh (for the renderer); every shot still alerts.
+  const logged = world.noises.some((n) => Math.hypot(n.pos.x - pos.x, n.pos.y - pos.y) < 1 && n.radius >= radius);
+  if (!logged) world.noises.push({ tick: world.tick, pos: { ...pos }, radius });
+  const goal = tileOf(pos);
+  for (const z of world.zombies) {
+    if (!isAlive(z) || z.targetId !== null) continue;
+    if (Math.hypot(z.pos.x - pos.x, z.pos.y - pos.y) > radius) continue;
+    // Don't re-plan for every shot from the same spot.
+    const current = z.investigate;
+    if (current && Math.hypot(current.x - goal.x, current.y - goal.y) <= COMBAT.noiseReplanDistance) continue;
+    const path = findPath(world.map, tileOf(z.pos), goal);
+    if (!path) continue;
+    z.investigate = goal;
+    z.path = path;
+    z.moveTarget = goal;
+  }
+}

@@ -36,3 +36,14 @@ export const CITY_BLOCK_MAP: CityMapConfig = {
   barriers: [5, 8],
   spawnClearRadius: 3,
 };
+
+/** A bigger district: 4x3 blocks. */
+export const DISTRICT_MAP: CityMapConfig = {
+  ...CITY_BLOCK_MAP,
+  width: 48,
+  height: 32,
+  blockCols: 4,
+  blockRows: 3,
+  cars: [9, 13],
+  barriers: [10, 15],
+};

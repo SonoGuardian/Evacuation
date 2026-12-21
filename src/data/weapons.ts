@@ -34,6 +34,8 @@ export interface WeaponDef {
   /** Full magazines carried besides the loaded one at mission start. */
   spareMagazines: number;
   reloadTime: number;
+  /** Zombies within this many tiles of a shot hear it and come to investigate. */
+  noiseRadius: number;
 }
 
 export const WEAPONS: Record<WeaponId, WeaponDef> = {
@@ -52,6 +54,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     magazine: 30,
     spareMagazines: 4,
     reloadTime: 2.5,
+    noiseRadius: 14,
   },
   dmr: {
     id: 'dmr',
@@ -68,6 +71,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     magazine: 10,
     spareMagazines: 5,
     reloadTime: 3,
+    noiseRadius: 18,
   },
   pdw: {
     id: 'pdw',
@@ -84,6 +88,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     magazine: 25,
     spareMagazines: 3,
     reloadTime: 2,
+    noiseRadius: 10,
   },
 };
 

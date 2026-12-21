@@ -8,8 +8,10 @@ import { type Unit, type Zombie, isAlive } from './unit';
 import { type World, findUnit } from './world';
 
 /**
- * Walker behaviour: chase the nearest soldier it can see, strike when in reach.
+ * Zombie behaviour: chase the nearest soldier it can see, strike when in reach.
  * If it loses sight, it keeps walking to where it last saw its target, then stops.
+ * Without a target it walks toward the last gunshot it heard (see noise.ts).
+ * Behaviour is the same for every type; speed, toughness and damage come from data.
  */
 export function stepZombie(world: World, z: Zombie, dt: number): void {
   const def = getZombieDef(z.type);
@@ -17,10 +19,15 @@ export function stepZombie(world: World, z: Zombie, dt: number): void {
   z.repathIn = tickDown(z.repathIn, dt);
 
   const seen = nearestVisibleSoldier(world, z, def.sightRange);
-  if (seen) z.targetId = seen.id;
+  if (seen) {
+    z.targetId = seen.id;
+    z.investigate = null;
+  }
   const target = z.targetId !== null ? findUnit(world, z.targetId) : undefined;
   if (!target || !isAlive(target)) {
     z.targetId = null;
+    // Investigating a noise: the path was set by emitNoise; stop when it runs out.
+    if (z.investigate && z.path.length === 0) z.investigate = null;
     return;
   }
 

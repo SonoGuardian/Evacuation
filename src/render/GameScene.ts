@@ -30,7 +30,7 @@ export class GameScene extends Phaser.Scene {
   private zombies!: ZombieView;
   private effects!: EffectsView;
   private fog!: FogView;
-  private readonly visibility = new VisibilityCache();
+  private visibility = new VisibilityCache();
   private markers!: MarkerView;
   private router!: InputRouter;
   private camera!: CameraControl;
@@ -46,6 +46,8 @@ export class GameScene extends Phaser.Scene {
   create(): void {
     const { controller, selection, dev } = this.deps;
     this.cameras.main.setBackgroundColor(PALETTE.background);
+    // The scene instance is reused between missions: reset per-mission state here, not in fields.
+    this.visibility = new VisibilityCache();
     drawMap(this, controller.world.map);
     this.fog = new FogView(this);
     this.markers = new MarkerView(this);
@@ -54,7 +56,9 @@ export class GameScene extends Phaser.Scene {
     this.effects = new EffectsView(this);
     this.camera = new CameraControl(this.cameras.main, controller.world.map);
     this.camera.fit(tileToWorld(tileCenter(controller.world.map.spawn)));
-    this.scale.on(Phaser.Scale.Events.RESIZE, () => this.camera.clamp());
+    const onResize = () => this.camera.clamp();
+    this.scale.on(Phaser.Scale.Events.RESIZE, onResize);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, onResize));
 
     const ctx: InputContext = { controller, selection, dev, camera: this.camera, visibility: this.visibility };
     this.router = new InputRouter(this, ctx);

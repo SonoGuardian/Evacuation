@@ -1,9 +1,12 @@
 import type { CityMapConfig } from './maps';
-import { CITY_BLOCK_MAP } from './maps';
+import { CITY_BLOCK_MAP, DISTRICT_MAP } from './maps';
 import type { ZombieTypeId } from './zombies';
 
-/** A mission = a map plus what is waiting on it. */
+export type MissionId = 'block' | 'district';
+
+/** A mission = a map plus what is waiting on it. Names/descriptions are in src/i18n/en.ts. */
 export interface MissionConfig {
+  id: MissionId;
   map: CityMapConfig;
   /** Zombie groups placed at mission start: inclusive count range per type. */
   zombies: { type: ZombieTypeId; count: [number, number] }[];
@@ -12,10 +15,31 @@ export interface MissionConfig {
 }
 
 export const FIRST_MISSION: MissionConfig = {
+  id: 'block',
   map: CITY_BLOCK_MAP,
-  zombies: [{ type: 'walker', count: [6, 8] }],
+  zombies: [
+    { type: 'walker', count: [6, 8] },
+    { type: 'runner', count: [2, 2] },
+  ],
   minSpawnDistance: 11,
 };
+
+export const DISTRICT_MISSION: MissionConfig = {
+  id: 'district',
+  map: DISTRICT_MAP,
+  zombies: [
+    { type: 'walker', count: [14, 18] },
+    { type: 'runner', count: [4, 5] },
+  ],
+  minSpawnDistance: 13,
+};
+
+/** Shown in the main menu in this order. */
+export const MISSIONS: readonly MissionConfig[] = [FIRST_MISSION, DISTRICT_MISSION];
+
+export function findMission(id: string): MissionConfig | undefined {
+  return MISSIONS.find((m) => m.id === id);
+}
 
 /** Same map, nothing on it. Used by movement tests. */
 export const EMPTY_MISSION: MissionConfig = { ...FIRST_MISSION, zombies: [] };
