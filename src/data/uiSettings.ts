@@ -1,0 +1,28 @@
+/** UI settings (TASK 7e): defaults and the UI scale steps. Stored in the browser, UI only. */
+export type UiScale = 'S' | 'M' | 'L';
+
+export interface UiSettings {
+  uiScale: UiScale;
+  /** Force reduced motion even if the system does not ask for it. */
+  reduceMotion: boolean;
+  confirmAbandon: boolean;
+  noiseRings: boolean;
+  /** Short vibration when a soldier dies (touch devices that support it). */
+  vibrateOnCasualty: boolean;
+  highContrast: boolean;
+}
+
+export const UI_SETTINGS_DEFAULTS: UiSettings = {
+  uiScale: 'M',
+  reduceMotion: false,
+  confirmAbandon: true,
+  noiseRings: true,
+  vibrateOnCasualty: true,
+  highContrast: false,
+};
+
+export const UI_SCALE_FACTORS: Record<UiScale, number> = { S: 0.9, M: 1, L: 1.15 };
+
+export const UI_SETTINGS_KEY = 'evacuation.ui.v1';
+export const HINTS_KEY = 'evacuation.hints.v1';
+export const CASUALTY_VIBRATION_MS = 120;

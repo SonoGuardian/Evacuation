@@ -8,6 +8,8 @@ import { el } from '../dom';
 import { briefingSheet, type RunDispatch } from './briefingSheet';
 import { nodeCard, type NodeState } from './nodeCard';
 import { runLayout } from './runLayout';
+import { loadUiSettings } from '../settings';
+import { Hints } from '../hints';
 
 /**
  * The route: layers top to bottom (left to right on a landscape phone) joined by a line. Passed
@@ -45,6 +47,9 @@ export function runMapScreen(run: RunState, prev: RunState | null, dispatch: Run
     route.append(li);
   });
   layout.main.append(route);
+  const hints = new Hints();
+  layout.main.prepend(hints.root);
+  if (run.phase === 'map') hints.show('firstRunMap');
 
   const tools = el('div', 'run-tools');
   tools.append(
@@ -53,7 +58,9 @@ export function runMapScreen(run: RunState, prev: RunState | null, dispatch: Run
       label: U.abandonConfirm,
       variant: 'danger',
       onPress: () =>
-        confirmDialog({
+        !loadUiSettings().confirmAbandon
+          ? dispatch({ type: 'Abandon' })
+          : confirmDialog({
           title: U.abandonTitle,
           message: U.abandonText(run.roster.length),
           confirmLabel: U.abandonConfirm,

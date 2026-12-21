@@ -1,3 +1,4 @@
+import { DISPLAY_PREFS } from './displayPrefs';
 import Phaser from 'phaser';
 import { type Combatant, isAlive } from '../sim/unit';
 import type { World } from '../sim/world';
@@ -31,7 +32,7 @@ export class EffectsView {
     const g = this.tracers;
     g.clear();
     // Gunshot noise: one faint ring at the hearing radius, fading out. Shows how far shots carry.
-    for (const n of world.noises) {
+    for (const n of DISPLAY_PREFS.noiseRings ? world.noises : []) {
       if (n.kind !== 'shot') continue; // footsteps are not drawn (clutter)
       const age = (world.tick - n.tick) / RENDER_CONFIG.noiseRingTicks;
       if (age >= 1) continue;

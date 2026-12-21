@@ -15,7 +15,11 @@ import { objectiveText } from './objectiveText';
 import { button, el, setText } from './dom';
 import { DevMenu } from './devMenu';
 import { type EndScreenActions, createEndScreen } from './endScreen';
-import { createHelpPanel } from './helpPanel';
+import { openHelpMenu } from './sheets/helpMenu';
+import { Hints } from './hints';
+import { nextHint } from './viewmodels/hintRules';
+import { vibrateCasualty } from './settings';
+import { SIM_CONFIG } from '../data/sim';
 import type { ViewRequests } from '../input/viewRequests';
 import { EventLog } from './eventLog';
 import { FormationMenu } from './formationMenu';
@@ -45,6 +49,8 @@ export class Hud {
 
   private readonly devMenu: DevMenu;
   private endShown = false;
+  private readonly hints = new Hints();
+  private lastEventSeq = -1;
   private frame = 0;
 
   constructor(
@@ -58,8 +64,7 @@ export class Hud {
     const top = el('div', 'hud-top');
     this.pauseBtn = button('pause', t.hud.pause, () => controller.togglePause());
     this.speedBtn = button('speed', t.hud.speed(controller.speed), () => controller.cycleSpeed());
-    const help = createHelpPanel(controller, actions.menu);
-    const helpBtn = button('help', t.hud.help, () => help.classList.toggle('hidden'));
+    const helpBtn = button('help', t.hud.help, () => openHelpMenu(controller, actions.menu));
     const spacer = el('div', 'spacer');
     this.devMenu = new DevMenu(controller, dev);
     top.append(this.pauseBtn, this.speedBtn, spacer, this.devMenu.toggle, helpBtn);
@@ -91,7 +96,7 @@ export class Hud {
     bottom.append(this.squad.root, actionBar);
 
     this.objectiveLine = el('div', 'hud-objective');
-    root.append(top, this.objectiveLine, this.log.root, this.banner, bottom, help, this.devMenu.panel, this.formationMenu.panel);
+    root.append(top, this.objectiveLine, this.hints.root, this.log.root, this.banner, bottom, this.devMenu.panel, this.formationMenu.panel);
     const loop = () => {
       this.update();
       this.frame = requestAnimationFrame(loop);
@@ -102,6 +107,7 @@ export class Hud {
   destroy(): void {
     cancelAnimationFrame(this.frame);
     this.formationMenu.destroy();
+    this.hints.destroy();
     this.root.replaceChildren();
   }
 
@@ -130,10 +136,32 @@ export class Hud {
     setText(this.objectiveLine, objectiveText(c.world));
     this.squad.update();
     this.devMenu.update();
+    this.watchEvents();
     if (c.world.outcome && !this.endShown) {
       this.endShown = true;
       this.root.append(createEndScreen(c.world, this.actions));
     }
+  }
+
+  /** First-time hints and the casualty vibration, from this frame's state and new events. */
+  private watchEvents(): void {
+    const w = this.controller.world;
+    const fresh = w.events.filter((e) => e.seq > this.lastEventSeq);
+    if (fresh.length) this.lastEventSeq = fresh[fresh.length - 1].seq;
+    if (fresh.some((e) => e.type === 'SoldierDown')) vibrateCasualty();
+    if (w.outcome) return;
+    const id = nextHint(
+      {
+        missionSeconds: w.tick / SIM_CONFIG.ticksPerSecond,
+        hasSelection: this.selection.selected.size > 0,
+        paused: this.controller.paused,
+        contact: fresh.some((e) => e.type === 'Contact'),
+        squadAmmoShare: w.report.history.at(-1)?.squadAmmo ?? 1,
+        hitWhileFree: fresh.some((e) => e.type === 'SoldierHit' && w.units.find((u) => u.id === e.unitId)?.fireMode === 'free'),
+      },
+      this.hints.seen,
+    );
+    if (id) this.hints.show(id);
   }
 
   /** Center the camera on whatever caused the auto-pause. */

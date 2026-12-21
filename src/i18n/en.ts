@@ -1,3 +1,4 @@
+import { enHelp } from './enHelp';
 import { enReport } from './enReport';
 import { enRun } from './enRun';
 import type { WeaponId } from '../data/weapons';
@@ -11,6 +12,7 @@ import type { ZombieTypeId } from '../data/zombies';
 export const en = {
   run: enRun,
   report: enReport,
+  help: enHelp,
   title: 'Evacuation',
   menu: {
     subtitle: 'Squad tactics in a dead city',

@@ -1,0 +1,14 @@
+/**
+ * Display preferences the renderer reads every frame. Set by the UI settings (src/ui/settings.ts);
+ * render-only, never seen by the sim.
+ */
+export const DISPLAY_PREFS = {
+  noiseRings: true,
+  /** Stronger outlines and bigger unit markers. */
+  highContrast: false,
+};
+
+/** Unit marker scale and outline width for the current contrast mode. */
+export function markerStyle(): { scale: number; outline: number } {
+  return DISPLAY_PREFS.highContrast ? { scale: 1.2, outline: 3.5 } : { scale: 1, outline: 2 };
+}

@@ -1,3 +1,4 @@
+import { markerStyle } from './displayPrefs';
 import Phaser from 'phaser';
 import { t } from '../i18n/en';
 import { type Unit, isAlive } from '../sim/unit';
@@ -19,7 +20,8 @@ export class UnitView {
   draw(units: readonly Unit[], selected: ReadonlySet<number>): void {
     const g = this.g;
     g.clear();
-    const r = RENDER_CONFIG.unitRadius * T;
+    const ms = markerStyle();
+    const r = RENDER_CONFIG.unitRadius * T * ms.scale;
     for (const u of units) {
       const p = tileToWorld(u.pos);
       const label = this.label(u).setPosition(p.x, p.y);
@@ -40,7 +42,7 @@ export class UnitView {
       g.fillStyle(0x000000, 0.35).fillCircle(p.x + 1, p.y + (sneak ? 1.2 : 2.5), body);
       g.fillStyle(roleColor(u.roleId)).fillCircle(p.x, p.y, body);
       if (sneak) g.fillStyle(0x000000, RENDER_CONFIG.sneakShade).fillCircle(p.x, p.y, body);
-      g.lineStyle(2, PALETTE.unitOutline).strokeCircle(p.x, p.y, body);
+      g.lineStyle(ms.outline, PALETTE.unitOutline).strokeCircle(p.x, p.y, body);
       label.setAlpha(sneak ? 0.75 : 1);
       if (u.stance === 'hold') {
         g.lineStyle(2, PALETTE.hold, 0.9).strokeRect(p.x - r - 3, p.y - r - 3, (r + 3) * 2, (r + 3) * 2);
