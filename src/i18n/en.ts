@@ -79,6 +79,7 @@ export const en = {
     OutOfAmmo: (name: string) => `${name} is out of ammo`,
     ItemPickedUp: (name: string) => `${name} has the case`,
     ObjectiveReady: 'Squad in the zone. Extracting',
+    Healed: (name: string) => `${name} was patched up`,
   },
   autoPause: {
     banner: (reason: string) => `Auto-paused: ${reason}`,
@@ -91,6 +92,7 @@ export const en = {
       OutOfAmmo: 'Soldier out of ammo',
       ItemPickedUp: 'Case picked up',
       ObjectiveReady: 'Squad in extraction zone',
+      Healed: 'Soldier healed',
     } satisfies Record<GameEventType, string>,
   },
   objective: {

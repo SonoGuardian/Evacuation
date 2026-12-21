@@ -65,6 +65,7 @@ export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Un
     orderSpeedFactor: 1,
     outOfAmmoReported: false,
     kills: 0,
+    heal: null,
     ...over,
   };
 }

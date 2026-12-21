@@ -8,7 +8,15 @@ import type { TilePos } from './types';
  * Every player action is a Command. Input code builds these and hands them to the
  * SimController; only the sim applies them. Future: UseAbility, Retreat.
  */
-export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand | SetFireModeCommand | SetGaitCommand | SetFormationCommand | DevCommand;
+export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand | SetFireModeCommand | SetGaitCommand | SetFormationCommand | UseMedkitCommand | DevCommand;
+
+/** Medic heals an ally with a field medkit (walks next to them first if needed). */
+export interface UseMedkitCommand {
+  type: 'UseMedkit';
+  unitIds: number[];
+  medicId: number;
+  targetId: number;
+}
 
 /** Squad-wide formation for group moves. Names no units (it is a squad setting). */
 export interface SetFormationCommand {
@@ -117,4 +125,8 @@ export function devTeleport(unitIds: readonly number[], tile: TilePos): DevTelep
 
 export function devCompleteObjective(): DevCompleteObjectiveCommand {
   return { type: 'DevCompleteObjective', unitIds: [] };
+}
+
+export function useMedkit(medicId: number, targetId: number): UseMedkitCommand {
+  return { type: 'UseMedkit', unitIds: [medicId], medicId, targetId };
 }

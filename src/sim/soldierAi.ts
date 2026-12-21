@@ -27,7 +27,9 @@ export function stepSoldierCombat(world: World, unit: Unit, dt: number): void {
 
   const target = focus && isAlive(focus) && canEngage(world, unit, focus) ? focus : nearestEngageable(world, unit, dt);
   unit.targetId = target ? target.id : null;
-  if (!target || unit.cooldown > 0 || unit.reloadLeft > 0 || unit.ammo === 0) return;
+  // A medic busy with a medkit (channeling) does not shoot.
+  const busy = unit.heal !== null && !unit.heal.approaching;
+  if (!target || busy || unit.cooldown > 0 || unit.reloadLeft > 0 || unit.ammo === 0) return;
 
   fire(world, unit, target);
   startReloadIfEmpty(unit);

@@ -2,6 +2,7 @@ import type { Command, FocusFireCommand, HoldPositionCommand, MoveToCommand } fr
 import { FORMATION_CONFIG } from '../data/formations';
 import { planGroupMove } from './formation';
 import { applyDevCommand } from './devCommands';
+import { applyUseMedkit } from './fieldMedic';
 import { findPath } from './pathfinding';
 import { unitSpeed } from './soldierMove';
 import { type TilePos, type Vec2, tileCenter, tileOf } from './types';
@@ -25,6 +26,9 @@ export function applyCommand(world: World, cmd: Command): void {
       break;
     case 'SetGait':
       for (const unit of commandedUnits(world, cmd.unitIds)) unit.gait = cmd.gait;
+      break;
+    case 'UseMedkit':
+      applyUseMedkit(world, cmd);
       break;
     case 'SetFormation':
       world.formation = cmd.formation;
@@ -63,6 +67,7 @@ function applyMoveTo(world: World, cmd: MoveToCommand): void {
     unit.moveTarget = spot;
     unit.stance = 'normal';
     unit.orderSpeedFactor = 1;
+    unit.heal = null; // a new move order cancels a heal
     moved.push({ unit, length: pathLength(unit.pos, path) });
   }
   const formation = world.formation !== 'free' && moved.length >= 2;

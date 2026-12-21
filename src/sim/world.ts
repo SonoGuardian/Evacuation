@@ -1,4 +1,5 @@
 import type { FormationId } from '../data/formations';
+import { MEDKIT } from '../data/medkit';
 import type { MissionConfig } from '../data/missions';
 import type { ObjectiveType } from '../data/objectives';
 import { getRole } from '../data/roles';
@@ -120,6 +121,7 @@ export function createWorld(
       stepTimer: 0,
       orderSpeedFactor: 1,
       outOfAmmoReported: false,
+      heal: null,
     };
   });
   const world: World = {
@@ -142,7 +144,7 @@ export function createWorld(
       itemRecovered: false,
     },
     squad: [...squad],
-    medkits: setup.medkits === undefined ? null : setup.medkits,
+    medkits: setup.medkits !== undefined ? setup.medkits : MEDKIT.unlimitedInSingleMission ? null : 0,
     objective: createObjectiveState(mission.objective),
     formation: 'free',
     outcome: null,

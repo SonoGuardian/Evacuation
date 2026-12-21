@@ -1,5 +1,6 @@
 import { COMBAT } from '../data/combat';
 import { stepEvents } from './events';
+import { stepFieldMedic } from './fieldMedic';
 import { stepMovement } from './movement';
 import { stepObjective } from './objective';
 import { stepSoldierMovement } from './soldierMove';
@@ -17,6 +18,7 @@ export function stepWorld(world: World, dt: number): void {
   for (const u of world.units) if (isAlive(u)) stepSoldierCombat(world, u, dt);
   for (const z of world.zombies) if (isAlive(z)) stepMovement(z, dt);
   for (const u of world.units) if (isAlive(u)) stepSoldierMovement(world, u, dt);
+  for (const u of world.units) if (isAlive(u)) stepFieldMedic(world, u, dt);
   const keepShots = Math.round(COMBAT.shotLogSeconds / dt);
   const keepNoise = Math.round(COMBAT.noiseLogSeconds / dt);
   world.shots = world.shots.filter((s) => world.tick - s.tick < keepShots);

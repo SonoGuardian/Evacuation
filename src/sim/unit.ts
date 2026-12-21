@@ -60,6 +60,11 @@ export interface Unit extends Combatant {
   stepTimer: number;
   /** OutOfAmmo was already reported (event fires once per soldier; a refill resets it). */
   outOfAmmoReported: boolean;
+  /**
+   * Field medkit in progress (medics): walking to the patient (`approaching`), then channeling for
+   * `left` seconds. Interrupted if the medic moves or is hit, or the patient dies.
+   */
+  heal: { targetId: number; approaching: boolean; left: number; hpAtStart: number } | null;
   /** Per-order speed multiplier (formation synchronized arrival); 1 when not in a formation move. */
   orderSpeedFactor: number;
 }
