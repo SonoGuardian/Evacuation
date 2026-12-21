@@ -17,7 +17,8 @@ export class UnitView {
     this.g = scene.add.graphics().setDepth(20);
   }
 
-  draw(units: readonly Unit[], selected: ReadonlySet<number>): void {
+  /** `hurt` = soldiers hit within the last HUD.hitFlashSeconds (flash ring). */
+  draw(units: readonly Unit[], selected: ReadonlySet<number>, hurt: ReadonlySet<number> = new Set()): void {
     const g = this.g;
     g.clear();
     const ms = markerStyle();
@@ -32,6 +33,10 @@ export class UnitView {
         g.lineBetween(p.x - r * 0.6, p.y + r * 0.6, p.x + r * 0.6, p.y - r * 0.6);
         label.setVisible(false);
         continue;
+      }
+      if (hurt.has(u.id)) {
+        g.fillStyle(PALETTE.focus, 0.35).fillCircle(p.x, p.y, r + 7);
+        g.lineStyle(2, PALETTE.focus, 0.95).strokeCircle(p.x, p.y, r + 8);
       }
       if (selected.has(u.id)) {
         g.lineStyle(3, PALETTE.selection, 0.95).strokeCircle(p.x, p.y, r + 5);

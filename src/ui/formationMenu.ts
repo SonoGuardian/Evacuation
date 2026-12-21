@@ -15,12 +15,12 @@ export class FormationMenu {
   readonly panel = el('div', 'formation-menu hidden');
   private readonly items = new Map<FormationId, HTMLButtonElement>();
   private readonly onKey = (e: KeyboardEvent) => {
-    if (e.code === 'KeyG' && !e.repeat) this.toggle();
+    if (e.code === 'KeyG' && !e.repeat && !this.button.root.classList.contains('hidden')) this.toggle();
     if (e.code === 'Escape') this.close();
   };
 
   constructor(private readonly controller: SimController) {
-    this.button = new ModeButton('formation', t.formation.caption, t.formation.hint, () => this.toggle());
+    this.button = new ModeButton('formation', t.formation.caption, t.formation.hint, () => this.toggle(), 'formationFree');
     this.panel.append(el('h3', '', t.formation.caption));
     for (const id of FORMATION_LIST) {
       const item = button('formation-item', t.formation[id], () => {
@@ -38,8 +38,12 @@ export class FormationMenu {
     window.removeEventListener('keydown', this.onKey);
   }
 
+  get current(): FormationId {
+    return effectiveFormation(this.controller);
+  }
+
   update(): void {
-    const current = effectiveFormation(this.controller);
+    const current = this.current;
     this.button.set(t.formation[current], current);
     this.button.root.classList.toggle('open', !this.panel.classList.contains('hidden'));
     for (const [id, item] of this.items) item.classList.toggle('active', id === current);
@@ -49,7 +53,7 @@ export class FormationMenu {
     this.panel.classList.toggle('hidden');
   }
 
-  private close(): void {
+  close(): void {
     this.panel.classList.add('hidden');
   }
 }

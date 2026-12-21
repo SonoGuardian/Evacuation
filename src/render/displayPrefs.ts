@@ -6,6 +6,8 @@ export const DISPLAY_PREFS = {
   noiseRings: true,
   /** Stronger outlines and bigger unit markers. */
   highContrast: false,
+  /** No expanding pings or flashes, only static markers. */
+  reduceMotion: false,
 };
 
 /** Unit marker scale and outline width for the current contrast mode. */

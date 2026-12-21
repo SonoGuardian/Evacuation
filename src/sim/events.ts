@@ -51,3 +51,10 @@ export function stepEvents(world: World): void {
     o.readyAnnounced = false;
   }
 }
+
+/** Last hit tick per soldier, from the event buffer. */
+export function lastHitTicks(events: readonly GameEvent[]): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const e of events) if ((e.type === 'SoldierHit' || e.type === 'SoldierDown') && e.unitId !== undefined) out.set(e.unitId, e.tick);
+  return out;
+}

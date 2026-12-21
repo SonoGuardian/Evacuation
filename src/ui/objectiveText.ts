@@ -1,4 +1,5 @@
 import { t } from '../i18n/en';
+import type { IconName } from './theme/icons';
 import { livingInZone } from '../sim/objective';
 import { isAlive } from '../sim/unit';
 import type { World } from '../sim/world';
@@ -24,6 +25,35 @@ export function objectiveText(world: World): string {
       if (o.item && o.item.carriedBy !== null) return `${t.objective.retrieve(1)} · ${extract}`;
       if (o.searchTimer > 0) return t.objective.searching(Math.round((100 * o.searchTimer) / o.searchSeconds));
       return t.objective.retrieve(0);
+    }
+  }
+}
+
+export interface ObjectiveTracker {
+  icon: IconName;
+  text: string;
+  /** 0..1 for the current step (search, extraction countdown, hold timer, kills), or null. */
+  progress: number | null;
+}
+
+/** Top-bar tracker: icon, the objective line and the progress of the step in hand. */
+export function objectiveTracker(world: World): ObjectiveTracker {
+  const o = world.objective;
+  const text = objectiveText(world);
+  const share = (a: number, b: number) => (b > 0 ? Math.min(1, Math.max(0, a / b)) : null);
+  switch (o.type) {
+    case 'hold':
+      return { icon: 'clock', text, progress: share(o.holdTimer, o.holdSeconds) };
+    case 'clear': {
+      const total = world.zombies.length;
+      return { icon: 'target', text, progress: share(world.zombies.filter((z) => !isAlive(z)).length, total) };
+    }
+    case 'reach':
+      return { icon: 'flag', text, progress: o.holdTimer > 0 ? share(o.holdTimer, o.holdSeconds) : null };
+    case 'retrieve': {
+      const carried = !!o.item && o.item.carriedBy !== null;
+      if (!carried) return { icon: 'case', text, progress: o.searchTimer > 0 ? share(o.searchTimer, o.searchSeconds) : null };
+      return { icon: 'flag', text, progress: o.holdTimer > 0 ? share(o.holdTimer, o.holdSeconds) : null };
     }
   }
 }

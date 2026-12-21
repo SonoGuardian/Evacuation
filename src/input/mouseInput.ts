@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { RENDER_CONFIG } from '../render/config';
 import type { InputContext } from './context';
-import { devPlaceAt, orderAt } from './orders';
+import { cancelQueuedAt, devPlaceAt, orderAt } from './orders';
 import { unitAt, unitsInRect } from './picking';
 import { movedBeyond, pickRadius, screenToTile, screenToTileUnits } from './pointerUtil';
 
@@ -66,6 +66,7 @@ export class MouseInput {
 
   private click(sx: number, sy: number, shift: boolean): void {
     if (devPlaceAt(this.ctx, sx, sy)) return;
+    if (cancelQueuedAt(this.ctx, sx, sy, 0.5)) return;
     const { controller, selection } = this.ctx;
     const unit = unitAt(controller.world.units, screenToTileUnits(this.ctx, sx, sy), pickRadius(this.ctx, 0.5));
     if (unit) {

@@ -1,3 +1,4 @@
+import { DEV_TOOLS } from '../../data/dev';
 import { AUTOPAUSE_OPTIONS } from '../../data/autopause';
 import type { UiScale } from '../../data/uiSettings';
 import { t } from '../../i18n/en';
@@ -44,7 +45,7 @@ export function openSettings(controller: SimController | null = null): void {
   }
   body.append(scale, el('p', 'ui-hint', S.uiScaleHint));
 
-  const set = <K extends 'reduceMotion' | 'confirmAbandon' | 'noiseRings' | 'vibrateOnCasualty' | 'highContrast'>(k: K) => (on: boolean) => {
+  const set = <K extends 'reduceMotion' | 'confirmAbandon' | 'noiseRings' | 'vibrateOnCasualty' | 'highContrast' | 'devTools'>(k: K) => (on: boolean) => {
     s[k] = on;
     saveUiSettings(s);
   };
@@ -54,6 +55,7 @@ export function openSettings(controller: SimController | null = null): void {
     toggleRow(S.noiseRings, s.noiseRings, set('noiseRings'), S.noiseRingsHint),
     toggleRow(S.confirmAbandon, s.confirmAbandon, set('confirmAbandon')),
     toggleRow(S.vibrate, s.vibrateOnCasualty, set('vibrateOnCasualty'), S.vibrateHint),
+    ...(DEV_TOOLS.enabled ? [toggleRow(S.devTools, s.devTools, set('devTools'), S.devToolsHint)] : []),
   );
 
   body.append(sectionTitle(S.autoPause));

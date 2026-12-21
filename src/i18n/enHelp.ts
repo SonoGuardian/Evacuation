@@ -17,6 +17,8 @@ export const enHelp = {
     uiScale: 'Interface size',
     uiScaleHint: 'Scales text and buttons.',
     scales: { S: 'Small', M: 'Medium', L: 'Large' } satisfies Record<UiScale, string>,
+    devTools: 'Show dev tools',
+    devToolsHint: 'The Dev button in missions: spawn zombies, reveal the map, refill ammo.',
     reduceMotion: 'Reduce motion',
     reduceMotionHint: 'No sliding sheets or counting numbers. On automatically if your system asks for it.',
     confirmAbandon: 'Confirm before abandoning a run',

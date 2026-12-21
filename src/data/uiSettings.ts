@@ -10,6 +10,8 @@ export interface UiSettings {
   /** Short vibration when a soldier dies (touch devices that support it). */
   vibrateOnCasualty: boolean;
   highContrast: boolean;
+  /** Show the Dev button in missions (only when DEV_TOOLS.enabled). */
+  devTools: boolean;
 }
 
 export const UI_SETTINGS_DEFAULTS: UiSettings = {
@@ -19,6 +21,7 @@ export const UI_SETTINGS_DEFAULTS: UiSettings = {
   noiseRings: true,
   vibrateOnCasualty: true,
   highContrast: false,
+  devTools: true,
 };
 
 export const UI_SCALE_FACTORS: Record<UiScale, number> = { S: 0.9, M: 1, L: 1.15 };
