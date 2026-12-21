@@ -26,7 +26,7 @@
   font-size: 20px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--headline);
 }
 
 .run-squad {
@@ -110,7 +110,7 @@ button.run-node:active {
 }
 
 .run-node.chosen {
-  border-color: var(--accent);
+  border-color: var(--headline);
 }
 
 .run-node.final {
@@ -147,7 +147,7 @@ button.run-node:active {
 }
 
 .chip.reward {
-  color: var(--accent);
+  color: var(--headline);
   border-color: #4a5240;
 }
 
@@ -162,8 +162,8 @@ button.run-node:active {
 }
 
 .hud-btn.run-primary {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--headline);
+  color: var(--headline);
 }
 
 .hud-btn.run-abandon {
@@ -190,7 +190,7 @@ button.run-node:active {
 
 .run-good {
   margin: 0;
-  color: var(--accent);
+  color: var(--headline);
 }
 
 .run-soldier {
@@ -262,7 +262,7 @@ button.run-node:active {
 }
 
 .run-end.won h2 {
-  color: var(--accent);
+  color: var(--headline);
 }
 
 .run-end.lost h2 {
@@ -278,5 +278,5 @@ button.run-node:active {
 }
 
 .hud-btn.menu-run strong {
-  color: var(--accent);
+  color: var(--headline);
 }
