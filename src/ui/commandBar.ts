@@ -1,5 +1,4 @@
 import type { FireMode } from '../data/fireModes';
-import type { FormationId } from '../data/formations';
 import { t } from '../i18n/en';
 import type { Selection } from '../input/selection';
 import type { SimController } from '../sim/controller';
@@ -22,12 +21,6 @@ export interface CommandHandlers {
 }
 
 const FIRE_ICONS: Record<FireMode, IconName> = { free: 'fireFree', return: 'fireReturn', hold: 'fireHold' };
-const FORMATION_ICONS: Record<FormationId, IconName> = {
-  free: 'formationFree',
-  column: 'formationColumn',
-  line: 'formationLine',
-  wedge: 'formationWedge',
-};
 
 /**
  * Contextual command bar: "All" is always there; Stance / Movement / Actions groups show only the
@@ -105,7 +98,6 @@ export class CommandBar {
     this.buttons.gait.set(gait ? t.gait[gait] : t.gait.mixed, gait ?? 'mixed');
     this.buttons.gait.setIcon(gait === 'sneak' ? 'sneak' : 'walk');
     this.formation.update();
-    this.buttons.formation.setIcon(FORMATION_ICONS[this.formation.current]);
     this.buttons.heal.set(kits === null ? t.run.mission.unlimited : String(kits), 'heal', !(visible.get('heal') ?? false));
   }
 }
