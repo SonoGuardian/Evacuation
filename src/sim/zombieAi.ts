@@ -37,7 +37,9 @@ export function stepZombie(world: World, z: Zombie, dt: number): void {
     z.path = [];
     z.moveTarget = null;
     if (z.attackCooldown === 0) {
+      const before = target.hp;
       applyDamage(world, target, def.attackDamage);
+      world.stats.damageTaken += before - target.hp;
       pushEvent(world, isAlive(target) ? 'SoldierHit' : 'SoldierDown', { unitId: target.id, zombieId: z.id });
       z.lastAttackTick = world.tick;
       z.attackCooldown = def.attackInterval;

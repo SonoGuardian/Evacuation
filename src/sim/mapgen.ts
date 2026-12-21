@@ -14,6 +14,7 @@ import {
   setTile,
 } from './map';
 import type { Rng } from './rng';
+import type { TilePos } from './types';
 
 interface Range {
   start: number;
@@ -44,8 +45,28 @@ export function generateCityMap(rng: Rng, cfg: CityMapConfig): GridMap {
       buildLot(map, rng, cfg, { x: c.start, y: r.start, w: c.end - c.start, h: r.end - r.start });
     }
   }
+  if (cfg.spawnAtCenter) map.spawn = centralStreet(map) ?? map.spawn;
   placeCover(map, rng, cfg);
   return map;
+}
+
+/** The street tile nearest the map center (ties: row-major first), or null if there is none. */
+function centralStreet(map: GridMap): TilePos | null {
+  const cx = map.width / 2;
+  const cy = map.height / 2;
+  let best: TilePos | null = null;
+  let bestD = Infinity;
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      if (getSurface(map, x, y) !== SURFACE.Street || !isWalkable(map, x, y)) continue;
+      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+      if (d < bestD) {
+        best = { x, y };
+        bestD = d;
+      }
+    }
+  }
+  return best;
 }
 
 /** Split an axis into `count` block ranges separated by streets. */

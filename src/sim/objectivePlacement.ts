@@ -12,7 +12,8 @@ import { type TilePos, tileCenter } from './types';
  */
 export function placeObjective(map: GridMap, rng: Rng, o: ObjectiveState): void {
   if (o.type === 'clear') return;
-  o.zone = pickZone(map);
+  // Hold: the zone is where the squad starts (the map's spawn, central street when configured).
+  o.zone = o.type === 'hold' ? { ...map.spawn } : pickZone(map);
   clearCoverAround(map, o.zone, o.radius);
   if (o.type === 'retrieve') {
     const tile = pickItemTile(map, rng);

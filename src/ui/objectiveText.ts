@@ -10,6 +10,12 @@ export function objectiveText(world: World): string {
   const inZone = livingInZone(world);
   const extract = inZone > 0 ? t.objective.extract(inZone, alive) : t.objective.reach;
   switch (o.type) {
+    case 'hold': {
+      const left = Math.max(0, Math.ceil(o.holdSeconds - o.holdTimer));
+      const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      const line = t.objective.transport(clock);
+      return inZone === 0 ? `${line} · ${t.objective.returnToZone}` : line;
+    }
     case 'clear':
       return `${t.objective.clear} · ${t.hud.hostiles(world.zombies.filter(isAlive).length)}`;
     case 'reach':

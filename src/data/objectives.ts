@@ -1,8 +1,11 @@
+import { FINAL, type WaveConfig } from './finalMission';
+
 /** Mission objective types. Distances in tiles, times in seconds. */
 export type ObjectiveConfig =
   | { type: 'clear' }
   | { type: 'reach'; radius: number; holdSeconds: number }
-  | { type: 'retrieve'; radius: number; holdSeconds: number; searchSeconds: number };
+  | { type: 'retrieve'; radius: number; holdSeconds: number; searchSeconds: number }
+  | { type: 'hold'; radius: number; durationSeconds: number; waveMinDistance: number; waves: readonly WaveConfig[] };
 
 export type ObjectiveType = ObjectiveConfig['type'];
 
@@ -51,3 +54,12 @@ export const RETRIEVE: ObjectiveConfig = {
 };
 
 export const CLEAR: ObjectiveConfig = { type: 'clear' };
+
+/** Final mission: hold the evacuation point in the map center until the transport arrives. */
+export const HOLD: ObjectiveConfig = {
+  type: 'hold',
+  radius: FINAL.radius,
+  durationSeconds: FINAL.durationSeconds,
+  waveMinDistance: FINAL.waveMinDistance,
+  waves: FINAL.waves,
+};

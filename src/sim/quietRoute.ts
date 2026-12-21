@@ -101,7 +101,7 @@ const STEPS: readonly [number, number][] = [
 /** Spawn, then the item (retrieve), then the extraction zone. */
 export function routeStops(world: World): TilePos[] {
   const o = world.objective;
-  if (!o.zone) return [];
+  if (!o.zone || o.type === 'hold') return [];
   const stops = [world.map.spawn];
   if (o.item) stops.push(tileOf(o.item.pos));
   stops.push(o.zone);

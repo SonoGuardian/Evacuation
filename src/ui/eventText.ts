@@ -1,12 +1,11 @@
-import { findSoldier } from '../data/soldiers';
 import { t } from '../i18n/en';
 import type { GameEvent } from '../sim/events';
-import { type World, findUnit, findZombie } from '../sim/world';
+import { type World, findUnit, findZombie, soldierOf } from '../sim/world';
 
 /** One log line for a sim event, e.g. "Rook is hit". */
 export function eventText(world: World, e: GameEvent): string {
   const unit = e.unitId !== undefined ? findUnit(world, e.unitId) : undefined;
-  const name = (unit && findSoldier(unit.soldierId)?.callsign) ?? '';
+  const name = (unit && soldierOf(world, unit)?.callsign) ?? '';
   switch (e.type) {
     case 'Contact': {
       const z = e.zombieId !== undefined ? findZombie(world, e.zombieId) : undefined;

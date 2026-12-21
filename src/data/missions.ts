@@ -1,9 +1,10 @@
 import type { CityMapConfig } from './maps';
-import { CITY_BLOCK_MAP, DISTRICT_MAP } from './maps';
-import { CLEAR, type ObjectiveConfig, REACH, RETRIEVE } from './objectives';
+import { CITY_BLOCK_MAP, DISTRICT_MAP, FINAL_MAP } from './maps';
+import { FINAL } from './finalMission';
+import { CLEAR, HOLD, type ObjectiveConfig, REACH, RETRIEVE } from './objectives';
 import type { ZombieTypeId } from './zombies';
 
-export type MissionId = 'block' | 'district' | 'block-clear';
+export type MissionId = 'block' | 'district' | 'block-clear' | 'final';
 
 /** A mission = a map plus what is waiting on it. Names/descriptions are in src/i18n/en.ts. */
 export interface MissionConfig {
@@ -42,11 +43,24 @@ export const DISTRICT_MISSION: MissionConfig = {
   objective: RETRIEVE,
 };
 
+/** Run finale: hold the evacuation point in the center against waves. Not in the menu list. */
+export const FINAL_MISSION: MissionConfig = {
+  id: 'final',
+  map: FINAL_MAP,
+  zombies: [
+    { type: 'walker', count: [FINAL.sleepers.walker, FINAL.sleepers.walker] },
+    { type: 'runner', count: [FINAL.sleepers.runner, FINAL.sleepers.runner] },
+  ],
+  minSpawnDistance: FINAL.sleeperMinDistance,
+  objective: HOLD,
+};
+
 /** Shown in the main menu in this order. */
 export const MISSIONS: readonly MissionConfig[] = [FIRST_MISSION, DISTRICT_MISSION, BLOCK_CLEAR_MISSION];
 
+/** Menu missions plus the final (reachable with ?mission=final for testing). */
 export function findMission(id: string): MissionConfig | undefined {
-  return MISSIONS.find((m) => m.id === id);
+  return [...MISSIONS, FINAL_MISSION].find((m) => m.id === id);
 }
 
 /** Same map, nothing on it, kill-all objective (so it never ends). Used by movement tests. */

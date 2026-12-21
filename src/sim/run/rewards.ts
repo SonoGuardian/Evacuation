@@ -1,0 +1,69 @@
+import { RUN, type RewardKind } from '../../data/run';
+import type { WeaponId } from '../../data/weapons';
+import { makeSurvivor, weaponOf } from './roster';
+import { tierConfig } from './runMap';
+import type { MissionResult, Reward, RunNode, RunState, SoldierState } from './types';
+
+/** Was this mission silent (success with at most `silentShotsThreshold` shots)? */
+export function isSilent(result: MissionResult): boolean {
+  return result.outcome === 'success' && result.stats.shots <= RUN.silentShotsThreshold;
+}
+
+/**
+ * The reward actually paid for a mission node: the advertised amount, +retrieveBonus for retrieve
+ * missions, then x silentMultiplier (rounded up) when silent. Nothing on failure.
+ */
+export function earnedReward(node: RunNode, result: MissionResult): Reward | null {
+  if (!node.reward || result.outcome !== 'success') return null;
+  let amount = node.reward.amount;
+  if (node.mission?.objective === 'retrieve') amount += RUN.retrieveBonus;
+  if (isSilent(result)) amount = Math.ceil(amount * RUN.silentMultiplier);
+  return { kind: node.reward.kind, amount };
+}
+
+/**
+ * Split `count` magazines across weapon classes by roster composition: one at a time, cycling
+ * through the roster in order and giving each soldier's weapon class the next magazine.
+ */
+export function splitAmmo(roster: readonly SoldierState[], count: number): Partial<Record<WeaponId, number>> {
+  const out: Partial<Record<WeaponId, number>> = {};
+  if (roster.length === 0) return out;
+  for (let i = 0; i < count; i++) {
+    const w = weaponOf(roster[i % roster.length]);
+    out[w] = (out[w] ?? 0) + 1;
+  }
+  return out;
+}
+
+/** Add a reward to the run (reserve or roster). Survivors past `maxRoster` become medkits. */
+export function applyReward(run: RunState, reward: Reward, ...seedParts: readonly (string | number)[]): RunState {
+  switch (reward.kind) {
+    case 'ammo': {
+      const mags = { ...run.reserve.mags };
+      for (const [w, n] of Object.entries(splitAmmo(run.roster, reward.amount)) as [WeaponId, number][]) mags[w] += n;
+      return { ...run, reserve: { ...run.reserve, mags } };
+    }
+    case 'medkits':
+      return { ...run, reserve: { ...run.reserve, medkits: run.reserve.medkits + reward.amount } };
+    case 'survivor': {
+      let next = run;
+      let extraMedkits = 0;
+      for (let i = 0; i < reward.amount; i++) {
+        if (next.roster.length >= RUN.maxRoster) {
+          extraMedkits += RUN.survivorFallbackMedkits;
+          continue;
+        }
+        next = { ...next, roster: [...next.roster, makeSurvivor(next, ...seedParts, i)] };
+      }
+      return { ...next, reserve: { ...next.reserve, medkits: next.reserve.medkits + extraMedkits } };
+    }
+  }
+}
+
+/** Cache bundles for a node of this tier: ammo, medkits, and a survivor while the roster has room. */
+export function cacheOptions(run: RunState, tier: number): Reward[] {
+  const amounts = tierConfig(tier).reward;
+  const kinds: RewardKind[] = ['ammo', 'medkits'];
+  if (run.roster.length < RUN.maxRoster) kinds.push('survivor');
+  return kinds.map((kind) => ({ kind, amount: amounts[kind] }));
+}

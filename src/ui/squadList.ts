@@ -1,4 +1,4 @@
-import { findSoldier } from '../data/soldiers';
+import { soldierOf } from '../sim/world';
 import { t } from '../i18n/en';
 import { effectiveFireMode } from '../sim/pending';
 import type { Selection } from '../input/selection';
@@ -31,7 +31,7 @@ export class SquadList {
   }
 
   private addCard(u: Unit): void {
-    const soldier = findSoldier(u.soldierId);
+    const soldier = soldierOf(this.controller.world, u);
     const root = el('button', 'squad-card');
     root.type = 'button';
     root.style.setProperty('--role', cssColor(roleColor(u.roleId)));
@@ -40,7 +40,7 @@ export class SquadList {
     const text = el('span', 'squad-text');
     text.append(
       el('span', 'squad-callsign', soldier?.callsign ?? ''),
-      el('span', 'squad-name', soldier ? `${soldier.firstName} ${soldier.lastName}` : ''),
+      el('span', 'squad-name', soldier ? `${soldier.firstName} ${soldier.lastName}`.trim() : ''),
       el('span', 'squad-role', t.roles[u.roleId].name),
       el('span', 'squad-weapon', t.weapons[u.weaponId]),
     );

@@ -95,6 +95,7 @@ function fire(world: World, unit: Unit, target: Zombie): void {
   });
   const hit = rollHit(world.rng, chance);
   world.stats.shotsFired++;
+  world.stats.roundsSpent++;
   unit.ammo--;
   unit.cooldown = weapon.fireInterval;
   world.shots.push({
@@ -108,7 +109,10 @@ function fire(world: World, unit: Unit, target: Zombie): void {
   if (hit) {
     world.stats.hits++;
     applyDamage(world, target, damageAt(weapon, d));
-    if (!isAlive(target)) world.stats.kills++;
+    if (!isAlive(target)) {
+      world.stats.kills++;
+      unit.kills++;
+    }
   }
   emitNoise(world, unit.pos, weapon.noiseRadius, 'shot');
 }

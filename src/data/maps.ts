@@ -20,6 +20,8 @@ export interface CityMapConfig {
   barriers: [number, number];
   /** No cover objects within this many tiles of the squad spawn. */
   spawnClearRadius: number;
+  /** Spawn on the street nearest the map center instead of the left edge (final hold mission). */
+  spawnAtCenter?: boolean;
 }
 
 export const CITY_BLOCK_MAP: CityMapConfig = {
@@ -47,3 +49,6 @@ export const DISTRICT_MAP: CityMapConfig = {
   cars: [9, 13],
   barriers: [10, 15],
 };
+
+/** Final hold: district-sized, squad starts on the central street where the transport lands. */
+export const FINAL_MAP: CityMapConfig = { ...DISTRICT_MAP, spawnAtCenter: true, spawnClearRadius: 4 };

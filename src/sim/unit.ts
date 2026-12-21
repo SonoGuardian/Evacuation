@@ -42,6 +42,8 @@ export interface Unit extends Combatant {
   ammo: number;
   /** Full spare magazines. Reloading uses one; with none left the soldier can't fire once empty. */
   spareMags: number;
+  /** Zombies this soldier killed in this mission. */
+  kills: number;
   /** Seconds of reload left; 0 when not reloading. */
   reloadLeft: number;
   /** Seconds until the weapon can fire again. */

@@ -1,4 +1,6 @@
+import type { WaveConfig } from '../data/finalMission';
 import type { ObjectiveConfig, ObjectiveType } from '../data/objectives';
+import { stepHold } from './holdObjective';
 import { type TilePos, type Vec2, tileCenter } from './types';
 import { pushEvent } from './events';
 import { isAlive } from './unit';
@@ -20,12 +22,15 @@ export interface ObjectiveState {
   zone: TilePos | null;
   /** Item (retrieve only). */
   item: ObjectiveItem | null;
-  /** Seconds all living soldiers have been inside the zone without a break. */
+  /** Reach/retrieve: seconds all living soldiers have been in the zone without a break.
+   *  Hold: total seconds with at least one living soldier in the zone (never resets). */
   holdTimer: number;
   /** Seconds a soldier has been searching the item spot without a break. */
   searchTimer: number;
   /** ObjectiveReady was reported for the current hold countdown. */
   readyAnnounced: boolean;
+  /** Hold missions: wave schedule and the next wave to spawn. */
+  hold: { waves: readonly WaveConfig[]; nextWave: number; waveMinDistance: number } | null;
   complete: boolean;
 }
 
@@ -35,13 +40,14 @@ export function createObjectiveState(cfg: ObjectiveConfig): ObjectiveState {
   return {
     type: cfg.type,
     radius: cfg.type === 'clear' ? 0 : cfg.radius,
-    holdSeconds: cfg.type === 'clear' ? 0 : cfg.holdSeconds,
+    holdSeconds: cfg.type === 'clear' ? 0 : cfg.type === 'hold' ? cfg.durationSeconds : cfg.holdSeconds,
     searchSeconds: cfg.type === 'retrieve' ? cfg.searchSeconds : 0,
     zone: null,
     item: null,
     holdTimer: 0,
     searchTimer: 0,
     readyAnnounced: false,
+    hold: cfg.type === 'hold' ? { waves: cfg.waves, nextWave: 0, waveMinDistance: cfg.waveMinDistance } : null,
     complete: false,
   };
 }
@@ -52,6 +58,10 @@ export function stepObjective(world: World, dt: number): void {
   if (o.complete) return;
   if (o.type === 'clear') {
     o.complete = world.zombies.length > 0 && !world.zombies.some(isAlive);
+    return;
+  }
+  if (o.type === 'hold') {
+    stepHold(world, o, dt);
     return;
   }
   if (o.type === 'retrieve' && !stepItem(world, o, dt)) {
@@ -101,7 +111,7 @@ function stepItem(world: World, o: ObjectiveState, dt: number): boolean {
 /** Every condition for extraction except standing in the zone: item carried (retrieve) and someone alive. */
 export function readyToExtract(world: World): boolean {
   const o = world.objective;
-  if (o.type === 'clear' || !world.units.some(isAlive)) return false;
+  if (o.type === 'clear' || o.type === 'hold' || !world.units.some(isAlive)) return false;
   return o.type === 'reach' || (o.item !== null && o.item.carriedBy !== null);
 }
 
