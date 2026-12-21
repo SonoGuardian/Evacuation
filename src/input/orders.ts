@@ -1,5 +1,5 @@
 import { nextFireMode } from '../data/fireModes';
-import { nextFormation } from '../data/formations';
+import type { FormationId } from '../data/formations';
 import { effectiveFireMode, effectiveFormation, effectiveGait } from '../sim/pending';
 import { devSpawnZombie, focusFire, holdPosition, moveTo, setFireMode, setFormation, setGait } from '../sim/commands';
 import type { SimController } from '../sim/controller';
@@ -70,9 +70,9 @@ export function orderToggleGait(controller: SimController, selection: Selection)
   return true;
 }
 
-/** Cycle Free -> Column -> Line -> Wedge for the whole squad. */
-export function orderCycleFormation(controller: SimController): void {
-  controller.issue(setFormation(nextFormation(effectiveFormation(controller))));
+/** Set the squad formation (picked from the Formation menu). No-op if it is already the queued one. */
+export function orderFormation(controller: SimController, formation: FormationId): void {
+  if (effectiveFormation(controller) !== formation) controller.issue(setFormation(formation));
 }
 
 export function selectAll(controller: SimController, selection: Selection): void {

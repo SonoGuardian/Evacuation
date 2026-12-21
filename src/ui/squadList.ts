@@ -42,6 +42,7 @@ export class SquadList {
       el('span', 'squad-callsign', soldier?.callsign ?? ''),
       el('span', 'squad-name', soldier ? `${soldier.firstName} ${soldier.lastName}` : ''),
       el('span', 'squad-role', t.roles[u.roleId].name),
+      el('span', 'squad-weapon', t.weapons[u.weaponId]),
     );
     const status = el('span', 'squad-status');
     const ammo = el('span', 'squad-ammo');

@@ -5,13 +5,14 @@ import { SIM_CONFIG } from '../src/data/sim';
 import { moveTo, setFireMode, setGait } from '../src/sim/commands';
 import { SimController } from '../src/sim/controller';
 import { tileOf } from '../src/sim/types';
-import { referenceRoute, routeStops } from '../src/sim/quietRoute';
+import { OBJECTIVE_PLACEMENT } from '../src/data/objectives';
+import { quietRouteLegs, referenceRoute, routeStops } from '../src/sim/quietRoute';
 import { createWorld } from '../src/sim/world';
 
 /**
  * Acceptance: a mission can be finished without firing a shot (quiet-route guarantee + sneak).
  * Played like a careful player: the squad sneaks with fire mode Hold and moves as one group in
- * short legs along the shortest route (spawn -> case -> extraction), waiting for everyone each leg.
+ * short legs along the quiet route (the detour; the shortest route is guarded) (spawn -> case -> extraction), waiting for everyone each leg.
  */
 const LEG = 6;
 
@@ -22,10 +23,9 @@ function quietRun(mission: MissionConfig, seed: number) {
   ctl.issue(setGait(ids, 'sneak'));
   ctl.issue(setFireMode(ids, 'hold'));
   const stops = routeStops(w);
-  const waypoints = stops.slice(1).flatMap((stop, i) => {
-    const leg = referenceRoute(w, [stops[i], stop]).slice(1);
-    return leg.filter((_, j) => (j + 1) % LEG === 0 || j === leg.length - 1);
-  });
+  const waypoints = quietRouteLegs(w, stops).flatMap((leg) =>
+    leg.filter((_, j) => (j + 1) % LEG === 0 || j === leg.length - 1),
+  );
   const itemTile = w.objective.item ? tileOf(w.objective.item.pos) : null;
   let next = 0;
   for (let t = 0; t < 20 * 60 * 8 && !w.outcome; t++) {
@@ -49,6 +49,22 @@ describe('quiet run (no shots)', () => {
         results.push([seed, w.outcome, w.stats.shotsFired]);
       }
       expect(results.filter((r) => r[1] !== 'extracted' || r[2] !== 0)).toEqual([]);
+    });
+  }
+});
+
+describe('loud route', () => {
+  for (const mission of [FIRST_MISSION, DISTRICT_MISSION]) {
+    it(`${mission.id}: the shortest route is guarded by zombies on 20 seeds`, () => {
+      const P = OBJECTIVE_PLACEMENT;
+      const bare = [];
+      for (let seed = 1; seed <= 20; seed++) {
+        const w = createWorld(seed, mission, STARTING_SQUAD);
+        const loud = referenceRoute(w, routeStops(w));
+        const near = w.zombies.filter((z) => loud.some((t) => Math.hypot(t.x + 0.5 - z.pos.x, t.y + 0.5 - z.pos.y) < P.loudRouteGuard));
+        if (near.length === 0) bare.push(seed);
+      }
+      expect(bare).toEqual([]);
     });
   }
 });

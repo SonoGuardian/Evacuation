@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { RENDER_CONFIG } from '../render/config';
 import type { InputContext } from './context';
 import { isAlive } from '../sim/unit';
-import { orderCycleFireMode, orderCycleFormation, orderToggleGait, orderHold, selectAll } from './orders';
+import { orderCycleFireMode, orderToggleGait, orderHold, selectAll } from './orders';
 
 /** Desktop hotkeys. Same actions as the HUD buttons. */
 export class KeyboardInput {
@@ -46,9 +46,6 @@ export class KeyboardInput {
         return;
       case 'KeyC':
         orderToggleGait(controller, selection);
-        return;
-      case 'KeyG':
-        orderCycleFormation(controller);
         return;
       case 'KeyA':
         selectAll(controller, selection);

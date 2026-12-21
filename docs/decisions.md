@@ -247,3 +247,21 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   objective done; in retrieve missions the first living soldier gets the case, so the end screen shows it
   recovered). Both are sim Commands, like the other dev tools, so replays stay exact.
 
+### TASK 4 follow-up (feedback)
+
+- **Contact auto-pause removed for now**: default off and no longer offered in the Help panel
+  (`AUTOPAUSE_OPTIONS`). The event still appears in the log; the cooldown logic stays for later.
+- **Formation menu** instead of cycling: the Formation button (and G) opens a list of all formations;
+  picking one closes it. Scales to more formations. `FORMATION_CYCLE`/`nextFormation` became
+  `FORMATION_LIST`.
+- **Loud route vs quiet route** (replaces the 4a/4c rule): the shortest route is the obvious, *loud* way
+  and is guarded: if fewer than 2 zombies are within 3 tiles of it, the highest-id zombies away from it
+  are moved onto evenly spaced loud-route tiles (kept 8+ tiles from spawn and 5.5+ from the quiet route).
+  The *quiet* route is a detour: A* where tiles within 3 of the loud route cost 6 extra. Zombies are
+  pushed `quietClearance` = **5** tiles off the quiet route (raised from 4: a group at a waypoint
+  spreads up to 2 tiles off the route). Where the map has no alternative (e.g. the case's doorway),
+  the two routes overlap and that stretch stays clear. Tests: 20 seeds per mission complete sneaking
+  along the quiet route with zero shots (60 passed during development); the loud route has at least one
+  zombie near it on all 20 seeds. Zombie counts are unchanged (nobody was dropped on seeds 1-20).
+- **Weapon names** on squad cards (`t.weapons`: M4 carbine, M14 EBR, MP7), visible on phones too.
+

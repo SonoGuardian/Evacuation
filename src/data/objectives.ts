@@ -18,10 +18,19 @@ export const OBJECTIVE_DEFAULTS = {
 /** Placement and the quiet-route guarantee (see src/sim/objectivePlacement.ts, quietRoute.ts). */
 export const OBJECTIVE_PLACEMENT = {
   /**
-   * The shortest route spawn -> (item ->) extraction stays at least this far from every zombie.
-   * 4 = sneaking Runner idle detection (2.5) + room for a 4-soldier group spreading off the route.
+   * The quiet route (a detour, not the shortest route) stays at least this far from every zombie.
+   * 5 = sneaking Runner idle detection (2.5) + room for a 4-soldier group spreading up to 2 tiles off it.
    */
-  quietClearance: 4,
+  quietClearance: 5,
+  /** The quiet route avoids tiles this close to the shortest ("loud") route where it can... */
+  loudRouteAvoidRadius: 3,
+  /** ...by treating them as this many extra tiles of walking. */
+  loudRouteDetourCost: 6,
+  /** The loud (shortest) route should have at least this many zombies within `loudRouteGuard` tiles. */
+  minLoudRouteZombies: 2,
+  loudRouteGuard: 3,
+  /** Zombies moved onto the loud route keep at least this distance from the squad spawn. */
+  loudRouteMinSpawnDistance: 8,
   /** Attempts to move zombies off the route before the offending ones are removed. */
   quietRouteRetries: 5,
   /** The item is never placed closer than this to the squad spawn. */

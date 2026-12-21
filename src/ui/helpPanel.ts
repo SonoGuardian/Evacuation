@@ -1,4 +1,4 @@
-import { EVENT_TYPES } from '../data/events';
+import { AUTOPAUSE_OPTIONS } from '../data/autopause';
 import { t } from '../i18n/en';
 import type { SimController } from '../sim/controller';
 import { loadAutoPause, saveAutoPause } from './settings';
@@ -26,7 +26,7 @@ function autoPauseSettings(controller: SimController | null): HTMLElement {
   const box = el('div', 'autopause-settings');
   box.append(el('h3', '', t.autoPause.settingsTitle));
   const settings = controller?.autoPause ?? loadAutoPause();
-  for (const type of EVENT_TYPES) {
+  for (const type of AUTOPAUSE_OPTIONS) {
     const label = el('label', 'autopause-row');
     const input = el('input');
     input.type = 'checkbox';

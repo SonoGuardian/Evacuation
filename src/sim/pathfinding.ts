@@ -27,8 +27,15 @@ function heuristic(ax: number, ay: number, bx: number, by: number): number {
  * orthogonal tiles are walkable (no cutting wall corners).
  * Returns the tiles to walk through, EXCLUDING `start` and including `goal`;
  * an empty array if start equals goal; or null if the goal is unreachable.
+ * `extraCost` lets callers make some tiles expensive (used to find a detour around a route).
  */
-export function findPath(map: GridMap, start: TilePos, goal: TilePos): TilePos[] | null {
+export function findPath(
+  map: GridMap,
+  start: TilePos,
+  goal: TilePos,
+  /** Optional extra cost for entering each tile (row-major). Keeps the heuristic admissible (>= 0). */
+  extraCost?: Float32Array,
+): TilePos[] | null {
   if (!inBounds(map, goal.x, goal.y) || !isWalkable(map, goal.x, goal.y)) return null;
   if (start.x === goal.x && start.y === goal.y) return [];
 
@@ -61,7 +68,7 @@ export function findPath(map: GridMap, start: TilePos, goal: TilePos): TilePos[]
       }
       const ni = ny * w + nx;
       if (closed[ni]) continue;
-      const g = gScore[cur] + d.cost;
+      const g = gScore[cur] + d.cost + (extraCost ? extraCost[ni] : 0);
       if (g < gScore[ni]) {
         gScore[ni] = g;
         cameFrom[ni] = cur;

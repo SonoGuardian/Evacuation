@@ -6,27 +6,85 @@ import { isAlive } from './unit';
 import type { World } from './world';
 
 /**
- * Quiet-route guarantee: the shortest walkable route spawn -> (item ->) extraction (the route a
- * squad naturally takes) must stay at least `quietClearance` tiles from every zombie, so a mission
- * can be done without a fight by sneaking. Zombies too close to it are moved to the nearest tile
- * clear of it; after `quietRouteRetries` rounds the remaining offenders are removed.
- * No randomness: deterministic.
+ * Two routes per mission (spawn -> (item ->) extraction):
+ * - the **loud route** = the shortest one. It is the obvious way and is meant to be guarded:
+ *   if fewer than `minLoudRouteZombies` zombies are near it, some are moved onto it.
+ * - the **quiet route** = a detour that avoids the loud route where the map allows. It must stay
+ *   at least `quietClearance` tiles from every zombie, so a mission can be done without a fight
+ *   by sneaking. Zombies too close to it are moved to the nearest tile clear of it; after
+ *   `quietRouteRetries` rounds the remaining offenders are removed.
+ * No randomness: deterministic from the map, objective and spawns.
  */
 export function enforceQuietRoute(world: World): void {
   const stops = routeStops(world);
   if (stops.length < 2) return;
-  const clearance = OBJECTIVE_PLACEMENT.quietClearance;
-  const route = referenceRoute(world, stops);
-  for (let attempt = 0; attempt < OBJECTIVE_PLACEMENT.quietRouteRetries; attempt++) {
-    const list = offenders(world, route, clearance);
+  const P = OBJECTIVE_PLACEMENT;
+  const loud = referenceRoute(world, stops);
+  const quiet = quietRoute(world, stops);
+  guardLoudRoute(world, loud, quiet);
+  for (let attempt = 0; attempt < P.quietRouteRetries; attempt++) {
+    const list = offenders(world, quiet, P.quietClearance);
     if (list.length === 0) return;
     for (const z of list) {
-      const spot = nearestClearTile(world, tileOf(z.pos), route, clearance);
+      const spot = nearestClearTile(world, tileOf(z.pos), quiet, P.quietClearance);
       if (spot) z.pos = tileCenter(spot);
     }
   }
-  const drop = new Set(offenders(world, route, clearance).map((z) => z.id));
+  const drop = new Set(offenders(world, quiet, P.quietClearance).map((z) => z.id));
   world.zombies = world.zombies.filter((z) => !drop.has(z.id));
+}
+
+/** The detour as one tile list (starts at the spawn). */
+export function quietRoute(world: World, stops: readonly TilePos[] = routeStops(world)): TilePos[] {
+  const legs = quietRouteLegs(world, stops);
+  return legs.length === 0 ? [] : [stops[0], ...legs.flat()];
+}
+
+/**
+ * The detour, one leg per stop pair (each leg excludes its start tile): shortest route when tiles near
+ * the whole loud route cost `loudRouteDetourCost` extra.
+ */
+export function quietRouteLegs(world: World, stops: readonly TilePos[] = routeStops(world)): TilePos[][] {
+  if (stops.length < 2) return [];
+  const { map } = world;
+  const P = OBJECTIVE_PLACEMENT;
+  const loud = referenceRoute(world, stops);
+  const cost = new Float32Array(map.width * map.height);
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      if (loud.some((t) => Math.hypot(t.x - x, t.y - y) <= P.loudRouteAvoidRadius)) cost[y * map.width + x] = P.loudRouteDetourCost;
+    }
+  }
+  const legs: TilePos[][] = [];
+  for (let i = 0; i + 1 < stops.length; i++) {
+    legs.push(findPath(map, stops[i], stops[i + 1], cost) ?? findPath(map, stops[i], stops[i + 1]) ?? []);
+  }
+  return legs;
+}
+
+/**
+ * Make sure the shortest route is not free: if too few zombies stand near it, move the
+ * highest-id zombies that are not already near it onto evenly spaced loud-route tiles that are
+ * clear of the quiet route and away from the spawn.
+ */
+function guardLoudRoute(world: World, loud: readonly TilePos[], quiet: readonly TilePos[]): void {
+  const P = OBJECTIVE_PLACEMENT;
+  const near = (z: { pos: { x: number; y: number } }) => loud.some((t) => dist(t, z.pos) < P.loudRouteGuard);
+  const missing = P.minLoudRouteZombies - world.zombies.filter((z) => isAlive(z) && near(z)).length;
+  if (missing <= 0) return;
+  const spawn = tileCenter(world.map.spawn);
+  const spots = loud.filter(
+    (t) =>
+      dist(t, spawn) >= P.loudRouteMinSpawnDistance &&
+      quiet.every((q) => Math.hypot(q.x - t.x, q.y - t.y) >= P.quietClearance + 0.5),
+  );
+  if (spots.length === 0) return;
+  const movable = world.zombies.filter((z) => isAlive(z) && !near(z)).sort((a, b) => b.id - a.id);
+  const count = Math.min(missing, movable.length);
+  for (let i = 0; i < count; i++) {
+    const spot = spots[Math.floor(((i + 1) * spots.length) / (count + 1))];
+    movable[i].pos = tileCenter(spot);
+  }
 }
 
 const STEPS: readonly [number, number][] = [
@@ -90,7 +148,7 @@ function reachableAvoiding(world: World, from: TilePos, to: TilePos, blocked: Ui
   return false;
 }
 
-/** Shortest route through all stops, ignoring zombies. */
+/** Shortest route through all stops, ignoring zombies (the loud route). */
 export function referenceRoute(world: World, stops: readonly TilePos[]): TilePos[] {
   const route: TilePos[] = [stops[0]];
   for (let i = 0; i + 1 < stops.length; i++) route.push(...(findPath(world.map, stops[i], stops[i + 1]) ?? []));

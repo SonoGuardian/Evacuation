@@ -1,8 +1,7 @@
 import { t } from '../i18n/en';
-import { effectiveFireMode, effectiveFormation, effectiveGait } from '../sim/pending';
+import { effectiveFireMode, effectiveGait } from '../sim/pending';
 import {
   orderCycleFireMode,
-  orderCycleFormation,
   orderHold,
   orderToggleGait,
   selectAll,
@@ -17,6 +16,7 @@ import { type EndScreenActions, createEndScreen } from './endScreen';
 import { createHelpPanel } from './helpPanel';
 import type { ViewRequests } from '../input/viewRequests';
 import { EventLog } from './eventLog';
+import { FormationMenu } from './formationMenu';
 import { eventFocus, eventText } from './eventText';
 import { ModeButton } from './modeButton';
 import { SquadList } from './squadList';
@@ -31,7 +31,7 @@ export class Hud {
   private readonly holdBtn: HTMLButtonElement;
   private readonly fireBtn: ModeButton;
   private readonly gaitBtn: ModeButton;
-  private readonly formationBtn: ModeButton;
+  private readonly formationMenu: FormationMenu;
   private readonly banner: HTMLElement;
   private readonly bannerQueued: HTMLElement;
   private readonly bannerReason: HTMLElement;
@@ -75,20 +75,18 @@ export class Hud {
       orderCycleFireMode(controller, selection),
     );
     this.gaitBtn = new ModeButton('gait', t.gait.caption, t.gait.hint, () => orderToggleGait(controller, selection));
-    this.formationBtn = new ModeButton('formation', t.formation.caption, t.formation.hint, () =>
-      orderCycleFormation(controller),
-    );
+    this.formationMenu = new FormationMenu(controller);
     actionBar.append(
       button('all', t.hud.selectAll, () => selectAll(controller, selection)),
       this.holdBtn,
       this.fireBtn.root,
       this.gaitBtn.root,
-      this.formationBtn.root,
+      this.formationMenu.button.root,
     );
     bottom.append(this.squad.root, actionBar);
 
     this.objectiveLine = el('div', 'hud-objective');
-    root.append(top, this.objectiveLine, this.log.root, this.banner, bottom, help, this.devMenu.panel);
+    root.append(top, this.objectiveLine, this.log.root, this.banner, bottom, help, this.devMenu.panel, this.formationMenu.panel);
     const loop = () => {
       this.update();
       this.frame = requestAnimationFrame(loop);
@@ -98,6 +96,7 @@ export class Hud {
 
   destroy(): void {
     cancelAnimationFrame(this.frame);
+    this.formationMenu.destroy();
     this.root.replaceChildren();
   }
 
@@ -112,8 +111,7 @@ export class Hud {
     this.fireBtn.set(mode ? t.fireMode[mode] : t.fireMode.mixed, mode ?? 'mixed', none);
     const gait = shared(this.scope().map((u) => effectiveGait(c, u)));
     this.gaitBtn.set(gait ? t.gait[gait] : t.gait.mixed, gait ?? 'mixed', none);
-    const formation = effectiveFormation(c);
-    this.formationBtn.set(t.formation[formation], formation);
+    this.formationMenu.update();
     this.banner.classList.toggle('hidden', !c.paused);
     const reason = c.autoPauseReason;
     setText(this.bannerReason, reason ? t.autoPause.banner(eventText(c.world, reason)) : '');

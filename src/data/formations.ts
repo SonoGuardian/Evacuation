@@ -43,8 +43,8 @@ export const FORMATIONS: Record<FormationId, FormationDef> = {
   },
 };
 
-/** Order the formation button cycles through. */
-export const FORMATION_CYCLE: readonly FormationId[] = ['free', 'column', 'line', 'wedge'];
+/** Formations offered in the Formation menu, in display order. */
+export const FORMATION_LIST: readonly FormationId[] = ['free', 'column', 'line', 'wedge'];
 
 export const FORMATION_CONFIG = {
   /** Scale each unit's speed so a formation move arrives together and keeps its shape. */
@@ -55,8 +55,4 @@ export const FORMATION_CONFIG = {
 
 export function getFormation(id: FormationId): FormationDef {
   return FORMATIONS[id];
-}
-
-export function nextFormation(id: FormationId): FormationId {
-  return FORMATION_CYCLE[(FORMATION_CYCLE.indexOf(id) + 1) % FORMATION_CYCLE.length];
 }

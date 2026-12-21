@@ -1,5 +1,4 @@
-import { AUTOPAUSE_DEFAULTS, type AutoPauseSettings } from '../data/autopause';
-import { EVENT_TYPES } from '../data/events';
+import { AUTOPAUSE_DEFAULTS, AUTOPAUSE_OPTIONS, type AutoPauseSettings } from '../data/autopause';
 
 const KEY = 'evacuation.autopause';
 
@@ -10,7 +9,7 @@ export function loadAutoPause(): AutoPauseSettings {
     const raw = localStorage.getItem(KEY);
     if (!raw) return settings;
     const saved = JSON.parse(raw) as Partial<Record<string, unknown>>;
-    for (const type of EVENT_TYPES) if (typeof saved[type] === 'boolean') settings[type] = saved[type] as boolean;
+    for (const type of AUTOPAUSE_OPTIONS) if (typeof saved[type] === 'boolean') settings[type] = saved[type] as boolean;
   } catch {
     // Private mode or corrupt data: use defaults.
   }

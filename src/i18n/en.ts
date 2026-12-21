@@ -1,3 +1,4 @@
+import type { WeaponId } from '../data/weapons';
 import type { GameEventType } from '../data/events';
 import type { FormationId } from '../data/formations';
 import type { MissionId } from '../data/missions';
@@ -29,6 +30,12 @@ export const en = {
     walker: 'Walker',
     runner: 'Runner',
   } satisfies Record<ZombieTypeId, string>,
+  /** Weapon display names (shown on squad cards). */
+  weapons: {
+    rifle: 'M4 carbine',
+    dmr: 'M14 EBR',
+    pdw: 'MP7',
+  } satisfies Record<WeaponId, string>,
   fireMode: {
     caption: 'Fire',
     label: (mode: string) => `Fire: ${mode}`,
@@ -54,7 +61,13 @@ export const en = {
     line: 'Line',
     wedge: 'Wedge',
     hint: 'Formation (G) for group moves: Free, Column, Line, Wedge.',
-  } satisfies Record<FormationId | 'caption' | 'hint', string>,
+    descriptions: {
+      free: 'Spread around the target',
+      column: 'Single file: point man first, marksman at the rear',
+      line: 'Side by side, facing the move direction',
+      wedge: 'V shape with an assault at the tip',
+    } satisfies Record<FormationId, string>,
+  },
   intel: {
     ghostMark: '?',
   },
@@ -166,7 +179,7 @@ export const en = {
       'Right click to move. Right click a zombie to focus fire.',
       'Right drag or middle drag to pan.',
       'Mouse wheel to zoom. Arrow keys to pan.',
-      'Space: pause. F: speed. H: hold position. X: fire mode. C: sneak. G: formation. A: select all. 1-4: select soldier. Esc: clear.',
+      'Space: pause. F: speed. H: hold position. X: fire mode. C: sneak. G: formation menu. A: select all. 1-4: select soldier. Esc: clear.',
       'With a formation and 2+ soldiers selected, hovering the map shows where each soldier will stand.',
     ],
     touchTitle: 'Touch',
@@ -176,7 +189,7 @@ export const en = {
       'Use the squad list and the buttons for everything else.',
       'Fire button: Free (shoot anything) / Return (only attackers) / Hold (never on their own).',
       'Move button: Walk or Sneak (half speed, quiet, idle zombies notice you only up close).',
-      'Formation button: how a group lines up on a move order (Free, Column, Line, Wedge).',
+      'Formation button: opens a list; pick how a group lines up on a move order (Free, Column, Line, Wedge).',
     ],
   },
 } as const;

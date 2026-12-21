@@ -58,21 +58,26 @@ describe('auto-pause', () => {
     expect(checkAutoPause(events, AUTOPAUSE_DEFAULTS, state, tps)).toBeNull();
   });
 
-  it('Contact pauses respect the cooldown', () => {
+  it('Contact does not pause by default', () => {
+    expect(checkAutoPause([ev(0, 1, 'Contact')], AUTOPAUSE_DEFAULTS, createAutoPauseState(), tps)).toBeNull();
+  });
+
+  it('Contact pauses (when enabled) respect the cooldown', () => {
     const state = createAutoPauseState();
+    const on = { ...AUTOPAUSE_DEFAULTS, Contact: true };
     const cd = AUTOPAUSE.contactCooldownSeconds * tps;
     const all = [ev(0, 10, 'Contact')];
-    expect(checkAutoPause(all, AUTOPAUSE_DEFAULTS, state, tps)).not.toBeNull();
+    expect(checkAutoPause(all, on, state, tps)).not.toBeNull();
     all.push(ev(1, 10 + cd - 1, 'Contact'));
-    expect(checkAutoPause(all, AUTOPAUSE_DEFAULTS, state, tps)).toBeNull();
+    expect(checkAutoPause(all, on, state, tps)).toBeNull();
     all.push(ev(2, 10 + cd, 'Contact'));
-    expect(checkAutoPause(all, AUTOPAUSE_DEFAULTS, state, tps)).not.toBeNull();
+    expect(checkAutoPause(all, on, state, tps)).not.toBeNull();
   });
 
   it('the controller pauses right after the tick that produced the event', () => {
     const world = testWorld(['..........'], [makeSoldier(1, c(0, 0), quiet)], [makeZombie(5, c(8, 0), { moveSpeed: 0 })]);
     const ctl = testController(world);
-    ctl.autoPause = AUTOPAUSE_DEFAULTS;
+    ctl.autoPause = { ...AUTOPAUSE_DEFAULTS, Contact: true };
     expect(ctl.advance(1000)).toBe(1);
     expect(ctl.paused).toBe(true);
     expect(ctl.autoPauseReason?.type).toBe('Contact');

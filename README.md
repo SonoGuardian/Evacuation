@@ -57,7 +57,7 @@ npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 | Focus fire | Right click on a zombie | Tap a zombie |
 | Fire mode (Free / Return / Hold) | X, or the Fire button | Fire button |
 | Walk / Sneak | C, or the Move button | Move button |
-| Formation (Free / Column / Line / Wedge) | G, or the Formation button (preview on hover) | Formation button |
+| Formation (Free / Column / Line / Wedge) | G or the Formation button opens the list (preview on hover) | Formation button |
 | Hold position | H, or the Hold button | Hold button |
 | Pause / resume | Space, or the Pause button | Pause button |
 | Speed 1x/2x | F, or the Speed button | Speed button |
@@ -68,8 +68,8 @@ npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 | Zoom | Mouse wheel | Pinch |
 
 Orders given while paused are shown as dashed amber lines (to each soldier's formation slot) and
-execute when you resume. By default the game auto-pauses on first contact with a zombie (at most once
-every 5 s), when a soldier goes down, and when a soldier runs out of ammo.
+execute when you resume. By default the game auto-pauses when a soldier goes down or runs out of ammo
+(toggles in the Help panel). The shortest way to the objective is guarded; a quieter detour always exists.
 
 ## Deploy (GitHub Pages)
 

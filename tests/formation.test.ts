@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FIRST_MISSION } from '../src/data/missions';
-import { FORMATIONS, FORMATION_CYCLE, nextFormation } from '../src/data/formations';
+import { FORMATIONS, FORMATION_LIST } from '../src/data/formations';
 import { moveTo, setFormation } from '../src/sim/commands';
 import { facing8, formationSlots, planGroupMove } from '../src/sim/formation';
 import { isWalkable } from '../src/sim/map';
@@ -23,8 +23,8 @@ function squad() {
 }
 
 describe('formations', () => {
-  it('cycles Free -> Column -> Line -> Wedge -> Free', () => {
-    expect(FORMATION_CYCLE.map(nextFormation)).toEqual(['column', 'line', 'wedge', 'free']);
+  it('offers Free, Column, Line, Wedge', () => {
+    expect(FORMATION_LIST).toEqual(['free', 'column', 'line', 'wedge']);
   });
 
   it('snaps facing to 8 directions', () => {
@@ -34,7 +34,7 @@ describe('formations', () => {
   });
 
   it('slots are distinct and deterministic for every formation and facing', () => {
-    for (const id of FORMATION_CYCLE.filter((f) => f !== 'free')) {
+    for (const id of FORMATION_LIST.filter((f) => f !== 'free')) {
       for (const dir of DIRS) {
         const a = formationSlots(FORMATIONS[id], { x: 10, y: 10 }, dir);
         const b = formationSlots(FORMATIONS[id], { x: 10, y: 10 }, dir);

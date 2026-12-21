@@ -308,6 +308,14 @@ body {
   color: var(--muted);
 }
 
+.squad-weapon {
+  font-size: 11px;
+  color: #a4a998;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .squad-status {
   font-size: 11px;
   color: var(--accent);
@@ -354,6 +362,36 @@ body {
   border: 1px solid #5a4a2a;
   border-radius: 8px;
   background: rgba(14, 16, 19, 0.96);
+}
+
+.formation-menu {
+  position: absolute;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + 168px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(80vw, 220px);
+  padding: 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: rgba(14, 16, 19, 0.96);
+}
+
+.formation-menu h3 {
+  margin: 0 0 2px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.formation-menu .hud-btn {
+  text-align: left;
+}
+
+.hud-btn.formation.open {
+  border-color: var(--accent);
 }
 
 .dev-panel h3 {
@@ -449,6 +487,9 @@ body {
 @media (max-width: 520px) {
   .event-log {
     max-width: calc(100vw - 20px);
+  }
+  .formation-menu {
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 132px);
   }
   .event-line:not(:last-child) {
     display: none;
