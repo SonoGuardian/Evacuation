@@ -1,4 +1,4 @@
-import { focusFire, holdPosition, moveTo } from '../sim/commands';
+import { devSpawnZombie, focusFire, holdPosition, moveTo } from '../sim/commands';
 import type { SimController } from '../sim/controller';
 import type { TilePos } from '../sim/types';
 import { isAlive } from '../sim/unit';
@@ -35,9 +35,18 @@ export function orderFocus(controller: SimController, selection: Selection, targ
  */
 export function orderAt(ctx: InputContext, sx: number, sy: number, minPickTiles: number): boolean {
   const { controller, selection } = ctx;
-  const zombie = unitAt(controller.world.zombies, screenToTileUnits(ctx, sx, sy), pickRadius(ctx, minPickTiles));
+  const visible = controller.world.zombies.filter((z) => ctx.visibility.zombies.has(z.id));
+  const zombie = unitAt(visible, screenToTileUnits(ctx, sx, sy), pickRadius(ctx, minPickTiles));
   if (zombie) return orderFocus(controller, selection, zombie.id);
   return orderMove(controller, selection, screenToTile(ctx, sx, sy));
+}
+
+/** Dev menu placement mode: spawn the chosen zombie type at a screen point. Returns false if not placing. */
+export function devPlaceAt(ctx: InputContext, sx: number, sy: number): boolean {
+  const type = ctx.dev.placing;
+  if (!type) return false;
+  ctx.controller.issue(devSpawnZombie(type, screenToTile(ctx, sx, sy)));
+  return true;
 }
 
 export function selectAll(controller: SimController, selection: Selection): void {

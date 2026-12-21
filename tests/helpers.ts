@@ -52,6 +52,7 @@ export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Un
     stance: 'normal',
     weaponId: role.weaponId,
     ammo: getWeapon(role.weaponId).magazine,
+    spareMags: getWeapon(role.weaponId).spareMagazines,
     reloadLeft: 0,
     cooldown: 0,
     targetId: null,

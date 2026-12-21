@@ -1,4 +1,6 @@
+import { getWeapon } from '../data/weapons';
 import type { Command, FocusFireCommand, HoldPositionCommand, MoveToCommand } from './commands';
+import { addZombie } from './spawn';
 import { nearestWalkableTiles } from './map';
 import { findPath } from './pathfinding';
 import { type TilePos, tileOf } from './types';
@@ -16,6 +18,17 @@ export function applyCommand(world: World, cmd: Command): void {
       break;
     case 'FocusFire':
       applyFocus(world, cmd);
+      break;
+    case 'DevSpawnZombie':
+      addZombie(world, cmd.zombieType, cmd.tile);
+      break;
+    case 'DevRefillAmmo':
+      for (const unit of commandedUnits(world, cmd.unitIds)) {
+        const weapon = getWeapon(unit.weaponId);
+        unit.ammo = weapon.magazine;
+        unit.spareMags = weapon.spareMagazines;
+        unit.reloadLeft = 0;
+      }
       break;
   }
 }

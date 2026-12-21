@@ -5,7 +5,8 @@ zombie-infested modern city. Runs on desktop (mouse + keyboard) and phones (touc
 
 Current state (TASK 2): a procedurally generated city block, four soldiers, selection, A* movement,
 pause with queued orders, 1x/2x speed, camera pan/zoom, and basic combat: soldiers shoot on their own
-(line of sight, cover, range falloff, reloads), Walker zombies chase what they see and attack in melee.
+(line of sight, cover, accuracy curve, limited ammo), Walker zombies chase what they see and attack in
+melee. Fog of war: you only see zombies your soldiers can see. A dev menu spawns zombies for testing.
 
 ## Requirements
 
@@ -41,6 +42,7 @@ npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 | Hold position | H, or the Hold button | Hold button |
 | Pause / resume | Space, or the Pause button | Pause button |
 | Speed 1x/2x | F, or the Speed button | Speed button |
+| Dev tools | Dev button (spawn Walker, reveal map, refill ammo) | Dev button |
 | Pan | Right or middle drag, arrow keys | One-finger drag |
 | Zoom | Mouse wheel | Pinch |
 

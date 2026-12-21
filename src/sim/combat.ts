@@ -18,14 +18,20 @@ export interface HitContext {
   shooterMoving: boolean;
 }
 
+/** Accuracy multiplier from distance alone (the weapon's accuracy curve, see data/weapons.ts). */
+export function rangeAccuracyFactor(weapon: WeaponDef, distance: number): number {
+  const [optMin, optMax] = weapon.optimalRange;
+  if (distance < optMin) {
+    return weapon.closeFactor + (1 - weapon.closeFactor) * (distance / Math.max(optMin, 1e-6));
+  }
+  if (distance <= optMax) return 1;
+  const t = Math.min((distance - optMax) / Math.max(weapon.range - optMax, 1e-6), 1);
+  return 1 - (1 - weapon.farFactor) * t ** weapon.farExponent;
+}
+
 /** Chance (0..1) that one shot hits. */
 export function hitChance(weapon: WeaponDef, ctx: HitContext): number {
-  let chance = weapon.accuracy;
-  if (ctx.distance > weapon.falloffStart) {
-    const span = Math.max(weapon.range - weapon.falloffStart, 1e-6);
-    const t = Math.min((ctx.distance - weapon.falloffStart) / span, 1);
-    chance *= 1 - t * (1 - COMBAT.longRangeAccuracyFactor);
-  }
+  let chance = weapon.accuracy * rangeAccuracyFactor(weapon, ctx.distance);
   if (ctx.targetInCover) chance *= COMBAT.coverHitMultiplier;
   if (ctx.shooterMoving) chance *= COMBAT.movingAccuracyMultiplier;
   return Math.min(COMBAT.maxHitChance, Math.max(COMBAT.minHitChance, chance));
@@ -48,4 +54,10 @@ export function applyDamage(world: World, target: Combatant, amount: number): vo
 
 export function distance(a: Combatant, b: Combatant): number {
   return Math.hypot(a.pos.x - b.pos.x, a.pos.y - b.pos.y);
+}
+
+/** Count a timer down by dt; snaps tiny float leftovers to 0 so "2.5 s" means exactly 50 ticks. */
+export function tickDown(value: number, dt: number): number {
+  const next = value - dt;
+  return next <= 1e-9 ? 0 : next;
 }

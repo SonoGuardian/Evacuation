@@ -1,7 +1,7 @@
 import { COMBAT } from '../data/combat';
 import { getRole } from '../data/roles';
 import { getWeapon } from '../data/weapons';
-import { applyDamage, damageAt, distance, hitChance, rollHit } from './combat';
+import { applyDamage, damageAt, distance, hitChance, rollHit, tickDown } from './combat';
 import { hasLineOfSight, isBehindCover } from './los';
 import { type Unit, type Zombie, isAlive } from './unit';
 import { type World, findZombie } from './world';
@@ -9,10 +9,13 @@ import { type World, findZombie } from './world';
 /** Soldiers aim and shoot on their own: focus target first, otherwise the nearest visible zombie. */
 export function stepSoldierCombat(world: World, unit: Unit, dt: number): void {
   const weapon = getWeapon(unit.weaponId);
-  unit.cooldown = Math.max(0, unit.cooldown - dt);
+  unit.cooldown = tickDown(unit.cooldown, dt);
   if (unit.reloadLeft > 0) {
-    unit.reloadLeft = Math.max(0, unit.reloadLeft - dt);
-    if (unit.reloadLeft === 0) unit.ammo = weapon.magazine;
+    unit.reloadLeft = tickDown(unit.reloadLeft, dt);
+    if (unit.reloadLeft === 0) {
+      unit.ammo = weapon.magazine;
+      unit.spareMags--;
+    }
   }
 
   const focus = unit.focusTargetId !== null ? findZombie(world, unit.focusTargetId) : undefined;
@@ -20,10 +23,21 @@ export function stepSoldierCombat(world: World, unit: Unit, dt: number): void {
 
   const target = focus && isAlive(focus) && canEngage(world, unit, focus) ? focus : nearestEngageable(world, unit);
   unit.targetId = target ? target.id : null;
-  if (!target || unit.cooldown > 0 || unit.reloadLeft > 0) return;
+  if (!target || unit.cooldown > 0 || unit.reloadLeft > 0 || unit.ammo === 0) return;
 
   fire(world, unit, target);
-  if (unit.ammo === 0) unit.reloadLeft = weapon.reloadTime;
+  startReloadIfEmpty(unit);
+}
+
+/** Begin a reload when the magazine is empty and a spare one is left. */
+export function startReloadIfEmpty(unit: Unit): void {
+  if (unit.ammo === 0 && unit.reloadLeft === 0 && unit.spareMags > 0) {
+    unit.reloadLeft = getWeapon(unit.weaponId).reloadTime;
+  }
+}
+
+export function isOutOfAmmo(unit: Unit): boolean {
+  return unit.ammo === 0 && unit.spareMags === 0 && unit.reloadLeft === 0;
 }
 
 function engageRange(unit: Unit): number {

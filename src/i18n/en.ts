@@ -32,6 +32,19 @@ export const en = {
     engaging: 'Engaging',
     reloading: 'Reloading',
     dead: 'KIA',
+    noAmmo: 'Out of ammo',
+  },
+  /** Rounds in magazine | spare magazines, e.g. "24 | 3"; the word is hidden on narrow screens. */
+  ammo: (rounds: number, mags: number) => `${rounds} | ${mags}`,
+  magsLabel: (mags: number) => (mags === 1 ? ' mag' : ' mags'),
+  dev: {
+    open: 'Dev',
+    title: 'Dev tools',
+    placeWalker: 'Place Walker',
+    walkerNearSquad: 'Walker near squad',
+    reveal: 'Reveal map',
+    refillAmmo: 'Refill ammo',
+    hint: 'While "Place Walker" is on (Dev button lit), each left click or tap on the map spawns one. Orders and spawns given during pause happen on resume.',
   },
   helpText: {
     desktopTitle: 'Mouse and keyboard',

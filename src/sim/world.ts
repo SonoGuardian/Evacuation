@@ -52,6 +52,7 @@ export function createWorld(seed: number, mission: MissionConfig, squad: readonl
       stance: 'normal',
       weaponId: role.weaponId,
       ammo: getWeapon(role.weaponId).magazine,
+      spareMags: getWeapon(role.weaponId).spareMagazines,
       reloadLeft: 0,
       cooldown: 0,
       targetId: null,

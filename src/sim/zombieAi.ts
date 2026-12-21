@@ -1,6 +1,6 @@
 import { COMBAT } from '../data/combat';
 import { getZombieDef } from '../data/zombies';
-import { applyDamage, distance } from './combat';
+import { applyDamage, distance, tickDown } from './combat';
 import { hasLineOfSight } from './los';
 import { findPath } from './pathfinding';
 import { tileOf } from './types';
@@ -13,8 +13,8 @@ import { type World, findUnit } from './world';
  */
 export function stepZombie(world: World, z: Zombie, dt: number): void {
   const def = getZombieDef(z.type);
-  z.attackCooldown = Math.max(0, z.attackCooldown - dt);
-  z.repathIn = Math.max(0, z.repathIn - dt);
+  z.attackCooldown = tickDown(z.attackCooldown, dt);
+  z.repathIn = tickDown(z.repathIn, dt);
 
   const seen = nearestVisibleSoldier(world, z, def.sightRange);
   if (seen) z.targetId = seen.id;

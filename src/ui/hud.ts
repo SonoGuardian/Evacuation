@@ -1,8 +1,10 @@
 import { t } from '../i18n/en';
 import { orderHold, selectAll } from '../input/orders';
+import type { DevState } from '../input/devState';
 import type { Selection } from '../input/selection';
 import type { SimController } from '../sim/controller';
 import { button, el, setText } from './dom';
+import { DevMenu } from './devMenu';
 import { createHelpPanel } from './helpPanel';
 import { SquadList } from './squadList';
 
@@ -18,10 +20,13 @@ export class Hud {
   private readonly bannerQueued: HTMLElement;
   private readonly squad: SquadList;
 
+  private readonly devMenu: DevMenu;
+
   constructor(
     root: HTMLElement,
     private readonly controller: SimController,
     private readonly selection: Selection,
+    dev: DevState,
   ) {
     const top = el('div', 'hud-top');
     this.pauseBtn = button('pause', t.hud.pause, () => controller.togglePause());
@@ -29,7 +34,8 @@ export class Hud {
     const help = createHelpPanel();
     const helpBtn = button('help', t.hud.help, () => help.classList.toggle('hidden'));
     const spacer = el('div', 'spacer');
-    top.append(this.pauseBtn, this.speedBtn, spacer, helpBtn);
+    this.devMenu = new DevMenu(controller, dev);
+    top.append(this.pauseBtn, this.speedBtn, spacer, this.devMenu.toggle, helpBtn);
 
     this.banner = el('div', 'hud-banner hidden');
     this.bannerQueued = el('span', 'banner-queued');
@@ -45,7 +51,7 @@ export class Hud {
     );
     bottom.append(this.squad.root, actions);
 
-    root.append(top, this.banner, bottom, help);
+    root.append(top, this.banner, bottom, help, this.devMenu.panel);
     const loop = () => {
       this.update();
       requestAnimationFrame(loop);
@@ -63,5 +69,6 @@ export class Hud {
     const n = c.pendingCommands.length;
     setText(this.bannerQueued, n > 0 ? `${t.hud.queuedOrders(n)} · ${t.hud.ordersOnResume}` : t.hud.ordersOnResume);
     this.squad.update();
+    this.devMenu.update();
   }
 }

@@ -225,6 +225,51 @@ body {
   background: #8fa070;
 }
 
+.squad-ammo {
+  font-size: 11px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.squad-ammo {
+  white-space: nowrap;
+}
+
+.squad-ammo.low {
+  color: var(--amber);
+}
+
+.dev-panel {
+  position: absolute;
+  top: max(64px, calc(env(safe-area-inset-top) + 64px));
+  right: max(8px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(80vw, 240px);
+  padding: 10px;
+  border: 1px solid #5a4a2a;
+  border-radius: 8px;
+  background: rgba(14, 16, 19, 0.96);
+}
+
+.dev-panel h3 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+}
+
+.dev-panel .hud-btn {
+  text-align: left;
+}
+
+.dev-hint {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
 .squad-card.dead {
   opacity: 0.45;
   cursor: default;
@@ -283,5 +328,8 @@ body {
   }
   .squad-hp {
     width: 100%;
+  }
+  .mags-label {
+    display: none;
   }
 }

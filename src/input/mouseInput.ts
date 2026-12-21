@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { RENDER_CONFIG } from '../render/config';
 import type { InputContext } from './context';
-import { orderAt } from './orders';
+import { devPlaceAt, orderAt } from './orders';
 import { unitAt, unitsInRect } from './picking';
 import { movedBeyond, pickRadius, screenToTileUnits } from './pointerUtil';
 
@@ -64,6 +64,7 @@ export class MouseInput {
   }
 
   private click(sx: number, sy: number, shift: boolean): void {
+    if (devPlaceAt(this.ctx, sx, sy)) return;
     const { controller, selection } = this.ctx;
     const unit = unitAt(controller.world.units, screenToTileUnits(this.ctx, sx, sy), pickRadius(this.ctx, 0.5));
     if (unit) {

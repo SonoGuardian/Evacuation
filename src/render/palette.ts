@@ -34,6 +34,8 @@ export const PALETTE = {
   hpBack: 0x14161a,
   hpSquad: 0x8fa070,
   hpZombie: 0x9a5a4a,
+  fog: 0x05070a,
+  fogAlpha: 0.6,
 } as const;
 
 export const ROLE_COLORS: Record<RoleId, number> = {

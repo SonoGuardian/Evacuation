@@ -24,7 +24,13 @@ export class MarkerView {
     this.g = scene.add.graphics().setDepth(10);
   }
 
-  draw(world: World, pending: readonly Command[], selected: ReadonlySet<number>, box: BoxRect | null): void {
+  draw(
+    world: World,
+    pending: readonly Command[],
+    selected: ReadonlySet<number>,
+    box: BoxRect | null,
+    visibleZombies: ReadonlySet<number>,
+  ): void {
     const g = this.g;
     g.clear();
     const queued = queuedTargets(pending);
@@ -38,7 +44,7 @@ export class MarkerView {
         this.drawPath(u, alpha);
       }
     }
-    this.drawFocus(world, pending, selected);
+    this.drawFocus(world, pending, selected, visibleZombies);
     if (box) {
       const x = Math.min(box.x1, box.x2);
       const y = Math.min(box.y1, box.y2);
@@ -50,15 +56,20 @@ export class MarkerView {
   }
 
   /** Brackets around focus targets of selected soldiers (red), and queued focus orders (amber). */
-  private drawFocus(world: World, pending: readonly Command[], selected: ReadonlySet<number>): void {
+  private drawFocus(
+    world: World,
+    pending: readonly Command[],
+    selected: ReadonlySet<number>,
+    visible: ReadonlySet<number>,
+  ): void {
     const active = new Set<number>();
     for (const u of world.units) {
       if (isAlive(u) && selected.has(u.id) && u.focusTargetId !== null) active.add(u.focusTargetId);
     }
     const queued = new Set<number>();
     for (const cmd of pending) if (cmd.type === 'FocusFire') queued.add(cmd.targetId);
-    for (const id of queued) this.brackets(world, id, PALETTE.queuedLine);
-    for (const id of active) if (!queued.has(id)) this.brackets(world, id, PALETTE.focus);
+    for (const id of queued) if (visible.has(id)) this.brackets(world, id, PALETTE.queuedLine);
+    for (const id of active) if (!queued.has(id) && visible.has(id)) this.brackets(world, id, PALETTE.focus);
   }
 
   private brackets(world: World, zombieId: number, color: number): void {
@@ -113,7 +124,7 @@ export class MarkerView {
 function queuedTargets(pending: readonly Command[]): Map<number, TilePos | null> {
   const map = new Map<number, TilePos | null>();
   for (const cmd of pending) {
-    if (cmd.type === 'FocusFire') continue;
+    if (cmd.type !== 'MoveTo' && cmd.type !== 'HoldPosition') continue;
     for (const id of cmd.unitIds) map.set(id, cmd.type === 'MoveTo' ? cmd.target : null);
   }
   return map;

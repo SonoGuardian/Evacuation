@@ -17,13 +17,13 @@ export class EffectsView {
     this.bars = scene.add.graphics().setDepth(30);
   }
 
-  draw(world: World): void {
+  draw(world: World, visibleZombies: ReadonlySet<number>): void {
     this.drawTracers(world);
     const b = this.bars;
     b.clear();
     for (const u of world.units) if (isAlive(u)) this.bar(u, PALETTE.hpSquad, RENDER_CONFIG.unitRadius);
     for (const z of world.zombies) {
-      if (isAlive(z) && z.hp < z.maxHp) this.bar(z, PALETTE.hpZombie, RENDER_CONFIG.zombieRadius);
+      if (isAlive(z) && z.hp < z.maxHp && visibleZombies.has(z.id)) this.bar(z, PALETTE.hpZombie, RENDER_CONFIG.zombieRadius);
     }
   }
 

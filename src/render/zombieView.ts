@@ -6,7 +6,7 @@ import { PALETTE } from './palette';
 
 const T = RENDER_CONFIG.tileSize;
 
-/** Zombies: dull grey-green bodies; the dead leave a dark stain with a cross. */
+/** Zombies the squad can see: dull grey-green bodies. The dead leave a dark stain with a cross. */
 export class ZombieView {
   private readonly bodies: Phaser.GameObjects.Graphics;
   private readonly corpses: Phaser.GameObjects.Graphics;
@@ -16,7 +16,7 @@ export class ZombieView {
     this.bodies = scene.add.graphics().setDepth(18);
   }
 
-  draw(zombies: readonly Zombie[]): void {
+  draw(zombies: readonly Zombie[], visible: ReadonlySet<number>): void {
     const g = this.bodies;
     const c = this.corpses;
     g.clear();
@@ -31,6 +31,7 @@ export class ZombieView {
         c.lineBetween(p.x - r * 0.5, p.y + r * 0.5, p.x + r * 0.5, p.y - r * 0.5);
         continue;
       }
+      if (!visible.has(z.id)) continue;
       g.fillStyle(0x000000, 0.35).fillCircle(p.x + 1.5, p.y + 2.5, r);
       g.fillStyle(PALETTE.walker).fillCircle(p.x, p.y, r);
       g.lineStyle(2, PALETTE.walkerDark).strokeCircle(p.x, p.y, r);

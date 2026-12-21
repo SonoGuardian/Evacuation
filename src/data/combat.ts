@@ -4,8 +4,6 @@ export const COMBAT = {
   coverHitMultiplier: 0.5,
   /** A cover tile counts if the line of fire crosses it within this many tiles of the target. */
   coverReach: 1.6,
-  /** At max range, hit chance is multiplied by this (linear from falloffStart). */
-  longRangeAccuracyFactor: 0.6,
   /** Hit chance multiplier when the shooter is walking. */
   movingAccuracyMultiplier: 0.75,
   minHitChance: 0.05,

@@ -1,10 +1,27 @@
+import type { ZombieTypeId } from '../data/zombies';
 import type { TilePos } from './types';
 
 /**
  * Every player action is a Command. Input code builds these and hands them to the
  * SimController; only the sim applies them. Future: UseAbility, Retreat.
  */
-export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand;
+export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand | DevCommand;
+
+/** Debug commands from the dev menu. They go through the sim like any order, so replays stay exact. */
+export type DevCommand = DevSpawnZombieCommand | DevRefillAmmoCommand;
+
+export interface DevSpawnZombieCommand {
+  type: 'DevSpawnZombie';
+  /** Commands name their units; dev commands may name none. */
+  unitIds: number[];
+  zombieType: ZombieTypeId;
+  tile: TilePos;
+}
+
+export interface DevRefillAmmoCommand {
+  type: 'DevRefillAmmo';
+  unitIds: number[];
+}
 
 export interface MoveToCommand {
   type: 'MoveTo';
@@ -35,4 +52,12 @@ export function holdPosition(unitIds: readonly number[]): HoldPositionCommand {
 
 export function focusFire(unitIds: readonly number[], targetId: number): FocusFireCommand {
   return { type: 'FocusFire', unitIds: [...unitIds], targetId };
+}
+
+export function devSpawnZombie(zombieType: ZombieTypeId, tile: TilePos): DevSpawnZombieCommand {
+  return { type: 'DevSpawnZombie', unitIds: [], zombieType, tile: { x: tile.x, y: tile.y } };
+}
+
+export function devRefillAmmo(unitIds: readonly number[]): DevRefillAmmoCommand {
+  return { type: 'DevRefillAmmo', unitIds: [...unitIds] };
 }

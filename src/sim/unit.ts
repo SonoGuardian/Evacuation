@@ -36,7 +36,10 @@ export interface Unit extends Combatant {
   roleId: RoleId;
   stance: Stance;
   weaponId: WeaponId;
+  /** Rounds in the loaded magazine. */
   ammo: number;
+  /** Full spare magazines. Reloading uses one; with none left the soldier can't fire once empty. */
+  spareMags: number;
   /** Seconds of reload left; 0 when not reloading. */
   reloadLeft: number;
   /** Seconds until the weapon can fire again. */

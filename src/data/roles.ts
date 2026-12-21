@@ -17,8 +17,8 @@ export interface RoleDef {
 }
 
 export const ROLES: Record<RoleId, RoleDef> = {
-  assault: { id: 'assault', maxHp: 100, moveSpeed: 3.2, sightRange: 10, weaponId: 'rifle' },
-  marksman: { id: 'marksman', maxHp: 80, moveSpeed: 2.8, sightRange: 14, weaponId: 'dmr' },
+  assault: { id: 'assault', maxHp: 100, moveSpeed: 3.2, sightRange: 12, weaponId: 'rifle' },
+  marksman: { id: 'marksman', maxHp: 80, moveSpeed: 2.8, sightRange: 16, weaponId: 'dmr' },
   medic: { id: 'medic', maxHp: 90, moveSpeed: 3.0, sightRange: 9, weaponId: 'pdw' },
 };
 

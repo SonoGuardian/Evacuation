@@ -3,6 +3,7 @@ import { FIRST_MISSION } from './data/missions';
 import { SIM_CONFIG } from './data/sim';
 import { STARTING_SQUAD } from './data/soldiers';
 import { t } from './i18n/en';
+import { DevState } from './input/devState';
 import { Selection } from './input/selection';
 import { GameScene, type GameSceneDeps } from './render/GameScene';
 import { PALETTE } from './render/palette';
@@ -21,6 +22,7 @@ function readSeed(): number {
 const world = createWorld(readSeed(), FIRST_MISSION, STARTING_SQUAD);
 const controller = new SimController(world, SIM_CONFIG);
 const selection = new Selection();
+const dev = new DevState();
 document.title = t.title;
 
 const game = new Phaser.Game({
@@ -32,8 +34,8 @@ const game = new Phaser.Game({
   input: { activePointers: 3 },
 });
 
-const deps: GameSceneDeps = { controller, selection };
+const deps: GameSceneDeps = { controller, selection, dev };
 game.scene.add('game', GameScene, true, deps);
 
 const hudRoot = document.getElementById('hud');
-if (hudRoot) new Hud(hudRoot, controller, selection);
+if (hudRoot) new Hud(hudRoot, controller, selection, dev);

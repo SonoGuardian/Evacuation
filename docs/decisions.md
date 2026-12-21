@@ -60,8 +60,8 @@ Simplest-option choices made where the spec left room. Revisit when a later task
 - **Cover**: the target counts as in cover if the line of fire crosses a cover tile within 1.6 tiles of
   it. It halves hit chance. Only soldiers shoot right now, so cover mostly protects zombies behind cars;
   it will matter for soldiers once ranged enemies or ability effects exist.
-- **Hit roll**: weapon accuracy, reduced linearly past `falloffStart` (to 60% at max range), x0.5 in
-  cover, x0.75 while walking, clamped to 5..95%. One seeded RNG roll per shot.
+- **Hit roll**: weapon accuracy x range curve, x0.5 in cover, x0.75 while walking, clamped to 5..95%.
+  One seeded RNG roll per shot. (Superseded by the accuracy curve below.)
 - **Damage** falls off linearly past `falloffStart` to `minDamageFactor` at max range.
 - **Soldiers shoot while moving** (with the penalty). Target choice: FocusFire target if it is visible
   and in range, otherwise the nearest visible zombie. Focus is kept until the target dies.
@@ -75,3 +75,24 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   past the target with a deterministic offset; this is cosmetic only.
 - **Tick order**: zombies decide, soldiers shoot, then everyone moves. Matters for determinism.
 - **No win/lose yet**: the mission doesn't end when all zombies or all soldiers are dead.
+
+## TASK 2 follow-up (accuracy curve, ammo, fog, dev menu)
+
+- **Accuracy curve per weapon** (`optimalRange`, `closeFactor`, `farFactor`, `farExponent` in
+  `src/data/weapons.ts`): full accuracy inside the optimal band; closer than that it drops linearly to
+  `closeFactor` at point blank (mild); past the band it drops as t^farExponent (quadratic for rifle/DMR),
+  so the loss accelerates with distance, reaching `farFactor` at max range. Damage falloff is separate.
+- **Retuned ranges**: rifle 12 (optimal 3-7), DMR 16 (6-12, clumsy up close), PDW 9 (1-4).
+  Assault sight 12, Marksman sight 16 so the weapons can reach their range.
+- **Ammo**: rounds in the magazine plus whole spare magazines (rifle 4, DMR 5, PDW 3). Reload only
+  when the magazine is empty; it takes one spare. With no spares left the soldier stops firing
+  ("Out of ammo"). No partial-magazine tactical reloads yet.
+- **Timers snap to 0** within 1e-9 so "2.5 s" is exactly 50 ticks (float drift used to add a tick).
+- **Fog of war**: the player only sees zombies that a living soldier sees (sight range + LOS).
+  Tiles outside the squad's view are darkened; walls at the edge of view count as seen. Hidden
+  zombies can't be targeted with focus fire. Corpses stay visible (we know where they fell).
+  Zombies are not remembered once out of sight ("last known position" can come later).
+- **Dev menu** (`src/ui/devMenu.ts`, toggle in `src/data/dev.ts`): Place Walker mode (each left
+  click/tap spawns one), Walker near squad, Reveal map (render only, no sim change), Refill ammo.
+  Spawns and refills are sim Commands (`DevSpawnZombie`, `DevRefillAmmo`), so they obey pause and keep
+  replays deterministic.
