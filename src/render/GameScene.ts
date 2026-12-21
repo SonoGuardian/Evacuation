@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { InputContext } from '../input/context';
 import { InputRouter } from '../input/inputRouter';
+import { effectiveFormation } from '../sim/pending';
 import type { DevState } from '../input/devState';
 import type { Selection } from '../input/selection';
 import type { SimController } from '../sim/controller';
@@ -76,7 +77,9 @@ export class GameScene extends Phaser.Scene {
     this.visibility.update(world, dev.revealMap);
     const seen = this.visibility.zombies;
     this.fog.draw(world.map, this.visibility.tiles);
-    this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box, seen);
+    const hover = selection.hover;
+    const preview = hover ? { tile: hover, formation: effectiveFormation(controller) } : null;
+    this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box, seen, preview);
     this.zombies.draw(world.zombies, seen);
     this.units.draw(world.units, selection.selected);
     this.effects.draw(world, seen);

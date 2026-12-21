@@ -1,4 +1,6 @@
 import type { FireMode } from '../data/fireModes';
+import type { FormationId } from '../data/formations';
+import type { Gait } from '../data/noise';
 import type { ZombieTypeId } from '../data/zombies';
 import type { TilePos } from './types';
 
@@ -6,7 +8,21 @@ import type { TilePos } from './types';
  * Every player action is a Command. Input code builds these and hands them to the
  * SimController; only the sim applies them. Future: UseAbility, Retreat.
  */
-export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand | SetFireModeCommand | DevCommand;
+export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand | SetFireModeCommand | SetGaitCommand | SetFormationCommand | DevCommand;
+
+/** Squad-wide formation for group moves. Names no units (it is a squad setting). */
+export interface SetFormationCommand {
+  type: 'SetFormation';
+  unitIds: number[];
+  formation: FormationId;
+}
+
+/** Walk or sneak for the given soldiers. */
+export interface SetGaitCommand {
+  type: 'SetGait';
+  unitIds: number[];
+  gait: Gait;
+}
 
 /** Fire discipline for the given soldiers (free / return / hold). */
 export interface SetFireModeCommand {
@@ -72,4 +88,12 @@ export function devRefillAmmo(unitIds: readonly number[]): DevRefillAmmoCommand 
 
 export function setFireMode(unitIds: readonly number[], mode: FireMode): SetFireModeCommand {
   return { type: 'SetFireMode', unitIds: [...unitIds], mode };
+}
+
+export function setGait(unitIds: readonly number[], gait: Gait): SetGaitCommand {
+  return { type: 'SetGait', unitIds: [...unitIds], gait };
+}
+
+export function setFormation(formation: FormationId): SetFormationCommand {
+  return { type: 'SetFormation', unitIds: [], formation };
 }

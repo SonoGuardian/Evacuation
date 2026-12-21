@@ -110,5 +110,5 @@ function fire(world: World, unit: Unit, target: Zombie): void {
     applyDamage(world, target, damageAt(weapon, d));
     if (!isAlive(target)) world.stats.kills++;
   }
-  emitNoise(world, unit.pos, weapon.noiseRadius);
+  emitNoise(world, unit.pos, weapon.noiseRadius, 'shot');
 }

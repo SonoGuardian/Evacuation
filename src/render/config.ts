@@ -9,6 +9,9 @@ export const RENDER_CONFIG = {
   /** Fraction of the screen the map fills on start. */
   fitMargin: 0.92,
   unitRadius: 0.36, // in tiles
+  /** Sneaking soldiers are drawn this much smaller and shaded darker (render only). */
+  sneakScale: 0.85,
+  sneakShade: 0.3,
   /** How long a tracer stays visible, in sim ticks. */
   tracerTicks: 4,
   /** How long a gunshot noise ring is shown, in sim ticks. */

@@ -1,6 +1,12 @@
-import type { FireMode } from '../data/fireModes';
 import { t } from '../i18n/en';
-import { orderCycleFireMode, orderHold, selectAll } from '../input/orders';
+import { effectiveFireMode, effectiveFormation, effectiveGait } from '../sim/pending';
+import {
+  orderCycleFireMode,
+  orderCycleFormation,
+  orderHold,
+  orderToggleGait,
+  selectAll,
+} from '../input/orders';
 import type { DevState } from '../input/devState';
 import type { Selection } from '../input/selection';
 import type { SimController } from '../sim/controller';
@@ -9,6 +15,7 @@ import { button, el, setText } from './dom';
 import { DevMenu } from './devMenu';
 import { type EndScreenActions, createEndScreen } from './endScreen';
 import { createHelpPanel } from './helpPanel';
+import { ModeButton } from './modeButton';
 import { SquadList } from './squadList';
 
 /**
@@ -19,7 +26,9 @@ export class Hud {
   private readonly pauseBtn: HTMLButtonElement;
   private readonly speedBtn: HTMLButtonElement;
   private readonly holdBtn: HTMLButtonElement;
-  private readonly fireBtn: HTMLButtonElement;
+  private readonly fireBtn: ModeButton;
+  private readonly gaitBtn: ModeButton;
+  private readonly formationBtn: ModeButton;
   private readonly banner: HTMLElement;
   private readonly bannerQueued: HTMLElement;
   private readonly objectiveLine: HTMLElement;
@@ -53,12 +62,19 @@ export class Hud {
     this.squad = new SquadList(controller, selection);
     const actionBar = el('div', 'hud-actions');
     this.holdBtn = button('hold', t.hud.hold, () => orderHold(controller, selection));
-    this.fireBtn = button('fire', t.fireMode.label(t.fireMode.free), () => orderCycleFireMode(controller, selection));
-    this.fireBtn.title = t.fireMode.hint;
+    this.fireBtn = new ModeButton('fire', t.fireMode.caption, t.fireMode.hint, () =>
+      orderCycleFireMode(controller, selection),
+    );
+    this.gaitBtn = new ModeButton('gait', t.gait.caption, t.gait.hint, () => orderToggleGait(controller, selection));
+    this.formationBtn = new ModeButton('formation', t.formation.caption, t.formation.hint, () =>
+      orderCycleFormation(controller),
+    );
     actionBar.append(
       button('all', t.hud.selectAll, () => selectAll(controller, selection)),
       this.holdBtn,
-      this.fireBtn,
+      this.fireBtn.root,
+      this.gaitBtn.root,
+      this.formationBtn.root,
     );
     bottom.append(this.squad.root, actionBar);
 
@@ -81,11 +97,14 @@ export class Hud {
     setText(this.pauseBtn, c.paused ? t.hud.resume : t.hud.pause);
     this.pauseBtn.classList.toggle('active', c.paused);
     setText(this.speedBtn, t.hud.speed(c.speed));
-    this.holdBtn.disabled = this.selection.selected.size === 0;
-    this.fireBtn.disabled = this.selection.selected.size === 0;
-    const mode = selectionFireMode(c, this.selection);
-    setText(this.fireBtn, t.fireMode.label(mode ? t.fireMode[mode] : t.fireMode.mixed));
-    this.fireBtn.dataset.mode = mode ?? 'mixed';
+    const none = this.selection.selected.size === 0;
+    this.holdBtn.disabled = none;
+    const mode = shared(this.scope().map((u) => effectiveFireMode(c, u)));
+    this.fireBtn.set(mode ? t.fireMode[mode] : t.fireMode.mixed, mode ?? 'mixed', none);
+    const gait = shared(this.scope().map((u) => effectiveGait(c, u)));
+    this.gaitBtn.set(gait ? t.gait[gait] : t.gait.mixed, gait ?? 'mixed', none);
+    const formation = effectiveFormation(c);
+    this.formationBtn.set(t.formation[formation], formation);
     this.banner.classList.toggle('hidden', !c.paused);
     const n = c.pendingCommands.length;
     setText(this.bannerQueued, n > 0 ? `${t.hud.queuedOrders(n)} · ${t.hud.ordersOnResume}` : t.hud.ordersOnResume);
@@ -97,11 +116,17 @@ export class Hud {
       this.root.append(createEndScreen(c.world, this.actions));
     }
   }
+
+  /** Selected living soldiers; with nothing selected, the whole squad (buttons show squad state). */
+  private scope() {
+    const units = this.controller.world.units;
+    const sel = this.selection.selected;
+    return sel.size > 0 ? units.filter((u) => sel.has(u.id)) : units;
+  }
 }
 
-/** The selection's shared fire mode; null if mixed. With nothing selected, the squad's shared mode. */
-function selectionFireMode(c: SimController, selection: Selection): FireMode | null {
-  const ids = selection.selected.size > 0 ? selection.selected : new Set(c.world.units.map((u) => u.id));
-  const modes = new Set(c.world.units.filter((u) => ids.has(u.id)).map((u) => u.fireMode));
-  return modes.size === 1 ? [...modes][0] : null;
+/** The single value all entries share, or null if mixed / empty. */
+function shared<T>(values: readonly T[]): T | null {
+  const set = new Set(values);
+  return set.size === 1 ? values[0] : null;
 }

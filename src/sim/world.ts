@@ -1,3 +1,4 @@
+import type { FormationId } from '../data/formations';
 import type { MissionConfig } from '../data/missions';
 import type { ObjectiveType } from '../data/objectives';
 import { getRole } from '../data/roles';
@@ -50,6 +51,8 @@ export interface World {
   noises: NoiseEvent[];
   stats: MissionStats;
   objective: ObjectiveState;
+  /** Squad formation used by group move orders. */
+  formation: FormationId;
   /** Set once when every zombie or every soldier is dead; the sim stops advancing. */
   outcome: MissionOutcome | null;
   missionId: string;
@@ -83,6 +86,9 @@ export function createWorld(seed: number, mission: MissionConfig, squad: readonl
       targetId: null,
       focusTargetId: null,
       fireMode: 'free',
+      gait: 'walk',
+      stepTimer: 0,
+      orderSpeedFactor: 1,
     };
   });
   const world: World = {
@@ -95,6 +101,7 @@ export function createWorld(seed: number, mission: MissionConfig, squad: readonl
     noises: [],
     stats: { shotsFired: 0, hits: 0, kills: 0, objective: mission.objective.type, itemRecovered: false },
     objective: createObjectiveState(mission.objective),
+    formation: 'free',
     outcome: null,
     missionId: mission.id,
     nextId: units.length + 1,
@@ -129,6 +136,7 @@ export function snapshot(world: World): string {
     noises: world.noises,
     stats: world.stats,
     objective: world.objective,
+    formation: world.formation,
     outcome: world.outcome,
     tiles: world.map.tiles,
   });

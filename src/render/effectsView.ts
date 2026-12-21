@@ -32,6 +32,7 @@ export class EffectsView {
     g.clear();
     // Gunshot noise: one faint ring at the hearing radius, fading out. Shows how far shots carry.
     for (const n of world.noises) {
+      if (n.kind !== 'shot') continue; // footsteps are not drawn (clutter)
       const age = (world.tick - n.tick) / RENDER_CONFIG.noiseRingTicks;
       if (age >= 1) continue;
       const p = tileToWorld(n.pos);

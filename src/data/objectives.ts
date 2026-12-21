@@ -17,8 +17,11 @@ export const OBJECTIVE_DEFAULTS = {
 
 /** Placement and the quiet-route guarantee (see src/sim/objectivePlacement.ts, quietRoute.ts). */
 export const OBJECTIVE_PLACEMENT = {
-  /** A route spawn -> (item ->) extraction must exist that stays at least this far from every zombie. */
-  quietClearance: 3,
+  /**
+   * The shortest route spawn -> (item ->) extraction stays at least this far from every zombie.
+   * 4 = sneaking Runner idle detection (2.5) + room for a 4-soldier group spreading off the route.
+   */
+  quietClearance: 4,
   /** Attempts to move zombies off the route before the offending ones are removed. */
   quietRouteRetries: 5,
   /** The item is never placed closer than this to the squad spawn. */

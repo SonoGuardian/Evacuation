@@ -1,5 +1,7 @@
 import { nextFireMode } from '../data/fireModes';
-import { devSpawnZombie, focusFire, holdPosition, moveTo, setFireMode } from '../sim/commands';
+import { nextFormation } from '../data/formations';
+import { effectiveFireMode, effectiveFormation, effectiveGait } from '../sim/pending';
+import { devSpawnZombie, focusFire, holdPosition, moveTo, setFireMode, setFormation, setGait } from '../sim/commands';
 import type { SimController } from '../sim/controller';
 import type { TilePos } from '../sim/types';
 import { isAlive } from '../sim/unit';
@@ -55,8 +57,22 @@ export function orderCycleFireMode(controller: SimController, selection: Selecti
   const ids = selection.list;
   const first = controller.world.units.find((u) => u.id === ids[0]);
   if (!first) return false;
-  controller.issue(setFireMode(ids, nextFireMode(first.fireMode)));
+  controller.issue(setFireMode(ids, nextFireMode(effectiveFireMode(controller, first))));
   return true;
+}
+
+/** Toggle walk/sneak for the selection, based on the first selected soldier. */
+export function orderToggleGait(controller: SimController, selection: Selection): boolean {
+  const ids = selection.list;
+  const first = controller.world.units.find((u) => u.id === ids[0]);
+  if (!first) return false;
+  controller.issue(setGait(ids, effectiveGait(controller, first) === 'sneak' ? 'walk' : 'sneak'));
+  return true;
+}
+
+/** Cycle Free -> Column -> Line -> Wedge for the whole squad. */
+export function orderCycleFormation(controller: SimController): void {
+  controller.issue(setFormation(nextFormation(effectiveFormation(controller))));
 }
 
 export function selectAll(controller: SimController, selection: Selection): void {

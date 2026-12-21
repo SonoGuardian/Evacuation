@@ -6,25 +6,25 @@ import { isAlive } from './unit';
 import type { World } from './world';
 
 /**
- * Quiet-route guarantee: there must be a walkable route spawn -> (item ->) extraction that stays at
- * least `quietClearance` tiles from every zombie, so a mission can be done without a fight.
- * Zombies too close to the shortest route are moved to the nearest tile clear of it; after
- * `quietRouteRetries` failed rounds the remaining offenders are removed. No randomness: deterministic.
+ * Quiet-route guarantee: the shortest walkable route spawn -> (item ->) extraction (the route a
+ * squad naturally takes) must stay at least `quietClearance` tiles from every zombie, so a mission
+ * can be done without a fight by sneaking. Zombies too close to it are moved to the nearest tile
+ * clear of it; after `quietRouteRetries` rounds the remaining offenders are removed.
+ * No randomness: deterministic.
  */
 export function enforceQuietRoute(world: World): void {
   const stops = routeStops(world);
   if (stops.length < 2) return;
   const clearance = OBJECTIVE_PLACEMENT.quietClearance;
+  const route = referenceRoute(world, stops);
   for (let attempt = 0; attempt < OBJECTIVE_PLACEMENT.quietRouteRetries; attempt++) {
-    if (hasQuietRoute(world, stops, clearance)) return;
-    const route = referenceRoute(world, stops);
-    for (const z of offenders(world, route, clearance)) {
+    const list = offenders(world, route, clearance);
+    if (list.length === 0) return;
+    for (const z of list) {
       const spot = nearestClearTile(world, tileOf(z.pos), route, clearance);
       if (spot) z.pos = tileCenter(spot);
     }
   }
-  if (hasQuietRoute(world, stops, clearance)) return;
-  const route = referenceRoute(world, stops);
   const drop = new Set(offenders(world, route, clearance).map((z) => z.id));
   world.zombies = world.zombies.filter((z) => !drop.has(z.id));
 }
@@ -91,7 +91,7 @@ function reachableAvoiding(world: World, from: TilePos, to: TilePos, blocked: Ui
 }
 
 /** Shortest route through all stops, ignoring zombies. */
-function referenceRoute(world: World, stops: readonly TilePos[]): TilePos[] {
+export function referenceRoute(world: World, stops: readonly TilePos[]): TilePos[] {
   const route: TilePos[] = [stops[0]];
   for (let i = 0; i + 1 < stops.length; i++) route.push(...(findPath(world.map, stops[i], stops[i + 1]) ?? []));
   return route;

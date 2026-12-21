@@ -10,8 +10,11 @@ const walker = getZombieDef('walker');
 const unarmed = { ammo: 0, reloadLeft: 1e9 };
 
 describe('Walker', () => {
-  it('chases the nearest soldier it can see', () => {
-    const world = testWorld(['..........'], [makeSoldier(1, { x: 0.5, y: 0.5 }, unarmed)], [makeZombie(5, { x: 7.5, y: 0.5 })]);
+  it('once alerted, chases the nearest soldier it can see', () => {
+    // Alerted (already hunting): full sightRange applies, not the shorter idleSight.
+    const world = testWorld(['..........'], [makeSoldier(1, { x: 0.5, y: 0.5 }, unarmed)], [
+      makeZombie(5, { x: 7.5, y: 0.5 }, { targetId: 1 }),
+    ]);
     const c = testController(world);
     runTicks(c, 20);
     expect(world.zombies[0].targetId).toBe(1);

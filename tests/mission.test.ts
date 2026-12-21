@@ -68,8 +68,8 @@ describe('Runner', () => {
   it('closes distance much faster than a Walker', () => {
     const unarmed = { ammo: 0, spareMags: 0 };
     const world = testWorld(['..............'], [makeSoldier(1, c(0, 0), unarmed)], [
-      makeZombie(5, c(9, 0)),
-      makeZombie(6, c(9, 0), { type: 'runner', moveSpeed: ZOMBIES.runner.moveSpeed }),
+      makeZombie(5, c(9, 0), { targetId: 1 }),
+      makeZombie(6, c(9, 0), { type: 'runner', moveSpeed: ZOMBIES.runner.moveSpeed, targetId: 1 }),
     ]);
     runTicks(testController(world), 20);
     const walker = world.zombies[0];

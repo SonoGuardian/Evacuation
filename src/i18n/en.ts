@@ -1,3 +1,4 @@
+import type { FormationId } from '../data/formations';
 import type { MissionId } from '../data/missions';
 import type { RoleId } from '../data/roles';
 import type { ZombieTypeId } from '../data/zombies';
@@ -28,6 +29,7 @@ export const en = {
     runner: 'Runner',
   } satisfies Record<ZombieTypeId, string>,
   fireMode: {
+    caption: 'Fire',
     label: (mode: string) => `Fire: ${mode}`,
     free: 'Free',
     return: 'Return',
@@ -37,6 +39,21 @@ export const en = {
     glyph: { free: '●', return: '◐', hold: '○' },
     hint: 'Fire mode (X): Free = shoot any zombie. Return = only zombies attacking the squad. Hold = never on their own.',
   },
+  gait: {
+    caption: 'Move',
+    walk: 'Walk',
+    sneak: 'Sneak',
+    mixed: 'Mixed',
+    hint: 'Sneak (C): half speed, quiet footsteps, idle zombies notice you only up close.',
+  },
+  formation: {
+    caption: 'Formation',
+    free: 'Free',
+    column: 'Column',
+    line: 'Line',
+    wedge: 'Wedge',
+    hint: 'Formation (G) for group moves: Free, Column, Line, Wedge.',
+  } satisfies Record<FormationId | 'caption' | 'hint', string>,
   objective: {
     clear: 'Clear the area',
     reach: 'Reach the extraction point',
@@ -122,7 +139,8 @@ export const en = {
       'Right click to move. Right click a zombie to focus fire.',
       'Right drag or middle drag to pan.',
       'Mouse wheel to zoom. Arrow keys to pan.',
-      'Space: pause. F: speed. H: hold position. X: fire mode. A: select all. 1-4: select soldier. Esc: clear.',
+      'Space: pause. F: speed. H: hold position. X: fire mode. C: sneak. G: formation. A: select all. 1-4: select soldier. Esc: clear.',
+      'With a formation and 2+ soldiers selected, hovering the map shows where each soldier will stand.',
     ],
     touchTitle: 'Touch',
     touch: [
@@ -130,6 +148,8 @@ export const en = {
       'Drag with one finger to pan. Pinch with two fingers to zoom.',
       'Use the squad list and the buttons for everything else.',
       'Fire button: Free (shoot anything) / Return (only attackers) / Hold (never on their own).',
+      'Move button: Walk or Sneak (half speed, quiet, idle zombies notice you only up close).',
+      'Formation button: how a group lines up on a move order (Free, Column, Line, Wedge).',
     ],
   },
 } as const;

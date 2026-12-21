@@ -1,4 +1,5 @@
 import type { FireMode } from '../data/fireModes';
+import type { Gait } from '../data/noise';
 import type { RoleId } from '../data/roles';
 import type { WeaponId } from '../data/weapons';
 import type { ZombieTypeId } from '../data/zombies';
@@ -51,6 +52,12 @@ export interface Unit extends Combatant {
   focusTargetId: number | null;
   /** Fire discipline: when the soldier shoots on their own. */
   fireMode: FireMode;
+  /** Walk or sneak: speed, footstep noise and how easily idle zombies notice the soldier. */
+  gait: Gait;
+  /** Seconds until the next footstep sound while moving. */
+  stepTimer: number;
+  /** Per-order speed multiplier (formation synchronized arrival); 1 when not in a formation move. */
+  orderSpeedFactor: number;
 }
 
 export interface Zombie extends Combatant {

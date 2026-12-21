@@ -42,11 +42,9 @@ describe('fire discipline', () => {
 
   it('return: shoots a chasing zombie once it is inside returnFireRange', () => {
     const world = testWorld(OPEN, [makeSoldier(1, c(0, 1), { fireMode: 'return', ammo: 30 })], [
-      makeZombie(5, c(9, 1), tough),
+      makeZombie(5, c(7, 1), { ...tough, targetId: 1 }),
     ]);
     const ctl = testController(world);
-    // Chasing (it sees the soldier at 9 tiles? sight 8 -> step closer first).
-    world.zombies[0].pos = c(7, 1);
     runTicks(ctl, 2);
     expect(world.zombies[0].targetId).toBe(1);
     expect(world.stats.shotsFired).toBe(0); // 7 tiles > returnFireRange

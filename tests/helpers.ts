@@ -60,6 +60,9 @@ export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Un
     targetId: null,
     focusTargetId: null,
     fireMode: 'free',
+    gait: 'walk',
+    stepTimer: 0,
+    orderSpeedFactor: 1,
     ...over,
   };
 }
@@ -97,6 +100,7 @@ export function testWorld(rows: string[], units: Unit[], zombies: Zombie[] = [],
     noises: [],
     stats: { shotsFired: 0, hits: 0, kills: 0, objective: 'clear', itemRecovered: false },
     objective: createObjectiveState(CLEAR),
+    formation: 'free',
     outcome: null,
     missionId: 'test',
     nextId: 1000,

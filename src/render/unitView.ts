@@ -34,9 +34,14 @@ export class UnitView {
       if (selected.has(u.id)) {
         g.lineStyle(3, PALETTE.selection, 0.95).strokeCircle(p.x, p.y, r + 5);
       }
-      g.fillStyle(0x000000, 0.35).fillCircle(p.x + 1.5, p.y + 2.5, r);
-      g.fillStyle(roleColor(u.roleId)).fillCircle(p.x, p.y, r);
-      g.lineStyle(2, PALETTE.unitOutline).strokeCircle(p.x, p.y, r);
+      // Sneaking: crouched (slightly smaller, tighter shadow) and darker.
+      const sneak = u.gait === 'sneak';
+      const body = sneak ? r * RENDER_CONFIG.sneakScale : r;
+      g.fillStyle(0x000000, 0.35).fillCircle(p.x + 1, p.y + (sneak ? 1.2 : 2.5), body);
+      g.fillStyle(roleColor(u.roleId)).fillCircle(p.x, p.y, body);
+      if (sneak) g.fillStyle(0x000000, RENDER_CONFIG.sneakShade).fillCircle(p.x, p.y, body);
+      g.lineStyle(2, PALETTE.unitOutline).strokeCircle(p.x, p.y, body);
+      label.setAlpha(sneak ? 0.75 : 1);
       if (u.stance === 'hold') {
         g.lineStyle(2, PALETTE.hold, 0.9).strokeRect(p.x - r - 3, p.y - r - 3, (r + 3) * 2, (r + 3) * 2);
       }
