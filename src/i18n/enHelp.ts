@@ -46,7 +46,7 @@ export const enHelp = {
     } satisfies Record<HelpTab, string>,
     extra: {
       basics: [] as string[],
-      combat: ['Fire mode Free: shoot any visible zombie. Return: only zombies that attacked or close in. Hold: never on their own.', 'Focus fire overrides the fire mode for that target.'],
+      combat: ['Fire mode Free: shoot any visible zombie. Return: only zombies that attacked or close in. Hold: never on their own. Every mission starts on Return, so nobody opens fire at long range and draws zombies.', 'Focus fire overrides the fire mode for that target.'],
       stealth: ['Walk: normal speed, footsteps carry 5 tiles. Sneak: half speed, 1.5 tiles.'],
       formations: ['Free: spread around the target. Column: one behind another. Line: side by side. Wedge: an arrow, leader in front.'],
       run: ['Pick one node per layer. Risk (skulls) and reward are shown before you choose.', 'Camp: rest heals everyone a little, medkits heal one soldier a lot.', 'A failed mission (whole squad dead) ends the run.'],

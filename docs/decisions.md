@@ -363,3 +363,10 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   next to the caption are the full-size way to step through them.
 - **Camera start** keeps the map edge at the screen edge (unchanged): the squad can sit near the left
   edge but stays visible.
+
+## TASK 7 follow-up
+
+- **Default fire mode is Return** at every mission start (`DEFAULT_FIRE_MODE`): on Free the squad opened
+  fire at long range and the noise pulled in more zombies. X still cycles Free / Return / Hold.
+- **Formations are shown as icons** (button and list); the name and description are in the tooltip and
+  the accessible label.

@@ -67,7 +67,7 @@ export const en = {
     column: 'Column',
     line: 'Line',
     wedge: 'Wedge',
-    hint: 'Formation (G) for group moves: Free, Column, Line, Wedge.',
+    hint: 'Formation (G) for group moves. Point at or hold an icon in the list to see what it does.',
     descriptions: {
       free: 'Spread around the target',
       column: 'Single file: point man first, marksman at the rear',

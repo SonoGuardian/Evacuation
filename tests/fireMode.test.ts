@@ -17,8 +17,8 @@ describe('fire discipline', () => {
     expect(nextFireMode('hold')).toBe('free');
   });
 
-  it('defaults to free', () => {
-    expect(makeController(1).world.units.every((u) => u.fireMode === 'free')).toBe(true);
+  it('defaults to return (no long-range shots that draw zombies)', () => {
+    expect(makeController(1).world.units.every((u) => u.fireMode === 'return')).toBe(true);
   });
 
   it('hold: zero shots at a visible zombie in range', () => {

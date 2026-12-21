@@ -174,3 +174,37 @@
     display: none;
   }
 }
+
+/* Formation: icons only (names in tooltips). */
+.formation-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.formation-menu {
+  width: auto;
+}
+
+.formation-menu .formation-item {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+}
+
+.formation-item .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.formation-item.active {
+  border-color: var(--headline);
+  color: var(--headline);
+  box-shadow: inset 0 0 0 1px var(--headline);
+}
+
+.hud-btn.formation .mode-value:empty {
+  display: none;
+}

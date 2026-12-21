@@ -8,11 +8,11 @@ describe('settings queued during pause', () => {
     const ctl = makeController();
     ctl.pause();
     const u = ctl.world.units[0];
-    ctl.issue(setFireMode([u.id], 'return'));
+    ctl.issue(setFireMode([u.id], 'free'));
     ctl.issue(setFireMode([u.id], 'hold'));
     ctl.issue(setGait([u.id], 'sneak'));
     ctl.issue(setFormation('line'));
-    expect(u.fireMode).toBe('free');
+    expect(u.fireMode).toBe('return');
     expect([effectiveFireMode(ctl, u), effectiveGait(ctl, u), effectiveFormation(ctl)]).toEqual(['hold', 'sneak', 'line']);
     ctl.resume();
     ctl.tick();

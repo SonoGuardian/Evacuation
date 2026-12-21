@@ -1,3 +1,4 @@
+import { DEFAULT_FIRE_MODE } from '../data/fireModes';
 import { createReport, type MissionReport } from './report';
 import type { FormationId } from '../data/formations';
 import { MEDKIT } from '../data/medkit';
@@ -119,7 +120,7 @@ export function createWorld(
       cooldown: 0,
       targetId: null,
       focusTargetId: null,
-      fireMode: 'free',
+      fireMode: DEFAULT_FIRE_MODE,
       gait: 'walk',
       stepTimer: 0,
       orderSpeedFactor: 1,
