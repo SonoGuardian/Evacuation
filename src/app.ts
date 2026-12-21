@@ -3,6 +3,8 @@ import { type MissionConfig, findMission } from './data/missions';
 import { SIM_CONFIG } from './data/sim';
 import { STARTING_SQUAD } from './data/soldiers';
 import { DevState } from './input/devState';
+import { ViewRequests } from './input/viewRequests';
+import { loadAutoPause } from './ui/settings';
 import { Selection } from './input/selection';
 import { GameScene, type GameSceneDeps } from './render/GameScene';
 import { PALETTE } from './render/palette';
@@ -10,6 +12,11 @@ import { SimController } from './sim/controller';
 import { createWorld } from './sim/world';
 import { Hud } from './ui/hud';
 import { createMainMenu } from './ui/mainMenu';
+import { RunFlow, type RunFlowHost } from './ui/run/runFlow';
+import { type RunStore, loadRun } from './ui/run/runStore';
+import type { RunMission } from './sim/run/missionSetup';
+import { extractMissionResult } from './sim/run/result';
+import type { RunState } from './sim/run/types';
 import { randomSeed, urlSeed } from './ui/seed';
 
 const SCENE_KEY = 'game';
@@ -34,31 +41,71 @@ export class App {
     this.game.scene.add(SCENE_KEY, GameScene, false);
   }
 
-  /** ?mission=district skips the menu; ?seed=... fixes the map. */
+  /**
+   * ?mission=district skips the menu; ?seed=... fixes the map; ?run=<seed> starts a run.
+   * A saved run in progress is resumed on load (so a page reload continues the run).
+   */
   boot(): void {
     const params = new URLSearchParams(window.location.search);
+    const runSeed = params.get('run');
     const mission = findMission(params.get('mission') ?? '');
-    if (mission) this.start(mission, urlSeed(params) ?? randomSeed());
+    const saved = loadRun().run;
+    if (runSeed !== null) {
+      dropRunParam();
+      const seed = runSeed.trim();
+      if (saved && (seed === '' || saved.seed === seed)) new RunFlow(this.runHost(), saved).show();
+      else RunFlow.start(this.runHost(), seed || String(randomSeed())).show();
+    } else if (mission) this.start(mission, urlSeed(params) ?? randomSeed());
+    else if (saved) new RunFlow(this.runHost(), saved).show();
     else this.showMenu();
   }
 
   showMenu(): void {
     this.stopMission();
-    this.menuRoot.replaceChildren(createMainMenu(urlSeed() ?? randomSeed(), (m, seed) => this.start(m, seed)));
+    const saved = loadRun();
+    const host = this.runHost();
+    this.menuRoot.replaceChildren(
+      createMainMenu(urlSeed() ?? randomSeed(), {
+        single: (m, seed) => this.start(m, seed),
+        newRun: (seedText) => RunFlow.start(host, seedText || String(randomSeed())).show(),
+        continueRun: saved.run ? () => new RunFlow(host, saved.run as RunState).show() : null,
+        savedRun: saved.run,
+        discarded: !saved.run && saved.discarded,
+      }),
+    );
   }
 
-  start(mission: MissionConfig, seed: number): void {
+  start(mission: MissionConfig, seed: number, run?: { m: RunMission; store: RunStore; back: () => void }): void {
     this.stopMission();
     this.menuRoot.replaceChildren();
-    const controller = new SimController(createWorld(seed, mission, STARTING_SQUAD), SIM_CONFIG);
+    const setup = run ? { roster: run.m.roster, medkits: run.m.medkits } : {};
+    const controller = new SimController(createWorld(seed, mission, STARTING_SQUAD, setup), SIM_CONFIG);
     const selection = new Selection();
     const dev = new DevState();
-    const deps: GameSceneDeps = { controller, selection, dev };
+    const view = new ViewRequests();
+    controller.autoPause = loadAutoPause();
+    const deps: GameSceneDeps = { controller, selection, dev, view };
     this.game.scene.start(SCENE_KEY, deps);
-    this.hud = new Hud(this.hudRoot, controller, selection, dev, {
-      restart: () => this.start(mission, seed),
+    this.hud = new Hud(this.hudRoot, controller, selection, dev, view, {
+      restart: () => this.start(mission, seed, run),
       menu: () => this.showMenu(),
+      continueRun: run
+        ? () => {
+            run.store.dispatch({ type: 'CompleteMission', result: extractMissionResult(controller.world) });
+            this.stopMission();
+            run.back();
+          }
+        : undefined,
     });
+  }
+
+  private runHost(): RunFlowHost {
+    return {
+      root: this.menuRoot,
+      playMission: (m, store, back) => this.start(m.mission, m.seed, { m, store, back }),
+      showMenu: () => this.showMenu(),
+      newRunSeed: () => String(randomSeed()),
+    };
   }
 
   private stopMission(): void {
@@ -66,4 +113,11 @@ export class App {
     this.hud = null;
     if (this.game.scene.isActive(SCENE_KEY) || this.game.scene.isPaused(SCENE_KEY)) this.game.scene.stop(SCENE_KEY);
   }
+}
+
+/** Removes ?run= so a reload resumes the saved run instead of starting a new one. */
+function dropRunParam(): void {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('run');
+  window.history.replaceState(null, '', url.toString());
 }

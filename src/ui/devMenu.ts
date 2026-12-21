@@ -2,18 +2,19 @@ import { DEV_TOOLS } from '../data/dev';
 import { ZOMBIES, type ZombieTypeId } from '../data/zombies';
 import { t } from '../i18n/en';
 import type { DevState } from '../input/devState';
-import { devRefillAmmo, devSpawnZombie } from '../sim/commands';
+import { devCompleteObjective, devRefillAmmo, devSpawnZombie, devTeleport } from '../sim/commands';
 import type { SimController } from '../sim/controller';
 import { tileOf } from '../sim/types';
 import { isAlive } from '../sim/unit';
 import { button, el } from './dom';
 
-/** Testing panel: spawn zombies, reveal the map, refill ammo. Hidden behind the "Dev" button. */
+/** Testing panel: spawn zombies, reveal the map, refill ammo, teleport, complete the objective. Hidden behind the "Dev" button. */
 export class DevMenu {
   readonly toggle: HTMLButtonElement;
   readonly panel = el('div', 'dev-panel hidden');
   private readonly placeBtns = new Map<ZombieTypeId, HTMLButtonElement>();
   private readonly revealBtn: HTMLButtonElement;
+  private readonly teleportBtn: HTMLButtonElement;
 
   constructor(
     private readonly controller: SimController,
@@ -30,12 +31,15 @@ export class DevMenu {
       this.placeBtns.set(type, place);
       this.panel.append(place, button('dev-item', t.dev.nearSquad(name), () => this.spawnNearSquad(type)));
     }
+    this.teleportBtn = button('dev-item', t.dev.teleport, () => this.teleport());
     this.revealBtn = button('dev-item', t.dev.reveal, () => {
       dev.revealMap = !dev.revealMap;
     });
     this.panel.append(
       this.revealBtn,
       button('dev-item', t.dev.refillAmmo, () => this.refill()),
+      this.teleportBtn,
+      button('dev-item', t.dev.complete, () => controller.issue(devCompleteObjective())),
       el('p', 'dev-hint', t.dev.hint),
     );
     if (!DEV_TOOLS.enabled) this.toggle.classList.add('hidden');
@@ -45,6 +49,7 @@ export class DevMenu {
     for (const [type, btn] of this.placeBtns) btn.classList.toggle('active', this.dev.placing === type);
     this.revealBtn.classList.toggle('active', this.dev.revealMap);
     this.toggle.classList.toggle('active', this.dev.placing !== null);
+    this.teleportBtn.disabled = this.controller.world.objective.zone === null;
   }
 
   private spawnNearSquad(type: ZombieTypeId): void {
@@ -52,6 +57,15 @@ export class DevMenu {
     if (!lead) return;
     const tile = tileOf(lead.pos);
     this.controller.issue(devSpawnZombie(type, { x: tile.x + DEV_TOOLS.nearSquadOffset, y: tile.y }));
+  }
+
+  private teleport(): void {
+    const zone = this.controller.world.objective.zone;
+    if (zone) this.controller.issue(devTeleport(this.livingIds(), zone));
+  }
+
+  private livingIds(): number[] {
+    return this.controller.world.units.filter(isAlive).map((u) => u.id);
   }
 
   private refill(): void {

@@ -1,3 +1,4 @@
+import type { TilePos } from '../sim/types';
 import type { BoxRect } from '../render/markerView';
 
 type Listener = () => void;
@@ -8,6 +9,8 @@ export class Selection {
   private listeners: Listener[] = [];
   /** Box-select rectangle in world pixels while dragging, else null. */
   box: BoxRect | null = null;
+  /** Tile under the mouse (desktop only), for formation previews. Null on touch. */
+  hover: TilePos | null = null;
 
   get selected(): ReadonlySet<number> {
     return this.ids;

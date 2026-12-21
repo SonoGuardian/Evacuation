@@ -6,6 +6,8 @@ import { type GridMap, TILE, createMap, setTile } from '../src/sim/map';
 import { getRole } from '../src/data/roles';
 import { getWeapon } from '../src/data/weapons';
 import { getZombieDef } from '../src/data/zombies';
+import { CLEAR } from '../src/data/objectives';
+import { createObjectiveState } from '../src/sim/objective';
 import { Rng } from '../src/sim/rng';
 import type { Vec2 } from '../src/sim/types';
 import type { Unit, Zombie } from '../src/sim/unit';
@@ -57,6 +59,13 @@ export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Un
     cooldown: 0,
     targetId: null,
     focusTargetId: null,
+    fireMode: 'free',
+    gait: 'walk',
+    stepTimer: 0,
+    orderSpeedFactor: 1,
+    outOfAmmoReported: false,
+    kills: 0,
+    heal: null,
     ...over,
   };
 }
@@ -77,6 +86,8 @@ export function makeZombie(id: number, pos: Vec2, over: Partial<Zombie> = {}): Z
     attackCooldown: 0,
     repathIn: 0,
     investigate: null,
+    lastAttackTick: null,
+    spotted: false,
     ...over,
   };
 }
@@ -91,7 +102,13 @@ export function testWorld(rows: string[], units: Unit[], zombies: Zombie[] = [],
     zombies,
     shots: [],
     noises: [],
-    stats: { shotsFired: 0, hits: 0, kills: 0 },
+    stats: { shotsFired: 0, hits: 0, kills: 0, damageTaken: 0, roundsSpent: 0, objective: 'clear', itemRecovered: false },
+    squad: [],
+    medkits: null,
+    objective: createObjectiveState(CLEAR),
+    formation: 'free',
+    events: [],
+    eventSeq: 0,
     outcome: null,
     missionId: 'test',
     nextId: 1000,

@@ -14,12 +14,14 @@ export interface RoleDef {
   /** How far the soldier can spot enemies, in tiles (also capped by weapon range for shooting). */
   sightRange: number;
   weaponId: WeaponId;
+  /** Can use field medkits on allies (UseMedkit). */
+  fieldMedic: boolean;
 }
 
 export const ROLES: Record<RoleId, RoleDef> = {
-  assault: { id: 'assault', maxHp: 100, moveSpeed: 3.2, sightRange: 12, weaponId: 'rifle' },
-  marksman: { id: 'marksman', maxHp: 80, moveSpeed: 2.8, sightRange: 16, weaponId: 'dmr' },
-  medic: { id: 'medic', maxHp: 90, moveSpeed: 3.0, sightRange: 9, weaponId: 'pdw' },
+  assault: { id: 'assault', maxHp: 100, moveSpeed: 3.2, sightRange: 12, weaponId: 'rifle', fieldMedic: false },
+  marksman: { id: 'marksman', maxHp: 80, moveSpeed: 2.8, sightRange: 16, weaponId: 'dmr', fieldMedic: false },
+  medic: { id: 'medic', maxHp: 90, moveSpeed: 3.0, sightRange: 9, weaponId: 'pdw', fieldMedic: true },
 };
 
 export function getRole(id: RoleId): RoleDef {

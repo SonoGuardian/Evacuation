@@ -3,7 +3,7 @@ import { RENDER_CONFIG } from '../render/config';
 import type { InputContext } from './context';
 import { devPlaceAt, orderAt } from './orders';
 import { unitAt, unitsInRect } from './picking';
-import { movedBeyond, pickRadius, screenToTileUnits } from './pointerUtil';
+import { movedBeyond, pickRadius, screenToTile, screenToTileUnits } from './pointerUtil';
 
 type Drag =
   | { kind: 'select'; sx: number; sy: number; boxing: boolean }
@@ -28,6 +28,7 @@ export class MouseInput {
 
   move(p: Phaser.Input.Pointer): void {
     const d = this.drag;
+    this.ctx.selection.hover = d ? null : screenToTile(this.ctx, p.x, p.y);
     if (!d) return;
     if (d.kind === 'select') {
       if (!d.boxing && movedBeyond(d.sx, d.sy, p.x, p.y)) d.boxing = true;

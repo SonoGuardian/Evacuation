@@ -1,5 +1,9 @@
 import { COMBAT } from '../data/combat';
+import { stepEvents } from './events';
+import { stepFieldMedic } from './fieldMedic';
 import { stepMovement } from './movement';
+import { stepObjective } from './objective';
+import { stepSoldierMovement } from './soldierMove';
 import { stepSoldierCombat } from './soldierAi';
 import { isAlive } from './unit';
 import type { MissionOutcome, World } from './world';
@@ -13,19 +17,26 @@ export function stepWorld(world: World, dt: number): void {
   for (const z of world.zombies) if (isAlive(z)) stepZombie(world, z, dt);
   for (const u of world.units) if (isAlive(u)) stepSoldierCombat(world, u, dt);
   for (const z of world.zombies) if (isAlive(z)) stepMovement(z, dt);
-  for (const u of world.units) if (isAlive(u)) stepMovement(u, dt);
+  for (const u of world.units) if (isAlive(u)) stepSoldierMovement(world, u, dt);
+  for (const u of world.units) if (isAlive(u)) stepFieldMedic(world, u, dt);
   const keepShots = Math.round(COMBAT.shotLogSeconds / dt);
   const keepNoise = Math.round(COMBAT.noiseLogSeconds / dt);
   world.shots = world.shots.filter((s) => world.tick - s.tick < keepShots);
   world.noises = world.noises.filter((n) => world.tick - n.tick < keepNoise);
+  stepObjective(world, dt);
+  stepEvents(world);
   world.outcome = checkOutcome(world);
+  if (world.outcome === 'extracted' && world.objective.item?.carriedBy != null) world.stats.itemRecovered = true;
   world.tick++;
 }
 
-/** Squad dead = failed (checked first); every zombie dead = cleared. Empty missions never end. */
+/**
+ * Squad dead = failed (checked first, so dying on the extraction tick still loses);
+ * then objective complete = cleared (clear) or extracted (reach/retrieve). Empty clear missions never end.
+ */
 export function checkOutcome(world: World): MissionOutcome | null {
   if (world.outcome) return world.outcome;
   if (world.units.length > 0 && !world.units.some(isAlive)) return 'failed';
-  if (world.zombies.length > 0 && !world.zombies.some(isAlive)) return 'cleared';
+  if (world.objective.complete) return world.objective.type === 'clear' ? 'cleared' : 'extracted';
   return null;
 }

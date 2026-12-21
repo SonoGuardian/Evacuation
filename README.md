@@ -3,13 +3,22 @@
 Browser real-time tactics roguelike with active pause: lead a small squad through a
 zombie-infested modern city. Runs on desktop (mouse + keyboard) and phones (touch).
 
-Current state (TASK 2): a procedurally generated city block, four soldiers, selection, A* movement,
-pause with queued orders, 1x/2x speed, camera pan/zoom, and basic combat: soldiers shoot on their own
-(line of sight, cover, accuracy curve, limited ammo), Walker zombies chase what they see and attack in
-melee. Fog of war: you only see zombies your soldiers can see. A dev menu spawns zombies for testing.
+Current state (TASK 6): a roguelike **run**: a persistent squad moves through a route of missions,
+supply caches and camps to a final "hold the evacuation point" mission. Ammo and medkits come from a
+shared reserve, soldiers who die stay dead, survivors can join. Single missions are still available.
 
-TASK 3: gunshots make noise that draws zombies; Runner zombies (fast, fragile); mission ends with
-Area clear / Squad lost and stats; main menu with two missions (City block, larger District).
+Mission features so far: procedurally generated maps, A* movement, pause with queued orders, 1x/2x
+speed, camera pan/zoom, autonomous shooting (line of sight, cover, accuracy curve, limited ammo), fog of
+war, gunshot and footstep noise, Walker and Runner zombies, objectives (reach extraction, retrieve the
+case, clear the area, hold the zone), fire discipline (Free / Return / Hold), sneaking, formations, an
+event log with auto-pause, "last seen" markers, Medic field medkits, and a dev menu for testing.
+Every reach / retrieve mission can be finished without a shot: the shortest route is guarded, a quieter
+detour is kept free.
+
+Single missions (main menu, "Single mission"):
+- **City block**: reach the extraction point at the map edge.
+- **District** (larger): find the case inside a building, then reach extraction with it.
+- **City block: sweep**: kill every zombie.
 
 ## Requirements
 
@@ -31,6 +40,7 @@ the map, otherwise every start gets a new random seed (shown on the end screen).
 
 ```bash
 npm test        # Vitest: sim logic (pathfinding, movement, pause, combat, LOS, zombies, determinism)
+npm run playtest # automated bot runs; prints the playtest table (see "Playtesting the run")
 npm run build   # type-checks sim without DOM types, the game, the tests, then builds to dist/
 npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 ```
@@ -44,14 +54,72 @@ npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 | Select all | A, or the All button | All button |
 | Move | Right click on the ground | Tap the ground |
 | Focus fire | Right click on a zombie | Tap a zombie |
+| Fire mode (Free / Return / Hold) | X, or the Fire button | Fire button |
+| Walk / Sneak | C, or the Move button | Move button |
+| Formation (Free / Column / Line / Wedge) | G or the Formation button opens the list (preview on hover) | Formation button |
+| Medkit (Medic treats a wounded ally) | E, or the Heal button (select the Medic and the wounded soldier) | Heal button |
 | Hold position | H, or the Hold button | Hold button |
 | Pause / resume | Space, or the Pause button | Pause button |
 | Speed 1x/2x | F, or the Speed button | Speed button |
-| Dev tools | Dev button (spawn Walker, reveal map, refill ammo) | Dev button |
+| Auto-pause settings | Help panel checkboxes (saved in the browser) | Help panel |
+| Jump to auto-pause reason | Show button in the paused banner | Show button |
+| Dev tools | Dev button (spawn zombies, reveal map, refill ammo, teleport to extraction, complete objective) | Dev button |
 | Pan | Right or middle drag, arrow keys | One-finger drag |
 | Zoom | Mouse wheel | Pinch |
 
-Orders given while paused are shown as dashed amber lines and execute when you resume.
+Orders given while paused are shown as dashed amber lines (to each soldier's formation slot) and
+execute when you resume. By default the game auto-pauses when a soldier goes down or runs out of ammo
+(toggles in the Help panel). The shortest way to the objective is guarded; a quieter detour always exists.
+
+## Run mode
+
+- **Start:** main menu -> **New run** (uses the seed field), or open `?run=<seed>` to start a run with
+  that seed directly. **Continue run** appears when a saved run exists.
+- **Flow:** run map -> briefing -> mission -> result -> run map ... -> final -> end screen.
+  The run map has 6 layers; you pick **one node per layer**. Mission nodes show risk (skulls), the
+  objective, the zombie count and the reward before you choose. Supply cache = pick 1 of up to 3
+  bundles. Camp = rest (everyone +30% HP) and/or spend medkits (+50% HP each). The last layer is the
+  final: hold the evacuation point for 2:30 against waves.
+- **Economy:** before each mission spare magazines from the reserve are handed out round-robin up to
+  each soldier's loadout. A mission finished with at most 2 shots earns the silent bonus (reward x1.5).
+  Dead soldiers keep their ammo with them (it is lost). Survivors join at 70% HP with an empty belt.
+- **Save / resume:** the run is saved in the browser after every step (`localStorage`,
+  `evacuation.run.v1`). Reloading the page resumes the run. A mission in progress is not saved:
+  after a reload it starts again from the beginning with the same map and squad.
+- **Run log:** the end screen has **Copy run log** (JSON). The last 10 finished runs are kept in
+  `evacuation.runlog.v1`.
+- **Dev:** with dev tools on, the run map has Add medkits / Add ammo / Skip to final.
+
+## Playtesting the run
+
+Play 10 runs (different seeds, at least 3 on a phone). For each run record: outcome, where it ended,
+missions cleared, fallen, ammo/HP % at the end, time. Then judge with these signals:
+
+| Signal | Healthy range | Problem if |
+| --- | --- | --- |
+| Run win rate | 20-50% | ~0% (too hard) or >70% (no tension) |
+| Ammo % at start of final | 25-60% | >75% (ammo never matters) or 0% every run |
+| Fallen soldiers per won run | 1-2 | 0 always (no stakes) or 3+ always |
+| Route variety | all node types picked across runs | one route/reward always chosen |
+| Silent bonus earned | in 20-60% of missions | never (stealth unrewarded) or always (trivial) |
+| Medkit usage | all medkits used by the end | always unused (healing undervalued) |
+| Mission length | 3-5 min | consistently >7 or <2 |
+
+`npm run playtest` plays 12 runs with a scripted bot (seeds `bot-1`..`bot-12`, three node-choice
+styles) and prints the same signals. The bot is **not** a human: it never misclicks, reacts instantly
+and follows the quiet route, so its numbers are an upper bound on how easy the run is.
+
+Bot results on 2026-12-21 (12 runs):
+
+| Signal | Bot result | Verdict |
+| --- | --- | --- |
+| Run win rate | 12/12 (100%) | too easy |
+| Ammo % at start of final | avg 80% (57-100%) | ammo does not matter yet |
+| Fallen per won run | avg 0.1 (one death in 12 runs) | no stakes |
+| Route variety | all node types picked (missions 44, cache 8, camp 8) | ok |
+| Silent bonus | 36/56 missions (64%) | slightly high |
+| Medkits left at the end | 2-14 per run | healing undervalued |
+| Mission length | avg 1.1 min (0.3-2.5) | too short |
 
 ## Deploy (GitHub Pages)
 

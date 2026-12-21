@@ -1,3 +1,5 @@
+import type { FireMode } from '../data/fireModes';
+import type { Gait } from '../data/noise';
 import type { RoleId } from '../data/roles';
 import type { WeaponId } from '../data/weapons';
 import type { ZombieTypeId } from '../data/zombies';
@@ -40,14 +42,31 @@ export interface Unit extends Combatant {
   ammo: number;
   /** Full spare magazines. Reloading uses one; with none left the soldier can't fire once empty. */
   spareMags: number;
+  /** Zombies this soldier killed in this mission. */
+  kills: number;
   /** Seconds of reload left; 0 when not reloading. */
   reloadLeft: number;
   /** Seconds until the weapon can fire again. */
   cooldown: number;
   /** Enemy currently being shot at (chosen automatically or by FocusFire). */
   targetId: number | null;
-  /** Player-ordered priority target. Cleared when it dies. */
+  /** Player-ordered priority target. Cleared when it dies. Overrides fireMode for that target. */
   focusTargetId: number | null;
+  /** Fire discipline: when the soldier shoots on their own. */
+  fireMode: FireMode;
+  /** Walk or sneak: speed, footstep noise and how easily idle zombies notice the soldier. */
+  gait: Gait;
+  /** Seconds until the next footstep sound while moving. */
+  stepTimer: number;
+  /** OutOfAmmo was already reported (event fires once per soldier; a refill resets it). */
+  outOfAmmoReported: boolean;
+  /**
+   * Field medkit in progress (medics): walking to the patient (`approaching`), then channeling for
+   * `left` seconds. Interrupted if the medic moves or is hit, or the patient dies.
+   */
+  heal: { targetId: number; approaching: boolean; left: number; hpAtStart: number } | null;
+  /** Per-order speed multiplier (formation synchronized arrival); 1 when not in a formation move. */
+  orderSpeedFactor: number;
 }
 
 export interface Zombie extends Combatant {
@@ -60,6 +79,10 @@ export interface Zombie extends Combatant {
   repathIn: number;
   /** Tile of a noise it is walking toward, or null. */
   investigate: TilePos | null;
+  /** The squad has seen it at least once (Contact event fired). */
+  spotted: boolean;
+  /** Tick of its last successful strike on a soldier (for return fire), or null. */
+  lastAttackTick: number | null;
 }
 
 export function isAlive(c: Combatant): boolean {

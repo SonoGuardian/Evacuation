@@ -1,0 +1,201 @@
+import { RUN } from '../../data/run';
+import { emptyMags, ammoPct, heal, hpPct, startingRoster, topUpAmmo, weaponOf } from './roster';
+import { applyReward, cacheOptions, earnedReward, isSilent } from './rewards';
+import { generateRunMap } from './runMap';
+import type { MissionResult, RunAction, RunLogEntry, RunNode, RunState, SoldierState } from './types';
+
+/** A fresh run: the starting four, 2 medkits, 2 reserve magazines per weapon class in the squad. */
+export function createRun(seed: string): RunState {
+  const roster = startingRoster();
+  const mags = emptyMags();
+  for (const s of roster) mags[weaponOf(s)] = RUN.startReserveMagsPerClass;
+  return {
+    version: 1,
+    seed,
+    roster,
+    fallen: [],
+    reserve: { mags, medkits: RUN.startMedkits },
+    map: generateRunMap(seed),
+    position: { layer: 0, nodeId: null },
+    phase: 'map',
+    log: [],
+    lastResult: null,
+    camp: null,
+    missionStart: null,
+  };
+}
+
+/** The node the run is on (chosen in the current layer), if any. */
+export function currentNode(run: RunState): RunNode | undefined {
+  return run.map[run.position.layer]?.find((n) => n.id === run.position.nodeId);
+}
+
+export function missionsCleared(run: RunState): number {
+  return run.log.filter((e) => e.type === 'mission' && e.outcome === 'success').length;
+}
+
+/**
+ * Pure run reducer. Returns a new state; invalid actions (wrong phase, unknown id, nothing to spend)
+ * return the same state object unchanged.
+ */
+export function applyRunAction(run: RunState, action: RunAction): RunState {
+  const over = run.phase === 'won' || run.phase === 'lost';
+  switch (action.type) {
+    case 'StartRun':
+      return createRun(action.seed);
+    case 'ChooseNode':
+      return run.phase === 'map' || run.phase === 'briefing' ? chooseNode(run, action.nodeId) : run;
+    case 'Back':
+      return run.phase === 'briefing' ? { ...run, phase: 'map', position: { ...run.position, nodeId: null } } : run;
+    case 'StartMission':
+      return run.phase === 'briefing' ? startMission(run) : run;
+    case 'CompleteMission':
+      return run.phase === 'mission' ? completeMission(run, action.result) : run;
+    case 'CampRest':
+      if (run.phase !== 'camp' || !run.camp || run.camp.rested) return run;
+      return { ...run, roster: run.roster.map((s) => heal(s, RUN.campRestHealPct)), camp: { ...run.camp, rested: true } };
+    case 'CampHeal': {
+      const target = run.roster.find((s) => s.id === action.soldierId);
+      if (run.phase !== 'camp' || !run.camp || !target || run.reserve.medkits <= 0 || target.hp >= target.maxHp) return run;
+      return {
+        ...run,
+        roster: run.roster.map((s) => (s.id === target.id ? heal(s, RUN.campMedkitHealPct) : s)),
+        reserve: { ...run.reserve, medkits: run.reserve.medkits - 1 },
+        camp: { ...run.camp, medkitsUsed: run.camp.medkitsUsed + 1 },
+      };
+    }
+    case 'CachePick': {
+      const node = currentNode(run);
+      const option = node && cacheOptions(run, node.tier).find((o) => o.kind === action.option);
+      if (run.phase !== 'cache' || !node || !option) return run;
+      const paid = applyReward(run, option, 'cache', run.position.layer);
+      return advance(addLog(paid, { type: 'cache', picked: option.kind }));
+    }
+    case 'Continue':
+      if (run.phase === 'result') return advance(run);
+      if (run.phase === 'camp' && run.camp) {
+        return advance(addLog(run, { type: 'camp', rest: run.camp.rested, medkitsUsed: run.camp.medkitsUsed }));
+      }
+      return run;
+    case 'Abandon':
+      return over ? run : end(run, 'abandoned');
+    case 'DevAddMedkits':
+      return over ? run : { ...run, reserve: { ...run.reserve, medkits: run.reserve.medkits + 3 } };
+    case 'DevAddAmmo': {
+      if (over) return run;
+      const mags = { ...run.reserve.mags };
+      for (const s of run.roster) mags[weaponOf(s)] += 2;
+      return { ...run, reserve: { ...run.reserve, mags } };
+    }
+    case 'DevSkipToFinal':
+      if (run.phase !== 'map') return run;
+      return { ...run, position: { layer: run.map.length - 1, nodeId: null } };
+  }
+}
+
+function chooseNode(run: RunState, nodeId: string): RunState {
+  const layer = run.map[run.position.layer] ?? [];
+  const node = layer.find((n) => n.id === nodeId);
+  if (!node) return run;
+  const position = { layer: run.position.layer, nodeId };
+  if (node.kind === 'mission' || node.kind === 'final') return { ...run, position, phase: 'briefing' };
+  const chosen = addLog({ ...run, position }, nodeLog(run, node));
+  if (node.kind === 'camp') return { ...chosen, phase: 'camp', camp: { rested: false, medkitsUsed: 0 } };
+  return { ...chosen, phase: 'cache' };
+}
+
+function startMission(run: RunState): RunState {
+  const node = currentNode(run);
+  if (!node || !node.mission) return run;
+  const { roster, mags } = topUpAmmo(run.roster, run.reserve.mags);
+  return addLog(
+    {
+      ...run,
+      roster,
+      reserve: { ...run.reserve, mags },
+      phase: 'mission',
+      missionStart: { ammoPct: ammoPct(roster), hpPct: hpPct(roster) },
+    },
+    nodeLog(run, node),
+  );
+}
+
+function completeMission(run: RunState, result: MissionResult): RunState {
+  const node = currentNode(run);
+  if (!node) return run;
+  const alive = new Map(result.survivors.map((s) => [s.id, s]));
+  const roster: SoldierState[] = [];
+  const fallenIds: number[] = [];
+  for (const s of run.roster) {
+    const r = alive.get(s.id);
+    if (!r) {
+      fallenIds.push(s.id);
+      continue;
+    }
+    const back = { ...s, hp: r.hp, ammo: { ...r.ammo }, kills: s.kills + r.kills, missions: s.missions + 1 };
+    roster.push(heal(back, RUN.postMissionHealPct));
+  }
+  const fallen = [
+    ...run.fallen,
+    ...run.roster.filter((s) => fallenIds.includes(s.id)).map((s) => ({ soldier: { ...s, hp: 0 }, nodeId: node.id })),
+  ];
+  const medkits = result.medkitsLeft ?? run.reserve.medkits;
+  let next: RunState = { ...run, roster, fallen, reserve: { ...run.reserve, medkits } };
+  const reward = earnedReward(node, result);
+  if (reward) next = applyReward(next, reward, node.id);
+  const silent = isSilent(result);
+  next = addLog(next, {
+    type: 'mission',
+    nodeId: node.id,
+    outcome: result.outcome,
+    durationSeconds: result.durationSeconds,
+    ...result.stats,
+    silent,
+    casualties: fallenIds.length,
+    ammoPctAtStart: round2(run.missionStart?.ammoPct ?? 0),
+    ammoPctAtEnd: round2(ammoPct(roster)),
+    hpPctAtStart: round2(run.missionStart?.hpPct ?? 0),
+    hpPctAtEnd: round2(hpPct(roster)),
+  });
+  next = { ...next, missionStart: null, lastResult: { result, reward, silent, fallen: fallenIds } };
+  if (result.outcome === 'failed' || roster.length === 0) return end(next, 'lost');
+  if (node.kind === 'final') return end(next, 'won');
+  return { ...next, phase: 'result' };
+}
+
+/** Next layer, back on the map. */
+function advance(run: RunState): RunState {
+  return { ...run, phase: 'map', position: { layer: run.position.layer + 1, nodeId: null }, camp: null, lastResult: null };
+}
+
+function end(run: RunState, outcome: 'won' | 'lost' | 'abandoned'): RunState {
+  const done = addLog(run, {
+    type: 'end',
+    outcome,
+    missionsCleared: missionsCleared(run),
+    fallenCount: run.fallen.length,
+    seed: run.seed,
+  });
+  return { ...done, phase: outcome === 'won' ? 'won' : 'lost' };
+}
+
+function nodeLog(run: RunState, node: RunNode): RunLogEntry {
+  return {
+    type: 'node',
+    layer: run.position.layer,
+    nodeId: node.id,
+    kind: node.kind,
+    tier: node.tier,
+    objective: node.mission?.objective ?? null,
+    reward: node.reward,
+    chosenAmong: run.map[run.position.layer]?.length ?? 0,
+  };
+}
+
+function addLog(run: RunState, entry: RunLogEntry): RunState {
+  return { ...run, log: [...run.log, entry] };
+}
+
+function round2(x: number): number {
+  return Math.round(x * 100) / 100;
+}

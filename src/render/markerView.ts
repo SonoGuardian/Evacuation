@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import type { FormationId } from '../data/formations';
 import type { Command } from '../sim/commands';
+import { planGroupMove } from '../sim/formation';
 import type { TilePos } from '../sim/types';
 import { type Unit, isAlive } from '../sim/unit';
 import { type World, findZombie } from '../sim/world';
@@ -30,10 +32,11 @@ export class MarkerView {
     selected: ReadonlySet<number>,
     box: BoxRect | null,
     visibleZombies: ReadonlySet<number>,
+    preview: { tile: TilePos; formation: FormationId } | null = null,
   ): void {
     const g = this.g;
     g.clear();
-    const queued = queuedTargets(pending);
+    const queued = queuedTargets(world, pending);
     for (const u of world.units) {
       if (!isAlive(u)) continue;
       const alpha = selected.has(u.id) ? 0.85 : 0.4;
@@ -45,6 +48,7 @@ export class MarkerView {
       }
     }
     this.drawFocus(world, pending, selected, visibleZombies);
+    if (preview && preview.formation !== 'free' && selected.size >= 2) this.drawGhostSlots(world, selected, preview);
     if (box) {
       const x = Math.min(box.x1, box.x2);
       const y = Math.min(box.y1, box.y2);
@@ -113,6 +117,18 @@ export class MarkerView {
     g.lineBetween(bx - s, by + s, bx + s, by - s);
   }
 
+  /** Desktop hover preview: faint circles where each selected soldier would stand. */
+  private drawGhostSlots(
+    world: World,
+    selected: ReadonlySet<number>,
+    preview: { tile: TilePos; formation: FormationId },
+  ): void {
+    const plan = planGroupMove(world, [...selected], preview.tile, preview.formation);
+    if (plan.size < 2) return;
+    this.g.lineStyle(1.5, PALETTE.orderLine, 0.35);
+    for (const tile of plan.values()) this.g.strokeCircle((tile.x + 0.5) * T, (tile.y + 0.5) * T, T * 0.3);
+  }
+
   private targetMarker(tile: TilePos, color: number, alpha: number): void {
     const cx = (tile.x + 0.5) * T;
     const cy = (tile.y + 0.5) * T;
@@ -120,12 +136,20 @@ export class MarkerView {
   }
 }
 
-/** Last queued order per unit wins. `null` = queued Hold (no marker, hides current path). */
-function queuedTargets(pending: readonly Command[]): Map<number, TilePos | null> {
+/**
+ * Last queued order per unit wins. `null` = queued Hold (no marker, hides current path).
+ * Queued moves show each unit's real destination (formation slot or spread spot), using the
+ * formation that will be active when the move applies.
+ */
+function queuedTargets(world: World, pending: readonly Command[]): Map<number, TilePos | null> {
   const map = new Map<number, TilePos | null>();
+  let formation = world.formation;
   for (const cmd of pending) {
-    if (cmd.type !== 'MoveTo' && cmd.type !== 'HoldPosition') continue;
-    for (const id of cmd.unitIds) map.set(id, cmd.type === 'MoveTo' ? cmd.target : null);
+    if (cmd.type === 'SetFormation') formation = cmd.formation;
+    if (cmd.type === 'HoldPosition') for (const id of cmd.unitIds) map.set(id, null);
+    if (cmd.type !== 'MoveTo') continue;
+    const plan = planGroupMove(world, cmd.unitIds, cmd.target, formation);
+    for (const id of cmd.unitIds) map.set(id, plan.get(id) ?? cmd.target);
   }
   return map;
 }

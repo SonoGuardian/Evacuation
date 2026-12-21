@@ -1,0 +1,124 @@
+import type { RoleId } from '../../data/roles';
+import type { RunNodeKind, RewardKind } from '../../data/run';
+import type { WeaponId } from '../../data/weapons';
+import type { ObjectiveType } from '../../data/objectives';
+
+/** A soldier between missions. Plain JSON data. */
+export interface SoldierState {
+  id: number;
+  name: string;
+  callsign: string;
+  role: RoleId;
+  hp: number;
+  maxHp: number;
+  /** spare = whole magazines. */
+  ammo: { loaded: number; spare: number };
+  kills: number;
+  missions: number;
+}
+
+export interface Reward {
+  kind: RewardKind;
+  amount: number;
+}
+
+/** What a mission node will be when entered. */
+export interface MissionSpec {
+  template: 'block' | 'district' | 'final';
+  objective: ObjectiveType;
+  /** Total zombies placed at start (shown as a band). */
+  zombieBand: [number, number];
+  /** Runners among them. */
+  runners: number;
+  seed: number;
+}
+
+export interface RunNode {
+  id: string;
+  kind: RunNodeKind;
+  tier: number;
+  /** 1..4 skulls shown on the map (mission/final only). */
+  risk: number;
+  mission: MissionSpec | null;
+  reward: Reward | null;
+}
+
+/** Outcome of one mission, extracted from the world (src/sim/run/result.ts). */
+export interface MissionResult {
+  outcome: 'success' | 'failed';
+  durationSeconds: number;
+  stats: { shots: number; hits: number; kills: number; damageTaken: number; roundsSpent: number };
+  survivors: { id: number; hp: number; ammo: { loaded: number; spare: number }; kills: number }[];
+  itemRecovered: boolean;
+  /** Field medkits left after the mission (6f); null = the mission did not track them. */
+  medkitsLeft: number | null;
+}
+
+export type RunLogEntry =
+  | {
+      type: 'node';
+      layer: number;
+      nodeId: string;
+      kind: RunNodeKind;
+      tier: number;
+      objective: ObjectiveType | null;
+      reward: Reward | null;
+      chosenAmong: number;
+    }
+  | {
+      type: 'mission';
+      nodeId: string;
+      outcome: 'success' | 'failed';
+      durationSeconds: number;
+      shots: number;
+      hits: number;
+      kills: number;
+      damageTaken: number;
+      roundsSpent: number;
+      silent: boolean;
+      casualties: number;
+      ammoPctAtStart: number;
+      ammoPctAtEnd: number;
+      hpPctAtStart: number;
+      hpPctAtEnd: number;
+    }
+  | { type: 'camp'; rest: boolean; medkitsUsed: number }
+  | { type: 'cache'; picked: RewardKind }
+  | { type: 'end'; outcome: 'won' | 'lost' | 'abandoned'; missionsCleared: number; fallenCount: number; seed: string };
+
+export type RunPhase = 'map' | 'briefing' | 'mission' | 'result' | 'camp' | 'cache' | 'won' | 'lost';
+
+export interface RunState {
+  version: 1;
+  seed: string;
+  /** Living soldiers only. */
+  roster: SoldierState[];
+  fallen: { soldier: SoldierState; nodeId: string }[];
+  reserve: { mags: Record<WeaponId, number>; medkits: number };
+  map: RunNode[][];
+  /** nodeId = chosen node of the current layer (null while choosing). */
+  position: { layer: number; nodeId: string | null };
+  phase: RunPhase;
+  log: RunLogEntry[];
+  /** Last mission's result and earned reward, for the result screen (null otherwise). */
+  lastResult: { result: MissionResult; reward: Reward | null; silent: boolean; fallen: number[] } | null;
+  /** Camp: rest already taken at this camp; medkits used here (for the log). */
+  camp: { rested: boolean; medkitsUsed: number } | null;
+  /** Roster snapshot taken at StartMission (for the log's start percentages and resume). */
+  missionStart: { ammoPct: number; hpPct: number } | null;
+}
+
+export type RunAction =
+  | { type: 'StartRun'; seed: string }
+  | { type: 'ChooseNode'; nodeId: string }
+  | { type: 'Back' }
+  | { type: 'StartMission' }
+  | { type: 'CompleteMission'; result: MissionResult }
+  | { type: 'CampRest' }
+  | { type: 'CampHeal'; soldierId: number }
+  | { type: 'CachePick'; option: RewardKind }
+  | { type: 'Continue' }
+  | { type: 'Abandon' }
+  | { type: 'DevAddMedkits' }
+  | { type: 'DevAddAmmo' }
+  | { type: 'DevSkipToFinal' };

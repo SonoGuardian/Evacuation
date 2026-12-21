@@ -1,4 +1,8 @@
-import { devSpawnZombie, focusFire, holdPosition, moveTo } from '../sim/commands';
+import { nextFireMode } from '../data/fireModes';
+import type { FormationId } from '../data/formations';
+import { getRole } from '../data/roles';
+import { effectiveFireMode, effectiveFormation, effectiveGait } from '../sim/pending';
+import { devSpawnZombie, focusFire, holdPosition, moveTo, setFireMode, setFormation, setGait, useMedkit } from '../sim/commands';
 import type { SimController } from '../sim/controller';
 import type { TilePos } from '../sim/types';
 import { isAlive } from '../sim/unit';
@@ -46,6 +50,46 @@ export function devPlaceAt(ctx: InputContext, sx: number, sy: number): boolean {
   const type = ctx.dev.placing;
   if (!type) return false;
   ctx.controller.issue(devSpawnZombie(type, screenToTile(ctx, sx, sy)));
+  return true;
+}
+
+/** Cycle Free -> Return -> Hold for the selection, starting from the first selected soldier's mode. */
+export function orderCycleFireMode(controller: SimController, selection: Selection): boolean {
+  const ids = selection.list;
+  const first = controller.world.units.find((u) => u.id === ids[0]);
+  if (!first) return false;
+  controller.issue(setFireMode(ids, nextFireMode(effectiveFireMode(controller, first))));
+  return true;
+}
+
+/** Toggle walk/sneak for the selection, based on the first selected soldier. */
+export function orderToggleGait(controller: SimController, selection: Selection): boolean {
+  const ids = selection.list;
+  const first = controller.world.units.find((u) => u.id === ids[0]);
+  if (!first) return false;
+  controller.issue(setGait(ids, effectiveGait(controller, first) === 'sneak' ? 'walk' : 'sneak'));
+  return true;
+}
+
+/** Set the squad formation (picked from the Formation menu). No-op if it is already the queued one. */
+export function orderFormation(controller: SimController, formation: FormationId): void {
+  if (effectiveFormation(controller) !== formation) controller.issue(setFormation(formation));
+}
+
+/** Medic + wounded ally in the selection: the patient (most wounded) and the medic, or null. */
+export function healPair(controller: SimController, selection: Selection): { medicId: number; targetId: number } | null {
+  const units = controller.world.units.filter((u) => isAlive(u) && selection.selected.has(u.id));
+  const medic = units.find((u) => getRole(u.roleId).fieldMedic);
+  if (!medic) return null;
+  const wounded = units.filter((u) => u.id !== medic.id && u.hp < u.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.id - b.id);
+  return wounded[0] ? { medicId: medic.id, targetId: wounded[0].id } : null;
+}
+
+/** Field medkit: the selected medic treats the most wounded selected ally. */
+export function orderHeal(controller: SimController, selection: Selection): boolean {
+  const pair = healPair(controller, selection);
+  if (!pair) return false;
+  controller.issue(useMedkit(pair.medicId, pair.targetId));
   return true;
 }
 

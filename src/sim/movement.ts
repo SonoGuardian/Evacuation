@@ -5,8 +5,8 @@ import type { Mover } from './unit';
 const ARRIVE_EPSILON = 1e-6;
 
 /** Advance one unit along its path by `dt` seconds. Overshoot carries into the next path node. */
-export function stepMovement(unit: Mover, dt: number): void {
-  let budget = unit.moveSpeed * dt;
+export function stepMovement(unit: Mover, dt: number, speed: number = unit.moveSpeed): void {
+  let budget = speed * dt;
   while (budget > 0 && unit.path.length > 0) {
     const target = tileCenter(unit.path[0]);
     const dx = target.x - unit.pos.x;

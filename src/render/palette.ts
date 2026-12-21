@@ -27,6 +27,12 @@ export const PALETTE = {
   boxFill: 0xd8dfb0,
   hold: 0xb0b8c0,
   noise: 0xc8b890,
+  /** Last-seen zombie ghosts (dashed outline + ?). */
+  ghost: 0x9a9f86,
+  ghostText: '#9a9f86',
+  zone: 0x9fb38a,
+  caseBody: 0x8a7046,
+  caseEdge: 0x2a2219,
   deadMark: 0x4a2622,
   deadSoldier: 0x50534f,
   tracer: 0xe6dcb4,

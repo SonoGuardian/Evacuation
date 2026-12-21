@@ -1,9 +1,11 @@
-import { getWeapon } from '../data/weapons';
 import type { Command, FocusFireCommand, HoldPositionCommand, MoveToCommand } from './commands';
-import { addZombie } from './spawn';
-import { nearestWalkableTiles } from './map';
+import { FORMATION_CONFIG } from '../data/formations';
+import { planGroupMove } from './formation';
+import { applyDevCommand } from './devCommands';
+import { applyUseMedkit } from './fieldMedic';
 import { findPath } from './pathfinding';
-import { type TilePos, tileOf } from './types';
+import { unitSpeed } from './soldierMove';
+import { type TilePos, type Vec2, tileCenter, tileOf } from './types';
 import { type Unit, isAlive } from './unit';
 import { type World, findUnit, findZombie } from './world';
 
@@ -19,16 +21,23 @@ export function applyCommand(world: World, cmd: Command): void {
     case 'FocusFire':
       applyFocus(world, cmd);
       break;
-    case 'DevSpawnZombie':
-      addZombie(world, cmd.zombieType, cmd.tile);
+    case 'SetFireMode':
+      for (const unit of commandedUnits(world, cmd.unitIds)) unit.fireMode = cmd.mode;
       break;
+    case 'SetGait':
+      for (const unit of commandedUnits(world, cmd.unitIds)) unit.gait = cmd.gait;
+      break;
+    case 'UseMedkit':
+      applyUseMedkit(world, cmd);
+      break;
+    case 'SetFormation':
+      world.formation = cmd.formation;
+      break;
+    case 'DevSpawnZombie':
     case 'DevRefillAmmo':
-      for (const unit of commandedUnits(world, cmd.unitIds)) {
-        const weapon = getWeapon(unit.weaponId);
-        unit.ammo = weapon.magazine;
-        unit.spareMags = weapon.spareMagazines;
-        unit.reloadLeft = 0;
-      }
+    case 'DevTeleport':
+    case 'DevCompleteObjective':
+      applyDevCommand(world, cmd);
       break;
   }
 }
@@ -43,25 +52,48 @@ function commandedUnits(world: World, ids: readonly number[]): Unit[] {
 }
 
 /**
- * Move a group: spread units over the nearest free walkable tiles around the target
- * (so they don't stack), then give each unit the closest remaining destination.
+ * Move a group: destinations come from planGroupMove (spread or formation slots). Formation moves
+ * scale each unit's speed so the group arrives together (FORMATION_CONFIG.syncArrival).
  */
 function applyMoveTo(world: World, cmd: MoveToCommand): void {
-  const units = commandedUnits(world, cmd.unitIds);
-  if (units.length === 0) return;
-  const reserved = reservedTiles(world, units);
-  const spots = nearestWalkableTiles(world.map, cmd.target, units.length, (t) => !reserved.has(key(t)));
-  const remaining = [...units];
-  for (const spot of spots) {
-    remaining.sort((a, b) => dist2(a, spot) - dist2(b, spot) || a.id - b.id);
-    const unit = remaining.shift();
-    if (!unit) break;
+  const plan = planGroupMove(world, cmd.unitIds, cmd.target);
+  const moved: { unit: Unit; length: number }[] = [];
+  for (const [id, spot] of plan) {
+    const unit = findUnit(world, id);
+    if (!unit) continue;
     const path = findPath(world.map, tileOf(unit.pos), spot);
     if (path === null) continue;
     unit.path = path;
     unit.moveTarget = spot;
     unit.stance = 'normal';
+    unit.orderSpeedFactor = 1;
+    unit.heal = null; // a new move order cancels a heal
+    moved.push({ unit, length: pathLength(unit.pos, path) });
   }
+  const formation = world.formation !== 'free' && moved.length >= 2;
+  if (formation && FORMATION_CONFIG.syncArrival) syncArrival(moved);
+}
+
+/** Slow the faster / closer units so everyone needs the same time (clamped to minSpeedFactor). */
+function syncArrival(moved: readonly { unit: Unit; length: number }[]): void {
+  const time = (m: { unit: Unit; length: number }) => m.length / unitSpeed(m.unit);
+  const longest = Math.max(...moved.map(time));
+  if (longest <= 0) return;
+  for (const m of moved) {
+    const f = time(m) / longest;
+    m.unit.orderSpeedFactor = Math.min(1, Math.max(FORMATION_CONFIG.minSpeedFactor, f));
+  }
+}
+
+function pathLength(from: Vec2, path: readonly TilePos[]): number {
+  let len = 0;
+  let prev = from;
+  for (const t of path) {
+    const c = tileCenter(t);
+    len += Math.hypot(c.x - prev.x, c.y - prev.y);
+    prev = c;
+  }
+  return len;
 }
 
 function applyHold(world: World, cmd: HoldPositionCommand): void {
@@ -77,24 +109,4 @@ function applyFocus(world: World, cmd: FocusFireCommand): void {
   const target = findZombie(world, cmd.targetId);
   if (!target || !isAlive(target)) return;
   for (const unit of commandedUnits(world, cmd.unitIds)) unit.focusTargetId = target.id;
-}
-
-/** Tiles other (non-commanded) units stand on or are heading to. */
-function reservedTiles(world: World, commanded: readonly Unit[]): Set<string> {
-  const set = new Set<string>();
-  for (const u of world.units) {
-    if (commanded.includes(u) || !isAlive(u)) continue;
-    set.add(key(u.moveTarget ?? tileOf(u.pos)));
-  }
-  return set;
-}
-
-function key(t: TilePos): string {
-  return `${t.x},${t.y}`;
-}
-
-function dist2(u: Unit, t: TilePos): number {
-  const dx = u.pos.x - (t.x + 0.5);
-  const dy = u.pos.y - (t.y + 0.5);
-  return dx * dx + dy * dy;
 }

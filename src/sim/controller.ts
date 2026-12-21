@@ -1,4 +1,7 @@
+import type { AutoPauseSettings } from '../data/autopause';
+import { type AutoPauseState, checkAutoPause, createAutoPauseState } from './autoPause';
 import type { Command } from './commands';
+import type { GameEvent } from './events';
 import { applyCommand } from './orders';
 import { stepWorld } from './step';
 import type { World } from './world';
@@ -23,6 +26,11 @@ export class SimController {
   private accumulatorMs = 0;
   private _paused = false;
   private speedIndex = 0;
+  private readonly autoPauseState: AutoPauseState = createAutoPauseState();
+  /** Events that pause the game on their own; null = auto-pause off (tests, replays). */
+  autoPause: AutoPauseSettings | null = null;
+  /** The event behind the latest auto-pause, until the player resumes. */
+  autoPauseReason: GameEvent | null = null;
 
   constructor(world: World, config: ControllerConfig) {
     this.world = world;
@@ -56,10 +64,12 @@ export class SimController {
 
   resume(): void {
     this._paused = false;
+    this.autoPauseReason = null;
   }
 
   togglePause(): void {
-    this._paused = !this._paused;
+    if (this._paused) this.resume();
+    else this.pause();
   }
 
   setSpeed(speed: number): void {
@@ -77,12 +87,12 @@ export class SimController {
     this.accumulatorMs += realMs * this.speed;
     const max = this.config.maxTicksPerAdvance * this.speed;
     let ran = 0;
-    while (this.accumulatorMs >= this.tickMs && ran < max) {
+    while (this.accumulatorMs >= this.tickMs && ran < max && !this._paused) {
       this.tick();
       this.accumulatorMs -= this.tickMs;
       ran++;
     }
-    if (ran >= max) this.accumulatorMs = 0; // drop backlog instead of spiralling
+    if (ran >= max || this._paused) this.accumulatorMs = 0; // drop backlog (or leftovers after auto-pause)
     return ran;
   }
 
@@ -93,5 +103,11 @@ export class SimController {
     this.queue = [];
     for (const cmd of cmds) applyCommand(this.world, cmd);
     stepWorld(this.world, 1 / this.config.ticksPerSecond);
+    if (!this.autoPause || this.world.outcome) return;
+    const reason = checkAutoPause(this.world.events, this.autoPause, this.autoPauseState, this.config.ticksPerSecond);
+    if (reason) {
+      this._paused = true;
+      this.autoPauseReason = reason;
+    }
   }
 }

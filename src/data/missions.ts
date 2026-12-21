@@ -1,8 +1,10 @@
 import type { CityMapConfig } from './maps';
-import { CITY_BLOCK_MAP, DISTRICT_MAP } from './maps';
+import { CITY_BLOCK_MAP, DISTRICT_MAP, FINAL_MAP } from './maps';
+import { FINAL } from './finalMission';
+import { CLEAR, HOLD, type ObjectiveConfig, REACH, RETRIEVE } from './objectives';
 import type { ZombieTypeId } from './zombies';
 
-export type MissionId = 'block' | 'district';
+export type MissionId = 'block' | 'district' | 'block-clear' | 'final';
 
 /** A mission = a map plus what is waiting on it. Names/descriptions are in src/i18n/en.ts. */
 export interface MissionConfig {
@@ -12,6 +14,8 @@ export interface MissionConfig {
   zombies: { type: ZombieTypeId; count: [number, number] }[];
   /** Zombies never start closer than this to the squad spawn (tiles). */
   minSpawnDistance: number;
+  /** How the mission is won (squad dead is always a loss). */
+  objective: ObjectiveConfig;
 }
 
 export const FIRST_MISSION: MissionConfig = {
@@ -22,7 +26,11 @@ export const FIRST_MISSION: MissionConfig = {
     { type: 'runner', count: [2, 2] },
   ],
   minSpawnDistance: 11,
+  objective: REACH,
 };
+
+/** The original City block: kill everything. Kept as an alternate mode and regression target. */
+export const BLOCK_CLEAR_MISSION: MissionConfig = { ...FIRST_MISSION, id: 'block-clear', objective: CLEAR };
 
 export const DISTRICT_MISSION: MissionConfig = {
   id: 'district',
@@ -32,14 +40,28 @@ export const DISTRICT_MISSION: MissionConfig = {
     { type: 'runner', count: [4, 5] },
   ],
   minSpawnDistance: 13,
+  objective: RETRIEVE,
+};
+
+/** Run finale: hold the evacuation point in the center against waves. Not in the menu list. */
+export const FINAL_MISSION: MissionConfig = {
+  id: 'final',
+  map: FINAL_MAP,
+  zombies: [
+    { type: 'walker', count: [FINAL.sleepers.walker, FINAL.sleepers.walker] },
+    { type: 'runner', count: [FINAL.sleepers.runner, FINAL.sleepers.runner] },
+  ],
+  minSpawnDistance: FINAL.sleeperMinDistance,
+  objective: HOLD,
 };
 
 /** Shown in the main menu in this order. */
-export const MISSIONS: readonly MissionConfig[] = [FIRST_MISSION, DISTRICT_MISSION];
+export const MISSIONS: readonly MissionConfig[] = [FIRST_MISSION, DISTRICT_MISSION, BLOCK_CLEAR_MISSION];
 
+/** Menu missions plus the final (reachable with ?mission=final for testing). */
 export function findMission(id: string): MissionConfig | undefined {
-  return MISSIONS.find((m) => m.id === id);
+  return [...MISSIONS, FINAL_MISSION].find((m) => m.id === id);
 }
 
-/** Same map, nothing on it. Used by movement tests. */
-export const EMPTY_MISSION: MissionConfig = { ...FIRST_MISSION, zombies: [] };
+/** Same map, nothing on it, kill-all objective (so it never ends). Used by movement tests. */
+export const EMPTY_MISSION: MissionConfig = { ...FIRST_MISSION, zombies: [], objective: CLEAR };

@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
 import type { InputContext } from '../input/context';
 import { InputRouter } from '../input/inputRouter';
+import { effectiveFormation } from '../sim/pending';
 import type { DevState } from '../input/devState';
+import type { ViewRequests } from '../input/viewRequests';
+import { SIM_CONFIG } from '../data/sim';
 import type { Selection } from '../input/selection';
 import type { SimController } from '../sim/controller';
 import { tileCenter } from '../sim/types';
@@ -10,8 +13,11 @@ import { CameraControl } from './camera';
 import { tileToWorld } from './coords';
 import { EffectsView } from './effectsView';
 import { FogView } from './fogView';
+import { GhostTracker } from './ghosts';
+import { GhostView } from './ghostView';
 import { drawMap } from './mapView';
 import { MarkerView } from './markerView';
+import { ObjectiveView } from './objectiveView';
 import { PALETTE } from './palette';
 import { UnitView } from './unitView';
 import { VisibilityCache } from './visibilityCache';
@@ -21,6 +27,7 @@ export interface GameSceneDeps {
   controller: SimController;
   selection: Selection;
   dev: DevState;
+  view: ViewRequests;
 }
 
 /** Top-down view of the sim. Advances the sim loop each frame, then draws its state. */
@@ -30,7 +37,10 @@ export class GameScene extends Phaser.Scene {
   private zombies!: ZombieView;
   private effects!: EffectsView;
   private fog!: FogView;
+  private objective!: ObjectiveView;
   private visibility = new VisibilityCache();
+  private ghosts = new GhostTracker();
+  private ghostView!: GhostView;
   private markers!: MarkerView;
   private router!: InputRouter;
   private camera!: CameraControl;
@@ -48,12 +58,15 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(PALETTE.background);
     // The scene instance is reused between missions: reset per-mission state here, not in fields.
     this.visibility = new VisibilityCache();
+    this.ghosts = new GhostTracker();
     drawMap(this, controller.world.map);
     this.fog = new FogView(this);
     this.markers = new MarkerView(this);
+    this.ghostView = new GhostView(this);
     this.zombies = new ZombieView(this);
     this.units = new UnitView(this);
     this.effects = new EffectsView(this);
+    this.objective = new ObjectiveView(this);
     this.camera = new CameraControl(this.cameras.main, controller.world.map);
     this.camera.fit(tileToWorld(tileCenter(controller.world.map.spawn)));
     const onResize = () => this.camera.clamp();
@@ -65,17 +78,26 @@ export class GameScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
-    const { controller, selection, dev } = this.deps;
+    const { controller, selection, dev, view } = this.deps;
     controller.advance(delta);
+    if (view.centerOn) {
+      this.camera.centerOn(tileToWorld(view.centerOn));
+      view.centerOn = null;
+    }
     this.router.update(delta);
     const world = controller.world;
     selection.retain((id) => world.units.some((u) => u.id === id && isAlive(u)));
     this.visibility.update(world, dev.revealMap);
     const seen = this.visibility.zombies;
     this.fog.draw(world.map, this.visibility.tiles);
-    this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box, seen);
+    this.ghosts.update(world, seen, this.visibility.tiles, SIM_CONFIG.ticksPerSecond);
+    this.ghostView.draw(world, dev.revealMap ? new Map() : this.ghosts.ghosts);
+    const hover = selection.hover;
+    const preview = hover ? { tile: hover, formation: effectiveFormation(controller) } : null;
+    this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box, seen, preview);
     this.zombies.draw(world.zombies, seen);
     this.units.draw(world.units, selection.selected);
     this.effects.draw(world, seen);
+    this.objective.draw(world.objective);
   }
 }

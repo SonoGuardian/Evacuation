@@ -1,5 +1,6 @@
-import { findSoldier } from '../data/soldiers';
+import { soldierOf } from '../sim/world';
 import { t } from '../i18n/en';
+import { effectiveFireMode } from '../sim/pending';
 import type { Selection } from '../input/selection';
 import { roleColor } from '../render/palette';
 import type { SimController } from '../sim/controller';
@@ -14,6 +15,7 @@ interface Card {
   ammo: HTMLElement;
   ammoText: HTMLElement;
   magsLabel: HTMLElement;
+  fire: HTMLElement;
 }
 
 /** One large card per soldier. Tap = select that soldier (Shift+click adds on desktop). */
@@ -29,16 +31,18 @@ export class SquadList {
   }
 
   private addCard(u: Unit): void {
-    const soldier = findSoldier(u.soldierId);
+    const soldier = soldierOf(this.controller.world, u);
     const root = el('button', 'squad-card');
     root.type = 'button';
     root.style.setProperty('--role', cssColor(roleColor(u.roleId)));
     const badge = el('span', 'squad-badge', t.roles[u.roleId].letter);
+    const fire = el('span', 'squad-fire');
     const text = el('span', 'squad-text');
     text.append(
       el('span', 'squad-callsign', soldier?.callsign ?? ''),
-      el('span', 'squad-name', soldier ? `${soldier.firstName} ${soldier.lastName}` : ''),
+      el('span', 'squad-name', soldier ? `${soldier.firstName} ${soldier.lastName}`.trim() : ''),
       el('span', 'squad-role', t.roles[u.roleId].name),
+      el('span', 'squad-weapon', t.weapons[u.weaponId]),
     );
     const status = el('span', 'squad-status');
     const ammo = el('span', 'squad-ammo');
@@ -49,7 +53,7 @@ export class SquadList {
     const hp = el('span', 'squad-hp-fill');
     hpBar.append(hp);
     text.append(status, ammo, hpBar);
-    root.append(badge, text);
+    root.append(badge, text, fire);
     root.addEventListener('pointerdown', (e) => e.preventDefault());
     root.addEventListener('click', (e) => {
       if (e.shiftKey) this.selection.toggle(u.id);
@@ -57,7 +61,7 @@ export class SquadList {
       root.blur();
     });
     this.root.append(root);
-    this.cards.set(u.id, { root, status, hp, ammo, ammoText, magsLabel });
+    this.cards.set(u.id, { root, status, hp, ammo, ammoText, magsLabel, fire });
   }
 
   update(): void {
@@ -74,6 +78,10 @@ export class SquadList {
       card.root.classList.toggle('dead', !isAlive(u));
       card.root.disabled = !isAlive(u);
       setText(card.status, statusText(u, queued.has(u.id)));
+      const mode = effectiveFireMode(this.controller, u);
+      setText(card.fire, isAlive(u) ? t.fireMode.glyph[mode] : '');
+      card.fire.dataset.mode = mode;
+      card.fire.title = t.fireMode.label(t.fireMode[mode]);
       setText(card.ammoText, isAlive(u) ? t.ammo(u.ammo, u.spareMags) : '');
       setText(card.magsLabel, isAlive(u) ? t.magsLabel(u.spareMags) : '');
       card.ammo.classList.toggle('low', u.ammo === 0 || (u.spareMags === 0 && u.ammo < 10));

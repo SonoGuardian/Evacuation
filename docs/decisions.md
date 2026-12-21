@@ -120,3 +120,206 @@ Simplest-option choices made where the spec left room. Revisit when a later task
 - **One Phaser scene reused** across missions (`scene.start` restarts it); per-mission state is reset
   in `create()`. The DOM HUD is rebuilt per mission.
 - **District map**: 48x32, 4x3 blocks, 14-18 Walkers and 4-5 Runners, spawn distance 13.
+
+## TASK 4
+
+### 4a. Mission objectives
+
+- **Outcomes**: `cleared` (clear objective), `extracted` (reach/retrieve), `failed` (squad dead). Kept
+  `cleared` as-is so the old clear behaviour and its tests are unchanged.
+- **Objective state** lives in `world.objective` (`src/sim/objective.ts`): zone tile, item
+  `{pos, carriedBy}`, `holdTimer`, `searchTimer`, `complete`. It is updated once per tick after movement,
+  then the outcome is checked: squad dead first, then objective complete.
+- **Reach**: every living soldier within `radius` of the zone tile's center for `holdSeconds`.
+  Dead soldiers don't count. The timer resets as soon as one living soldier is outside.
+- **Retrieve - search**: any living soldier within `radius` of the case keeps the search timer running
+  (it doesn't matter which one); the lowest-id soldier in range picks it up when it completes. The timer
+  resets when nobody is in range. Extraction then needs the case carried (so the carrier is alive).
+- **Carrier death**: the case drops at the carrier's position on the next tick and can be picked up again.
+- **Zone placement**: the walkable street tile on a map edge farthest (straight line) from spawn; any
+  walkable edge tile if no street touches an edge. Ties: first in row-major order. Cover props touching
+  the zone radius are removed so the whole squad fits.
+- **Item placement**: random (seeded) interior floor tile at least 10 tiles from spawn; any floor tile at
+  that distance if the map has no interiors. Reachability comes from the generator's connectivity
+  guarantee (tested on 50 seeds).
+- **Quiet-route guarantee** (`src/sim/quietRoute.ts`): the *shortest* route spawn -> (case ->)
+  extraction must stay >= `quietClearance` tiles from every zombie (stricter than the spec's "some route
+  exists": the 4c playtest showed squads take the shortest route, not an arbitrary quiet one). Zombies
+  too close are moved to the nearest free walkable tile at least clearance + 0.5 from that route; after
+  5 rounds any remaining offenders are removed. No randomness, so it is deterministic from the seed.
+  `quietClearance` is **4**, not 3: sneaking Runner idle detection is 2.5 tiles and a 4-soldier group
+  spreads about a tile off the route. `tests/quietRun.test.ts` plays every block and district seed 1-20
+  with sneak + Hold in 6-tile legs along the route and requires extraction with zero shots (60 seeds
+  also passed during development).
+- **Generation order**: map -> objective placement (uses RNG for the item) -> zombie spawns -> quiet
+  route fix. Adding the objective changes zombie positions for a given seed compared with TASK 3.
+- **HUD objective line** replaces the hostiles counter: clear shows "Clear the area · Hostiles left N";
+  reach shows "Reach the extraction point" or "Extract 2/4 in zone"; retrieve shows "Retrieve the case
+  0/1", "Searching for the case 40%" while searching, then "Retrieve the case 1/1 · Extract ...".
+- **Render**: zone = faint filled circle + dashed ring + "EXTRACTION" label; case = small brown box with
+  "CASE" label; search and hold progress drawn as an arc. Both are above the fog. A carried case is
+  drawn small at the carrier's shoulder.
+- **Missions**: `block` (reach), `district` (retrieve), `block-clear` (the old kill-all City block,
+  listed third in the menu as "City block: sweep").
+
+### 4b. Fire discipline
+
+- **Modes** in `src/data/fireModes.ts`; per soldier, default `free`. `SetFireMode` command.
+- **Return**: a zombie qualifies if it is chasing (has a soldier target) and is within 5 tiles of any
+  living soldier, or if it hit a soldier in the last 2 s (`lastAttackTick` on zombies). Investigating a
+  noise is not chasing, so return fire doesn't shoot it.
+- **Hold**: no automatic targets at all.
+- **FocusFire** always wins for its target until it dies; after that the mode applies again.
+- **Button**: "Fire: Free / Return / Hold" in the command column (under All and Hold). It cycles from the
+  first selected soldier's mode and applies the next mode to the whole selection; shows "Mixed" when
+  the selection disagrees. With nothing selected it is disabled and shows the squad's shared mode.
+- **Hotkey X** (was free; existing keys: Space, F, H, A, 1-9, Esc, arrows).
+- **Card glyph**: ● free, ◐ return, ○ hold (top-right corner of each squad card).
+
+### 4c. Gait and footstep noise
+
+- **Gait** per soldier (`walk` default, `sneak`), data in `src/data/noise.ts`. `SetGait` command.
+  Effective speed = role speed x gait speed factor x formation factor (`unitSpeed`).
+- **Footsteps**: a moving soldier makes a sound every 0.4 s (first one the tick it starts moving) through
+  the same `emitNoise` as gunshots, with `kind: 'step'`. Footsteps are not stored in `world.noises`
+  (that log only feeds the renderer's gunshot rings), so they never draw.
+- **Idle vs alerted**: a zombie is idle when it is neither chasing nor investigating a sound. Idle zombies
+  notice a soldier within `idleSight x gait.detectionFactor` (Walker 4, Runner 5; halved when sneaking);
+  alerted ones use the full `sightRange`. LOS is always required. A zombie that loses its target and
+  finishes its path becomes idle again.
+- **Existing tests**: three chase tests started zombies at 7-9 tiles and relied on 8-tile idle sight;
+  they now start the zombie already alerted (`targetId` set). Their intent (chase speed, return fire)
+  is unchanged.
+- **Render**: sneaking soldiers are drawn 15% smaller with a darker shade.
+- **Button**: "Move: Walk / Sneak" (hotkey C, was free). Shows the selection's gait or "Mixed".
+- **Queued settings**: fire mode, gait and formation buttons read the value *including orders queued
+  during pause* (`src/sim/pending.ts`), so pressing X twice while paused goes Free -> Return -> Hold
+  (in 4b it would have queued Return twice).
+
+### 4d. Formations
+
+- **Slots** in `src/data/formations.ts` (8 per formation, so a larger roster still fits). Facing =
+  squad centroid -> target, snapped to 8 directions. Diagonal facings use the unnormalized grid
+  diagonal (1,1) so rounded slots never collide (tested for all formations and facings).
+- **Role order** (`slotPriority`): column = Assault, Medic, Marksman; line = Assault, Marksman, Medic;
+  wedge = Assault, Medic, Marksman. Ties go to the lowest id; the "lowest total distance" tie-break
+  from the spec was dropped (id order is simpler and already deterministic).
+- **Snapping**: each slot takes the nearest free tile among the first ~12 per unit walkable tiles found
+  by BFS from the target. Because the BFS walks from the target, a slot behind a wall snaps to the near
+  side instead of a tile inside the next building.
+- **Synchronized arrival**: per-order speed factor = this unit's travel time / the slowest unit's travel
+  time (path length / own speed incl. gait), clamped to 0.6..1. This uses time rather than raw path
+  length because roles have different speeds. Reset to 1 on arrival or on any new move order.
+- **Single-unit moves** ignore the formation. `free` keeps the old spread-around-the-target behaviour.
+- **Preview**: on desktop, hovering the map with 2+ soldiers selected and a formation active draws faint
+  circles where each soldier would stand. **No preview on touch** (no hover; a long-press-drag gesture
+  would conflict with panning) - queued orders during pause still show each slot.
+- **Button**: "Formation: Free / Column / Line / Wedge" (hotkey G); a squad setting, enabled without a
+  selection.
+
+### 4e. Information under fog
+
+- **Events** (`src/sim/events.ts`): ring buffer of 32 in `world.events`, each with a running `seq`.
+  Contact = first time any soldier sees a zombie (`spotted` flag on zombies, so once per zombie, also for
+  dev spawns). OutOfAmmo once per soldier (reset by the dev refill). ObjectiveReady = "everyone is in the
+  zone and the hold countdown started" (for reach missions all other conditions are always met, so this
+  is the useful moment); it can fire again if the countdown breaks. The optional `Noise` event was
+  skipped: footsteps would flood the log.
+- **Auto-pause** is decided by a pure function (`checkAutoPause`) and applied by the SimController right
+  after the tick that produced the event (remaining ticks of that frame are dropped). Defaults: Contact,
+  SoldierDown, OutOfAmmo on; SoldierHit, ItemPickedUp, ObjectiveReady off. Contact cooldown 5 s of sim
+  time. Tests and replays run with auto-pause off (`controller.autoPause = null`).
+- **Settings**: checkboxes in the Help panel (in game and in the main menu), saved in `localStorage`,
+  silently ignored if storage is unavailable.
+- **Banner**: the paused banner adds "Auto-paused: <event>" and a Show button that centers the camera on
+  the zombie (Contact) or the soldier.
+- **Event log**: last 4 lines under the objective line, each hidden 8 s of *sim* time after its event (so
+  they stay while paused). Narrow screens show only the newest line.
+- **Ghosts** (`src/render/ghosts.ts`, not sim): a living zombie that leaves vision leaves a dashed "?"
+  marker at the position where it vanished (its first unseen tick: using the last *seen* tile would
+  remove the ghost at once, because that tile is still in view). Removed when it is seen again, its tile
+  is seen without it, or after 20 s of sim time. Zombies killed in view leave none. Not clickable.
+- **Hostiles left** is shown only in clear missions (part of the objective line since 4a).
+
+### 4f. Dev tools
+
+- `DevTeleport` (squad to free tiles around the extraction zone) and `DevCompleteObjective` (marks the
+  objective done; in retrieve missions the first living soldier gets the case, so the end screen shows it
+  recovered). Both are sim Commands, like the other dev tools, so replays stay exact.
+
+### TASK 4 follow-up (feedback)
+
+- **Contact auto-pause removed for now**: default off and no longer offered in the Help panel
+  (`AUTOPAUSE_OPTIONS`). The event still appears in the log; the cooldown logic stays for later.
+- **Formation menu** instead of cycling: the Formation button (and G) opens a list of all formations;
+  picking one closes it. Scales to more formations. `FORMATION_CYCLE`/`nextFormation` became
+  `FORMATION_LIST`.
+- **Loud route vs quiet route** (replaces the 4a/4c rule): the shortest route is the obvious, *loud* way
+  and is guarded: if fewer than 2 zombies are within 3 tiles of it, the highest-id zombies away from it
+  are moved onto evenly spaced loud-route tiles (kept 8+ tiles from spawn and 5.5+ from the quiet route).
+  The *quiet* route is a detour: A* where tiles within 3 of the loud route cost 6 extra. Zombies are
+  pushed `quietClearance` = **5** tiles off the quiet route (raised from 4: a group at a waypoint
+  spreads up to 2 tiles off the route). Where the map has no alternative (e.g. the case's doorway),
+  the two routes overlap and that stretch stays clear. Tests: 20 seeds per mission complete sneaking
+  along the quiet route with zero shots (60 passed during development); the loud route has at least one
+  zombie near it on all 20 seeds. Zombie counts are unchanged (nobody was dropped on seeds 1-20).
+- **Weapon names** on squad cards (`t.weapons`: M4 carbine, M14 EBR, MP7), visible on phones too.
+
+
+## TASK 6 (run layer)
+
+### Structure and state
+- **Layers instead of a graph**: the run map is a list of 6 layers (`RUN_LAYOUT`); the player picks one
+  node per layer, no edges. Simplest structure that still gives route choices.
+- **First layer is always a "reach" mission** (tier 1) so a run opens with the gentlest objective.
+- `RunState` is plain JSON in `src/sim/run/` (pure, covered by the architecture test). Extra fields
+  beyond the spec: `lastResult` (result screen), `camp` (rest taken / medkits used at this camp, for the
+  log) and `missionStart` (ammo/HP % at StartMission, for the log). Extra action `Back` (briefing,
+  camp before acting, cache -> map) so a node can be reconsidered before committing to it.
+- **Seeds**: `deriveSeed(runSeed, ...parts)` = FNV-1a over the joined parts plus a murmur fmix32
+  finalizer (plain FNV gave correlated seeds for neighbouring indices). No RNG lives in the state.
+- **Risk** (1-4 skulls) = ceil(tier x 0.75), +1 for a clear objective, +1 for a large zombie band
+  (16+), clamped to 1-4. The final is always 4.
+- Reward kinds are distinct within a layer when possible; cache offers ammo, medkits and survivor
+  (survivor only below the roster cap).
+
+### Economy
+- **Ammo is lost with the dead**: a fallen soldier's magazines are not returned to the reserve.
+- Loadout cap `startMags` = the weapon's `spareMagazines`. Top-up before each mission hands out reserve
+  magazines one at a time, round-robin in roster order; a soldier with an empty magazine first gets a
+  loaded one.
+- `roundsSpent` = shots fired (one round per shot); `damageTaken` = damage dealt to soldiers.
+- **Survivor over the roster cap** (6) turns into medkits (`survivorFallbackMedkits` = 1) so the reward is
+  never wasted.
+- Silent bonus: success with <= 2 shots, reward x1.5 rounded up. Retrieve gives +1 before the
+  multiplier.
+- The node log entry is written when the node is committed: at StartMission for missions, at
+  ChooseNode for camp and cache (Back from a briefing leaves no trace).
+
+### Missions in a run
+- **Resume restarts the mission**: a mission in progress is not saved; after a reload it starts again
+  with the same seed and roster snapshot. Known savescum: reloading a bad mission replays it from the
+  start. Accepted for now.
+- Reload of the page resumes the saved run directly (no menu). `?run=<seed>` resumes the saved run if
+  it has the same seed, otherwise starts a new run, and is removed from the address bar so the next
+  reload resumes.
+- **No restart in run mode**: the mission end screen only has Continue.
+- **Final (hold)**: squad spawns at the zone in the map centre (`FINAL_MAP`, generator param
+  `spawnAtCenter`). The transport timer counts only while a soldier is in the zone; **waves follow
+  mission time**, not the transport timer, so stalling does not stop the pressure. Waves spawn on edge
+  tiles >= 14 from the zone and out of sight (any edge tile as a fallback) and start investigating
+  the zone with the existing noise/path code. A few sleeper Walkers sit far from the zone.
+- The `Noise` log event from the spec was skipped: shots already count noise; a per-shot log would only
+  add volume.
+
+### Medic field medkit (6f)
+- `UseMedkit`: the Medic walks to the patient first, then channels 3 s (no shooting while channeling).
+  Moving, being hit, or the patient dying interrupts it. **The medkit is consumed only when the heal
+  completes.** Single missions have unlimited medkits (`world.medkits = null`).
+- Hotkey E (free; no conflict). Heal button shows the medkit count (or infinity).
+
+### Playtest (6g)
+- No human playtest numbers yet. `npm run playtest` plays 12 runs with a scripted bot (three node-choice
+  styles) and fills the protocol table; results are in the README and are an upper bound on ease.
+  First result: 100% win rate, ~80% ammo at the final, medkits unused, ~1 min missions. Tuning is
+  the next task, not part of TASK 6.

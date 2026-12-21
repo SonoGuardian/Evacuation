@@ -7,7 +7,10 @@ import { emitNoise } from './noise';
 import { type Unit, type Zombie, isAlive } from './unit';
 import { type World, findZombie } from './world';
 
-/** Soldiers aim and shoot on their own: focus target first, otherwise the nearest visible zombie. */
+/**
+ * Soldiers aim and shoot on their own: focus target first (any fire mode), otherwise the nearest
+ * visible zombie that their fire mode allows.
+ */
 export function stepSoldierCombat(world: World, unit: Unit, dt: number): void {
   const weapon = getWeapon(unit.weaponId);
   unit.cooldown = tickDown(unit.cooldown, dt);
@@ -22,9 +25,11 @@ export function stepSoldierCombat(world: World, unit: Unit, dt: number): void {
   const focus = unit.focusTargetId !== null ? findZombie(world, unit.focusTargetId) : undefined;
   if (focus && !isAlive(focus)) unit.focusTargetId = null;
 
-  const target = focus && isAlive(focus) && canEngage(world, unit, focus) ? focus : nearestEngageable(world, unit);
+  const target = focus && isAlive(focus) && canEngage(world, unit, focus) ? focus : nearestEngageable(world, unit, dt);
   unit.targetId = target ? target.id : null;
-  if (!target || unit.cooldown > 0 || unit.reloadLeft > 0 || unit.ammo === 0) return;
+  // A medic busy with a medkit (channeling) does not shoot.
+  const busy = unit.heal !== null && !unit.heal.approaching;
+  if (!target || busy || unit.cooldown > 0 || unit.reloadLeft > 0 || unit.ammo === 0) return;
 
   fire(world, unit, target);
   startReloadIfEmpty(unit);
@@ -49,7 +54,24 @@ function canEngage(world: World, unit: Unit, z: Zombie): boolean {
   return distance(unit, z) <= engageRange(unit) && hasLineOfSight(world.map, unit.pos, z.pos);
 }
 
-function nearestEngageable(world: World, unit: Unit): Zombie | null {
+/** May this soldier pick `z` on their own under their fire mode? */
+export function fireModeAllows(world: World, unit: Unit, z: Zombie, dt: number): boolean {
+  switch (unit.fireMode) {
+    case 'free':
+      return true;
+    case 'hold':
+      return false;
+    case 'return': {
+      const memoryTicks = Math.round(COMBAT.returnFireMemorySeconds / dt);
+      if (z.lastAttackTick !== null && world.tick - z.lastAttackTick < memoryTicks) return true;
+      if (z.targetId === null) return false;
+      return world.units.some((u) => isAlive(u) && distance(u, z) <= COMBAT.returnFireRange);
+    }
+  }
+}
+
+function nearestEngageable(world: World, unit: Unit, dt: number): Zombie | null {
+  if (unit.fireMode === 'hold') return null;
   let best: Zombie | null = null;
   let bestD = Infinity;
   const range = engageRange(unit);
@@ -57,6 +79,7 @@ function nearestEngageable(world: World, unit: Unit): Zombie | null {
     if (!isAlive(z)) continue;
     const d = distance(unit, z);
     if (d > range || d >= bestD) continue;
+    if (!fireModeAllows(world, unit, z, dt)) continue;
     if (!hasLineOfSight(world.map, unit.pos, z.pos)) continue;
     best = z;
     bestD = d;
@@ -74,6 +97,7 @@ function fire(world: World, unit: Unit, target: Zombie): void {
   });
   const hit = rollHit(world.rng, chance);
   world.stats.shotsFired++;
+  world.stats.roundsSpent++;
   unit.ammo--;
   unit.cooldown = weapon.fireInterval;
   world.shots.push({
@@ -87,7 +111,10 @@ function fire(world: World, unit: Unit, target: Zombie): void {
   if (hit) {
     world.stats.hits++;
     applyDamage(world, target, damageAt(weapon, d));
-    if (!isAlive(target)) world.stats.kills++;
+    if (!isAlive(target)) {
+      world.stats.kills++;
+      unit.kills++;
+    }
   }
-  emitNoise(world, unit.pos, weapon.noiseRadius);
+  emitNoise(world, unit.pos, weapon.noiseRadius, 'shot');
 }
