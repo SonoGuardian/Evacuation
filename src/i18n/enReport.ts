@@ -68,6 +68,8 @@ export const enReport = {
     zombiesAlive: 'Zombies alive',
     shots: 'Shots per second',
     empty: 'Nothing happened on the timeline.',
+    prev: 'Previous event',
+    next: 'Next event',
     marker: {
       Contact: (n: number) => (n > 1 ? `Contact: ${n} zombies` : 'Contact'),
       FirstShot: () => 'First shot',

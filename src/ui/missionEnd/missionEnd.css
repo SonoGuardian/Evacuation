@@ -69,6 +69,9 @@
 .me-tl-marker--objective .me-tl-icon { color: var(--headline); }
 .me-tl-marker.is-active .me-tl-icon, .me-tl-marker:focus-visible .me-tl-icon { color: var(--accent-strong); }
 .me-tl-caption { min-height: 1.4em; margin-top: var(--s-1); font-size: var(--fs-small); color: var(--text-primary); }
+.me-tl-step { display: flex; align-items: center; gap: var(--s-2); }
+.me-tl-step .me-tl-caption { flex: 1; margin-top: 0; }
+.me-tl-step__btn { min-width: var(--touch); font-size: var(--fs-title); }
 .me-tl-legend { display: flex; flex-wrap: wrap; gap: var(--s-3); font-size: var(--fs-caption); color: var(--text-secondary); }
 .me-tl-legend span { display: inline-flex; align-items: center; gap: var(--s-1); }
 .me-key { display: inline-block; width: 14px; height: 10px; }

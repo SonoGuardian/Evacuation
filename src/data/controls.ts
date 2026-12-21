@@ -23,6 +23,9 @@ export interface ControlDef {
     | 'heal'
     | 'sneak'
     | 'formation'
+    | 'cancelOrder'
+    | 'centerSoldier'
+    | 'eventLog'
     | 'shortcuts';
   tab: HelpTab;
   /** Shown in the "?" overlay (has a keyboard shortcut). */
@@ -39,6 +42,9 @@ export const CONTROLS: readonly ControlDef[] = [
   { id: 'pause', tab: 'basics', hotkey: true },
   { id: 'speed', tab: 'basics', hotkey: true },
   { id: 'clear', tab: 'basics', hotkey: true },
+  { id: 'cancelOrder', tab: 'basics', hotkey: false },
+  { id: 'centerSoldier', tab: 'basics', hotkey: false },
+  { id: 'eventLog', tab: 'basics', hotkey: false },
   { id: 'focusFire', tab: 'combat', hotkey: false },
   { id: 'fireMode', tab: 'combat', hotkey: true },
   { id: 'hold', tab: 'combat', hotkey: true },

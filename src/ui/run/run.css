@@ -176,7 +176,7 @@ button.run-node:focus-visible { outline: 2px solid var(--accent-strong); outline
 .run-curves { margin: 0; max-width: 520px; }
 .run-curves svg { width: 100%; height: auto; display: block; }
 .run-curves__grid { stroke: var(--border); }
-.run-curves__axis, .run-curves__axis text { fill: var(--text-secondary); font-size: 10px; font-family: var(--font); }
+.run-curves__axis, .run-curves__axis text { fill: var(--text-secondary); font-size: 12px; font-family: var(--font); }
 .run-curves__hp { fill: none; stroke: var(--success); stroke-width: 2; }
 .run-curves__hp-dots { fill: var(--success); }
 .run-curves__ammo { fill: none; stroke: #a7aeb5; stroke-width: 2; stroke-dasharray: 5 4; }

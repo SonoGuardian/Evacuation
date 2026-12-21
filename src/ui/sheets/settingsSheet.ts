@@ -5,6 +5,9 @@ import { t } from '../../i18n/en';
 import type { SimController } from '../../sim/controller';
 import { sectionTitle } from '../components/card';
 import { openSheet } from '../components/sheet';
+import { uiButton } from '../components/button';
+import { toast } from '../components/toast';
+import { HINTS_KEY } from '../../data/uiSettings';
 import { el } from '../dom';
 import { loadAutoPause, loadUiSettings, saveAutoPause, saveUiSettings } from '../settings';
 
@@ -69,5 +72,18 @@ export function openSettings(controller: SimController | null = null): void {
       }),
     );
   }
+  const reset = uiButton({
+    label: S.resetHints,
+    variant: 'secondary',
+    onPress: () => {
+      try {
+        localStorage.removeItem(HINTS_KEY);
+      } catch {
+        // nothing stored
+      }
+      toast(S.hintsReset);
+    },
+  });
+  body.append(reset.el);
   openSheet(S.title, body);
 }

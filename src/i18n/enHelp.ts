@@ -14,6 +14,8 @@ export const enHelp = {
   },
   settings: {
     title: 'Settings',
+    resetHints: 'Show first-time hints again',
+    hintsReset: 'Hints will show again',
     uiScale: 'Interface size',
     uiScaleHint: 'Scales text and buttons.',
     scales: { S: 'Small', M: 'Medium', L: 'Large' } satisfies Record<UiScale, string>,
@@ -60,6 +62,9 @@ export const enHelp = {
     pause: { action: 'Pause / resume', desktop: 'Space', touch: 'Pause button' },
     speed: { action: 'Speed 1x / 2x', desktop: 'F', touch: 'Speed button' },
     clear: { action: 'Clear selection, close panels', desktop: 'Esc', touch: 'Tap empty ground' },
+    cancelOrder: { action: 'Cancel a queued order', desktop: 'While paused: click its marker, or Clear orders', touch: 'While paused: tap its marker, or Clear orders' },
+    centerSoldier: { action: 'Center on a soldier', desktop: 'Click a selected squad card again', touch: 'Tap a selected squad card again' },
+    eventLog: { action: 'Event history', desktop: 'Click the event log', touch: 'Tap the event log' },
     focusFire: { action: 'Focus fire', desktop: 'Right click a zombie', touch: 'Tap a zombie' },
     fireMode: { action: 'Fire mode (Free / Return / Hold)', desktop: 'X', touch: 'Fire button' },
     hold: { action: 'Hold position', desktop: 'H', touch: 'Hold button' },

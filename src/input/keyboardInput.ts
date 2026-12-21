@@ -31,6 +31,8 @@ export class KeyboardInput {
   private onKey(e: KeyboardEvent): void {
     const { controller, selection } = this.ctx;
     if (e.repeat) return;
+    // Keys typed inside an open sheet or dialog (settings, help) belong to it, not to the game.
+    if (e.target instanceof Element && e.target.closest('[role="dialog"], [role="alertdialog"]')) return;
     switch (e.code) {
       case 'Space':
         controller.togglePause();

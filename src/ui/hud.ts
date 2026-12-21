@@ -18,6 +18,8 @@ import { IconButton, TrackerView } from './hudParts';
 import { objectiveTracker } from './objectiveText';
 import { loadUiSettings, vibrateCasualty } from './settings';
 import { openHelpMenu } from './sheets/helpMenu';
+import { openShortcuts } from './sheets/howToSheet';
+import { sheetOpen } from './components/sheet';
 import { SquadList } from './squadList';
 import { nextHint } from './viewmodels/hintRules';
 import { queuedOrderCount } from './viewmodels/hudVM';
@@ -44,6 +46,10 @@ export class Hud {
   private readonly devMenu: DevMenu;
   private readonly hints = new Hints();
   private endShown = false;
+  /** "?" opens the keyboard shortcuts (desktop). */
+  private readonly onKey = (e: KeyboardEvent) => {
+    if (e.key === '?' && !sheetOpen()) openShortcuts();
+  };
   private lastEventSeq = -1;
   private frame = 0;
 
@@ -86,6 +92,7 @@ export class Hud {
     const head = el('div', 'hud-head');
     head.append(this.top, this.paused, this.hints.root, this.log.root);
     root.append(head, this.bottom, this.devMenu.panel, this.commands.formationPanel);
+    window.addEventListener('keydown', this.onKey);
     const loop = () => {
       this.update();
       this.frame = requestAnimationFrame(loop);
@@ -95,6 +102,7 @@ export class Hud {
 
   destroy(): void {
     cancelAnimationFrame(this.frame);
+    window.removeEventListener('keydown', this.onKey);
     this.commands.destroy();
     this.hints.destroy();
     this.root.replaceChildren();

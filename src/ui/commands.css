@@ -1,0 +1,176 @@
+/* Contextual command bar (TASK 7f): All + Stance / Movement / Actions groups. */
+.hud-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 56vw;
+}
+
+.hud-actions-hint {
+  align-self: center;
+  max-width: 140px;
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  text-shadow: 0 1px 2px #000;
+}
+
+.hud-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-group-label {
+  padding-left: 2px;
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px #000;
+}
+
+.hud-group-row {
+  display: flex;
+  gap: 4px;
+}
+
+.hud-btn.mode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 4px 10px;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.mode-icon .icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.mode-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.mode-caption {
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.mode-value {
+  font-size: var(--fs-small);
+}
+
+.hud-btn.mode[data-mode='on'],
+.hud-btn.gait[data-mode='sneak'],
+.hud-btn.formation:not([data-mode='free']) {
+  color: var(--headline);
+  border-color: #4a5240;
+}
+
+.hud-btn.fire[data-mode='return'] {
+  color: var(--accent);
+}
+
+.hud-btn.fire[data-mode='hold'] {
+  color: #8fb0c0;
+}
+
+.hud-btn.formation.open {
+  border-color: var(--headline);
+}
+
+@media (max-width: 520px) {
+  .hud-actions {
+    max-width: none;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  .hud-actions.empty {
+    justify-content: space-between;
+  }
+  .hud-actions-hint {
+    max-width: none;
+    font-size: var(--fs-small);
+  }
+  .hud-actions > .hud-btn,
+  .hud-group,
+  .hud-group-row,
+  .hud-group-row > .hud-btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .hud-group:not(.hidden) {
+    flex-grow: calc(var(--n, 1));
+  }
+  .hud-group-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .hud-group + .hud-group {
+    padding-left: 4px;
+    border-left: 1px solid var(--border);
+  }
+  .hud-btn.mode {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    min-height: 54px;
+    padding: 3px 2px;
+    text-align: center;
+  }
+  .mode-text {
+    align-items: center;
+  }
+  .mode-icon .icon {
+    width: 18px;
+    height: 18px;
+  }
+  .mode-caption {
+    display: none;
+  }
+}
+
+@media (max-height: 500px) {
+  .hud-actions {
+    flex-wrap: nowrap;
+    max-width: none;
+    gap: 4px;
+  }
+  .hud-group-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .hud-group-row {
+    gap: 4px;
+  }
+  .hud-btn.mode {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    min-width: 56px;
+    min-height: 50px;
+    padding: 3px 4px;
+    text-align: center;
+  }
+  .mode-text {
+    align-items: center;
+  }
+  .mode-caption {
+    display: none;
+  }
+}

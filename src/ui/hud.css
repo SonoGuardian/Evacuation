@@ -356,3 +356,12 @@ body {
     bottom: calc(max(8px, env(safe-area-inset-bottom)) + 200px);
   }
 }
+
+@media (max-width: 400px) {
+  .hud-top > .hud-btn {
+    padding: 0 10px;
+  }
+  .icon-btn.pause {
+    min-width: 96px;
+  }
+}

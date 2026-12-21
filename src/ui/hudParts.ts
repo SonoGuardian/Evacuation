@@ -33,7 +33,6 @@ export class TrackerView {
   private iconName: IconName | null = null;
 
   constructor(label: string) {
-    this.root.setAttribute('role', 'status');
     this.root.setAttribute('aria-label', label);
     this.bar.append(this.fill);
     this.root.append(this.iconSlot, this.text, this.bar);

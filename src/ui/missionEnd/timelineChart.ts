@@ -51,7 +51,10 @@ export function timelineChart(vm: TimelineVM, highlight: boolean): HTMLElement {
   caption.setAttribute('aria-live', 'polite');
   caption.textContent = vm.markers.length ? vm.markers[0].text : t.report.timeline.empty;
 
-  // Markers: spread overlapping ones so each stays tappable.
+  // Markers: spread overlapping ones so each stays tappable. The step buttons below are the
+  // full-size (44 px) way to walk through them.
+  const picks: (() => void)[] = [];
+  let current = 0;
   let lastX = -99;
   let row = 0;
   for (const mk of vm.markers) {
@@ -65,7 +68,9 @@ export function timelineChart(vm: TimelineVM, highlight: boolean): HTMLElement {
     g.setAttribute('aria-label', mk.text);
     const y = 2 + row * 11;
     g.innerHTML = `<rect x="${mx - 11}" y="${y - 2}" width="22" height="22" fill="transparent"/>${iconSvg(mk.icon, 'me-tl-icon').replace('<svg ', `<svg x="${mx - 7}" y="${y}" width="14" height="14" `)}<title>${mk.text}</title>`;
+    const index = picks.length;
     const pick = () => {
+      current = index;
       caption.textContent = mk.text;
       svg.querySelectorAll('.is-active').forEach((n) => n.classList.remove('is-active'));
       g.classList.add('is-active');
@@ -73,12 +78,25 @@ export function timelineChart(vm: TimelineVM, highlight: boolean): HTMLElement {
     g.addEventListener('click', pick);
     g.addEventListener('focus', pick);
     g.addEventListener('pointerenter', pick);
+    picks.push(pick);
     svg.append(g);
   }
+  const step = document.createElement('div');
+  step.className = 'me-tl-step';
+  for (const [label, d, glyph] of [[t.report.timeline.prev, -1, '‹'], [t.report.timeline.next, 1, '›']] as const) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ui-btn ui-btn--ghost me-tl-step__btn';
+    b.textContent = glyph;
+    b.setAttribute('aria-label', label);
+    b.addEventListener('click', () => picks.length && picks[(current + d + picks.length) % picks.length]());
+    step.append(b);
+  }
+  step.prepend(caption);
 
   const legend = document.createElement('div');
   legend.className = 'me-tl-legend';
   legend.innerHTML = `<span><i class="me-key me-key--area"></i>${t.report.timeline.zombiesAlive}</span><span><i class="me-key me-key--shot"></i>${t.report.timeline.shots}</span>`;
-  wrap.append(svg, caption, legend);
+  wrap.append(svg, ...(picks.length > 1 ? [step] : [caption]), legend);
   return wrap;
 }
