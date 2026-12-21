@@ -80,6 +80,14 @@ export class CameraControl {
     c.scrollY = cy - c.height / 2;
   }
 
+  /** Center the view on a world-pixel point (keeps zoom). */
+  centerOn(p: { x: number; y: number }): void {
+    const c = this.cam;
+    c.scrollX = p.x - c.width / 2;
+    c.scrollY = p.y - c.height / 2;
+    this.clamp();
+  }
+
   /** Keep the view center inside the map so the player can't lose it. */
   clamp(): void {
     const c = this.cam;

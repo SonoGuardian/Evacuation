@@ -1,0 +1,45 @@
+import { EVENT_LOG, type GameEventType } from '../data/events';
+import { isOutOfAmmo } from './soldierAi';
+import { isAlive } from './unit';
+import { squadSees } from './visibility';
+import type { World } from './world';
+
+export interface GameEvent {
+  /** Increasing number, unique per world (lets UI find events it has not handled yet). */
+  seq: number;
+  tick: number;
+  type: GameEventType;
+  unitId?: number;
+  zombieId?: number;
+}
+
+/** Record an event; the buffer keeps only the last EVENT_LOG.bufferSize. */
+export function pushEvent(world: World, type: GameEventType, ids: { unitId?: number; zombieId?: number } = {}): void {
+  world.events.push({ seq: world.eventSeq++, tick: world.tick, type, ...ids });
+  const extra = world.events.length - EVENT_LOG.bufferSize;
+  if (extra > 0) world.events.splice(0, extra);
+}
+
+/**
+ * Events that come from watching state rather than from a single action: first sighting of each
+ * zombie, a soldier running dry, the extraction countdown starting. Called once per tick.
+ */
+export function stepEvents(world: World): void {
+  for (const z of world.zombies) {
+    if (z.spotted || !isAlive(z) || !squadSees(world, z.pos)) continue;
+    z.spotted = true;
+    pushEvent(world, 'Contact', { zombieId: z.id });
+  }
+  for (const u of world.units) {
+    if (!isAlive(u) || u.outOfAmmoReported || !isOutOfAmmo(u)) continue;
+    u.outOfAmmoReported = true;
+    pushEvent(world, 'OutOfAmmo', { unitId: u.id });
+  }
+  const o = world.objective;
+  if (o.holdTimer > 0 && !o.readyAnnounced) {
+    o.readyAnnounced = true;
+    pushEvent(world, 'ObjectiveReady');
+  } else if (o.holdTimer === 0) {
+    o.readyAnnounced = false;
+  }
+}

@@ -2,6 +2,7 @@ import { COMBAT } from '../data/combat';
 import { getGait } from '../data/noise';
 import { type ZombieDef, getZombieDef } from '../data/zombies';
 import { applyDamage, distance, tickDown } from './combat';
+import { pushEvent } from './events';
 import { hasLineOfSight } from './los';
 import { findPath } from './pathfinding';
 import { tileOf } from './types';
@@ -37,6 +38,7 @@ export function stepZombie(world: World, z: Zombie, dt: number): void {
     z.moveTarget = null;
     if (z.attackCooldown === 0) {
       applyDamage(world, target, def.attackDamage);
+      pushEvent(world, isAlive(target) ? 'SoldierHit' : 'SoldierDown', { unitId: target.id, zombieId: z.id });
       z.lastAttackTick = world.tick;
       z.attackCooldown = def.attackInterval;
     }

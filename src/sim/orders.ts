@@ -1,8 +1,7 @@
-import { getWeapon } from '../data/weapons';
 import type { Command, FocusFireCommand, HoldPositionCommand, MoveToCommand } from './commands';
 import { FORMATION_CONFIG } from '../data/formations';
 import { planGroupMove } from './formation';
-import { addZombie } from './spawn';
+import { applyDevCommand } from './devCommands';
 import { findPath } from './pathfinding';
 import { unitSpeed } from './soldierMove';
 import { type TilePos, type Vec2, tileCenter, tileOf } from './types';
@@ -31,15 +30,10 @@ export function applyCommand(world: World, cmd: Command): void {
       world.formation = cmd.formation;
       break;
     case 'DevSpawnZombie':
-      addZombie(world, cmd.zombieType, cmd.tile);
-      break;
     case 'DevRefillAmmo':
-      for (const unit of commandedUnits(world, cmd.unitIds)) {
-        const weapon = getWeapon(unit.weaponId);
-        unit.ammo = weapon.magazine;
-        unit.spareMags = weapon.spareMagazines;
-        unit.reloadLeft = 0;
-      }
+    case 'DevTeleport':
+    case 'DevCompleteObjective':
+      applyDevCommand(world, cmd);
       break;
   }
 }

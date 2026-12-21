@@ -3,12 +3,13 @@ import { DISTRICT_MISSION, FIRST_MISSION } from '../src/data/missions';
 import { OBJECTIVE_PLACEMENT, REACH, RETRIEVE } from '../src/data/objectives';
 import { STARTING_SQUAD } from '../src/data/soldiers';
 import { applyDamage } from '../src/sim/combat';
+import { devCompleteObjective, devTeleport } from '../src/sim/commands';
 import { countReachable, isWalkable } from '../src/sim/map';
 import { createObjectiveState } from '../src/sim/objective';
 import { hasQuietRoute, routeStops } from '../src/sim/quietRoute';
 import { tileOf } from '../src/sim/types';
 import { type World, createWorld } from '../src/sim/world';
-import { makeSoldier, runTicks, testController, testWorld } from './helpers';
+import { makeController, makeSoldier, runTicks, testController, testWorld } from './helpers';
 
 const c = (x: number, y: number) => ({ x: x + 0.5, y: y + 0.5 });
 const OPEN = Array.from({ length: 6 }, () => '..............');
@@ -141,5 +142,23 @@ describe('objective placement', () => {
     const world = createWorld(3, FIRST_MISSION, STARTING_SQUAD);
     const z = world.objective.zone!;
     expect(Math.hypot(z.x - world.map.spawn.x, z.y - world.map.spawn.y)).toBeGreaterThan(world.map.width / 2);
+  });
+});
+
+describe('dev shortcuts', () => {
+  it('teleport puts the squad in the zone and the mission extracts', () => {
+    const ctl = makeController(3, FIRST_MISSION);
+    const zone = ctl.world.objective.zone!;
+    ctl.issue(devTeleport(ctl.world.units.map((u) => u.id), zone));
+    for (let i = 0; i < 40 && !ctl.world.outcome; i++) ctl.tick();
+    expect(ctl.world.outcome).toBe('extracted');
+  });
+
+  it('complete objective ends a retrieve mission with the case recovered', () => {
+    const ctl = makeController(3, DISTRICT_MISSION);
+    ctl.issue(devCompleteObjective());
+    ctl.tick();
+    expect(ctl.world.outcome).toBe('extracted');
+    expect(ctl.world.stats.itemRecovered).toBe(true);
   });
 });

@@ -63,6 +63,7 @@ export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Un
     gait: 'walk',
     stepTimer: 0,
     orderSpeedFactor: 1,
+    outOfAmmoReported: false,
     ...over,
   };
 }
@@ -84,6 +85,7 @@ export function makeZombie(id: number, pos: Vec2, over: Partial<Zombie> = {}): Z
     repathIn: 0,
     investigate: null,
     lastAttackTick: null,
+    spotted: false,
     ...over,
   };
 }
@@ -101,6 +103,8 @@ export function testWorld(rows: string[], units: Unit[], zombies: Zombie[] = [],
     stats: { shotsFired: 0, hits: 0, kills: 0, objective: 'clear', itemRecovered: false },
     objective: createObjectiveState(CLEAR),
     formation: 'free',
+    events: [],
+    eventSeq: 0,
     outcome: null,
     missionId: 'test',
     nextId: 1000,

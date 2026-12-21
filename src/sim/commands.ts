@@ -32,7 +32,20 @@ export interface SetFireModeCommand {
 }
 
 /** Debug commands from the dev menu. They go through the sim like any order, so replays stay exact. */
-export type DevCommand = DevSpawnZombieCommand | DevRefillAmmoCommand;
+export type DevCommand = DevSpawnZombieCommand | DevRefillAmmoCommand | DevTeleportCommand | DevCompleteObjectiveCommand;
+
+/** Put the units on free walkable tiles around `tile` (they stop moving). */
+export interface DevTeleportCommand {
+  type: 'DevTeleport';
+  unitIds: number[];
+  tile: TilePos;
+}
+
+/** Mark the objective done (retrieve: the first living soldier gets the case). */
+export interface DevCompleteObjectiveCommand {
+  type: 'DevCompleteObjective';
+  unitIds: number[];
+}
 
 export interface DevSpawnZombieCommand {
   type: 'DevSpawnZombie';
@@ -96,4 +109,12 @@ export function setGait(unitIds: readonly number[], gait: Gait): SetGaitCommand 
 
 export function setFormation(formation: FormationId): SetFormationCommand {
   return { type: 'SetFormation', unitIds: [], formation };
+}
+
+export function devTeleport(unitIds: readonly number[], tile: TilePos): DevTeleportCommand {
+  return { type: 'DevTeleport', unitIds: [...unitIds], tile: { x: tile.x, y: tile.y } };
+}
+
+export function devCompleteObjective(): DevCompleteObjectiveCommand {
+  return { type: 'DevCompleteObjective', unitIds: [] };
 }

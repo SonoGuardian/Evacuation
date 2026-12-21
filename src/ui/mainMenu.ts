@@ -36,7 +36,7 @@ export function createMainMenu(initialSeed: number, onStart: (mission: MissionCo
     b.append(el('strong', '', info.name), el('span', '', info.description));
     box.append(b);
   }
-  const help = createHelpPanel();
+  const help = createHelpPanel(null);
   box.append(button('menu-controls', t.menu.controls, () => help.classList.toggle('hidden')));
   root.append(box, help);
   return root;

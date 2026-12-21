@@ -3,6 +3,8 @@ import { type MissionConfig, findMission } from './data/missions';
 import { SIM_CONFIG } from './data/sim';
 import { STARTING_SQUAD } from './data/soldiers';
 import { DevState } from './input/devState';
+import { ViewRequests } from './input/viewRequests';
+import { loadAutoPause } from './ui/settings';
 import { Selection } from './input/selection';
 import { GameScene, type GameSceneDeps } from './render/GameScene';
 import { PALETTE } from './render/palette';
@@ -53,9 +55,11 @@ export class App {
     const controller = new SimController(createWorld(seed, mission, STARTING_SQUAD), SIM_CONFIG);
     const selection = new Selection();
     const dev = new DevState();
-    const deps: GameSceneDeps = { controller, selection, dev };
+    const view = new ViewRequests();
+    controller.autoPause = loadAutoPause();
+    const deps: GameSceneDeps = { controller, selection, dev, view };
     this.game.scene.start(SCENE_KEY, deps);
-    this.hud = new Hud(this.hudRoot, controller, selection, dev, {
+    this.hud = new Hud(this.hudRoot, controller, selection, dev, view, {
       restart: () => this.start(mission, seed),
       menu: () => this.showMenu(),
     });

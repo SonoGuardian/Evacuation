@@ -133,6 +133,59 @@ body {
   pointer-events: none !important;
 }
 
+.banner-reason {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.hud-btn.banner-show {
+  margin-top: 4px;
+  min-height: var(--touch);
+  font-size: 14px;
+}
+
+.event-log {
+  position: absolute;
+  top: max(84px, calc(env(safe-area-inset-top) + 84px));
+  left: max(10px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: min(46vw, 360px);
+  pointer-events: none !important;
+  font-size: 13px;
+  text-shadow: 0 1px 2px #000;
+}
+
+.event-line {
+  color: var(--text);
+  opacity: 0.85;
+}
+
+.event-line.ev-SoldierHit,
+.event-line.ev-SoldierDown,
+.event-line.ev-OutOfAmmo {
+  color: #d07a5e;
+}
+
+.event-line.ev-Contact {
+  color: var(--amber);
+}
+
+.autopause-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch);
+  cursor: pointer;
+}
+
+.autopause-row input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--amber);
+}
+
 .hud-banner strong {
   letter-spacing: 0.2em;
   font-size: 15px;
@@ -393,6 +446,15 @@ body {
 
 /* Narrow portrait phones: buttons in one row above compact cards so four fit without scrolling. */
 @media (max-width: 520px) {
+  .event-log {
+    max-width: calc(100vw - 20px);
+  }
+  .event-line:not(:last-child) {
+    display: none;
+  }
+  .hud-banner {
+    top: max(108px, calc(env(safe-area-inset-top) + 108px));
+  }
   .hud-bottom {
     flex-direction: column-reverse;
     align-items: stretch;

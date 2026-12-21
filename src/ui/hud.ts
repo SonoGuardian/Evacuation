@@ -15,6 +15,9 @@ import { button, el, setText } from './dom';
 import { DevMenu } from './devMenu';
 import { type EndScreenActions, createEndScreen } from './endScreen';
 import { createHelpPanel } from './helpPanel';
+import type { ViewRequests } from '../input/viewRequests';
+import { EventLog } from './eventLog';
+import { eventFocus, eventText } from './eventText';
 import { ModeButton } from './modeButton';
 import { SquadList } from './squadList';
 
@@ -31,6 +34,9 @@ export class Hud {
   private readonly formationBtn: ModeButton;
   private readonly banner: HTMLElement;
   private readonly bannerQueued: HTMLElement;
+  private readonly bannerReason: HTMLElement;
+  private readonly showBtn: HTMLButtonElement;
+  private readonly log = new EventLog();
   private readonly objectiveLine: HTMLElement;
   private readonly squad: SquadList;
 
@@ -43,12 +49,13 @@ export class Hud {
     private readonly controller: SimController,
     private readonly selection: Selection,
     dev: DevState,
+    private readonly view: ViewRequests,
     private readonly actions: EndScreenActions,
   ) {
     const top = el('div', 'hud-top');
     this.pauseBtn = button('pause', t.hud.pause, () => controller.togglePause());
     this.speedBtn = button('speed', t.hud.speed(controller.speed), () => controller.cycleSpeed());
-    const help = createHelpPanel(actions.menu);
+    const help = createHelpPanel(controller, actions.menu);
     const helpBtn = button('help', t.hud.help, () => help.classList.toggle('hidden'));
     const spacer = el('div', 'spacer');
     this.devMenu = new DevMenu(controller, dev);
@@ -56,7 +63,9 @@ export class Hud {
 
     this.banner = el('div', 'hud-banner hidden');
     this.bannerQueued = el('span', 'banner-queued');
-    this.banner.append(el('strong', '', t.hud.pausedBanner), this.bannerQueued);
+    this.bannerReason = el('span', 'banner-reason');
+    this.showBtn = button('banner-show', t.autoPause.show, () => this.showReason());
+    this.banner.append(el('strong', '', t.hud.pausedBanner), this.bannerReason, this.bannerQueued, this.showBtn);
 
     const bottom = el('div', 'hud-bottom');
     this.squad = new SquadList(controller, selection);
@@ -79,7 +88,7 @@ export class Hud {
     bottom.append(this.squad.root, actionBar);
 
     this.objectiveLine = el('div', 'hud-objective');
-    root.append(top, this.objectiveLine, this.banner, bottom, help, this.devMenu.panel);
+    root.append(top, this.objectiveLine, this.log.root, this.banner, bottom, help, this.devMenu.panel);
     const loop = () => {
       this.update();
       this.frame = requestAnimationFrame(loop);
@@ -106,6 +115,11 @@ export class Hud {
     const formation = effectiveFormation(c);
     this.formationBtn.set(t.formation[formation], formation);
     this.banner.classList.toggle('hidden', !c.paused);
+    const reason = c.autoPauseReason;
+    setText(this.bannerReason, reason ? t.autoPause.banner(eventText(c.world, reason)) : '');
+    this.bannerReason.classList.toggle('hidden', !reason);
+    this.showBtn.classList.toggle('hidden', !reason || !eventFocus(c.world, reason));
+    this.log.update(c.world);
     const n = c.pendingCommands.length;
     setText(this.bannerQueued, n > 0 ? `${t.hud.queuedOrders(n)} · ${t.hud.ordersOnResume}` : t.hud.ordersOnResume);
     setText(this.objectiveLine, objectiveText(c.world));
@@ -115,6 +129,13 @@ export class Hud {
       this.endShown = true;
       this.root.append(createEndScreen(c.world, this.actions));
     }
+  }
+
+  /** Center the camera on whatever caused the auto-pause. */
+  private showReason(): void {
+    const reason = this.controller.autoPauseReason;
+    const pos = reason ? eventFocus(this.controller.world, reason) : null;
+    if (pos) this.view.centerOn = { ...pos };
   }
 
   /** Selected living soldiers; with nothing selected, the whole squad (buttons show squad state). */

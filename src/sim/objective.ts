@@ -1,5 +1,6 @@
 import type { ObjectiveConfig, ObjectiveType } from '../data/objectives';
 import { type TilePos, type Vec2, tileCenter } from './types';
+import { pushEvent } from './events';
 import { isAlive } from './unit';
 import type { World } from './world';
 
@@ -23,6 +24,8 @@ export interface ObjectiveState {
   holdTimer: number;
   /** Seconds a soldier has been searching the item spot without a break. */
   searchTimer: number;
+  /** ObjectiveReady was reported for the current hold countdown. */
+  readyAnnounced: boolean;
   complete: boolean;
 }
 
@@ -38,6 +41,7 @@ export function createObjectiveState(cfg: ObjectiveConfig): ObjectiveState {
     item: null,
     holdTimer: 0,
     searchTimer: 0,
+    readyAnnounced: false,
     complete: false,
   };
 }
@@ -88,6 +92,7 @@ function stepItem(world: World, o: ObjectiveState, dt: number): boolean {
     item.carriedBy = searcher.id;
     item.pos = { ...searcher.pos };
     o.searchTimer = 0;
+    pushEvent(world, 'ItemPickedUp', { unitId: searcher.id });
     return true;
   }
   return false;

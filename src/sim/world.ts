@@ -7,6 +7,7 @@ import { getWeapon } from '../data/weapons';
 import { type GridMap, nearestWalkableTiles } from './map';
 import { generateCityMap } from './mapgen';
 import { Rng } from './rng';
+import type { GameEvent } from './events';
 import type { NoiseEvent } from './noise';
 import { type ObjectiveState, createObjectiveState } from './objective';
 import { placeObjective } from './objectivePlacement';
@@ -49,6 +50,9 @@ export interface World {
   zombies: Zombie[];
   shots: ShotEvent[];
   noises: NoiseEvent[];
+  /** Recent events, oldest first (ring buffer, see EVENT_LOG). */
+  events: GameEvent[];
+  eventSeq: number;
   stats: MissionStats;
   objective: ObjectiveState;
   /** Squad formation used by group move orders. */
@@ -89,6 +93,7 @@ export function createWorld(seed: number, mission: MissionConfig, squad: readonl
       gait: 'walk',
       stepTimer: 0,
       orderSpeedFactor: 1,
+      outOfAmmoReported: false,
     };
   });
   const world: World = {
@@ -99,6 +104,8 @@ export function createWorld(seed: number, mission: MissionConfig, squad: readonl
     zombies: [],
     shots: [],
     noises: [],
+    events: [],
+    eventSeq: 0,
     stats: { shotsFired: 0, hits: 0, kills: 0, objective: mission.objective.type, itemRecovered: false },
     objective: createObjectiveState(mission.objective),
     formation: 'free',
@@ -134,6 +141,7 @@ export function snapshot(world: World): string {
     zombies: world.zombies,
     shots: world.shots,
     noises: world.noises,
+    events: world.events,
     stats: world.stats,
     objective: world.objective,
     formation: world.formation,

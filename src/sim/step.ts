@@ -1,4 +1,5 @@
 import { COMBAT } from '../data/combat';
+import { stepEvents } from './events';
 import { stepMovement } from './movement';
 import { stepObjective } from './objective';
 import { stepSoldierMovement } from './soldierMove';
@@ -21,6 +22,7 @@ export function stepWorld(world: World, dt: number): void {
   world.shots = world.shots.filter((s) => world.tick - s.tick < keepShots);
   world.noises = world.noises.filter((n) => world.tick - n.tick < keepNoise);
   stepObjective(world, dt);
+  stepEvents(world);
   world.outcome = checkOutcome(world);
   if (world.outcome === 'extracted' && world.objective.item?.carriedBy != null) world.stats.itemRecovered = true;
   world.tick++;

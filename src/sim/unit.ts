@@ -56,6 +56,8 @@ export interface Unit extends Combatant {
   gait: Gait;
   /** Seconds until the next footstep sound while moving. */
   stepTimer: number;
+  /** OutOfAmmo was already reported (event fires once per soldier; a refill resets it). */
+  outOfAmmoReported: boolean;
   /** Per-order speed multiplier (formation synchronized arrival); 1 when not in a formation move. */
   orderSpeedFactor: number;
 }
@@ -70,6 +72,8 @@ export interface Zombie extends Combatant {
   repathIn: number;
   /** Tile of a noise it is walking toward, or null. */
   investigate: TilePos | null;
+  /** The squad has seen it at least once (Contact event fired). */
+  spotted: boolean;
   /** Tick of its last successful strike on a soldier (for return fire), or null. */
   lastAttackTick: number | null;
 }

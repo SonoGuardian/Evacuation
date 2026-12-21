@@ -1,3 +1,4 @@
+import type { GameEventType } from '../data/events';
 import type { FormationId } from '../data/formations';
 import type { MissionId } from '../data/missions';
 import type { RoleId } from '../data/roles';
@@ -54,6 +55,30 @@ export const en = {
     wedge: 'Wedge',
     hint: 'Formation (G) for group moves: Free, Column, Line, Wedge.',
   } satisfies Record<FormationId | 'caption' | 'hint', string>,
+  intel: {
+    ghostMark: '?',
+  },
+  events: {
+    Contact: (zombie: string) => `Contact: ${zombie}`,
+    SoldierHit: (name: string) => `${name} is hit`,
+    SoldierDown: (name: string) => `${name} is down`,
+    OutOfAmmo: (name: string) => `${name} is out of ammo`,
+    ItemPickedUp: (name: string) => `${name} has the case`,
+    ObjectiveReady: 'Squad in the zone. Extracting',
+  },
+  autoPause: {
+    banner: (reason: string) => `Auto-paused: ${reason}`,
+    show: 'Show',
+    settingsTitle: 'Auto-pause on',
+    labels: {
+      Contact: 'Contact (new zombie seen)',
+      SoldierHit: 'Soldier hit',
+      SoldierDown: 'Soldier down',
+      OutOfAmmo: 'Soldier out of ammo',
+      ItemPickedUp: 'Case picked up',
+      ObjectiveReady: 'Squad in extraction zone',
+    } satisfies Record<GameEventType, string>,
+  },
   objective: {
     clear: 'Clear the area',
     reach: 'Reach the extraction point',
@@ -129,6 +154,8 @@ export const en = {
     nearSquad: (name: string) => `${name} near squad`,
     reveal: 'Reveal map',
     refillAmmo: 'Refill ammo',
+    teleport: 'Teleport squad to extraction',
+    complete: 'Complete objective',
     hint: 'While a "Place" mode is on (Dev button lit), each left click or tap on the map spawns one. Orders and spawns given during pause happen on resume.',
   },
   helpText: {

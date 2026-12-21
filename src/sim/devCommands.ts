@@ -1,0 +1,56 @@
+import { getWeapon } from '../data/weapons';
+import type { DevCommand } from './commands';
+import { nearestWalkableTiles } from './map';
+import { addZombie } from './spawn';
+import { tileCenter } from './types';
+import { type Unit, isAlive } from './unit';
+import { type World, findUnit } from './world';
+
+/** Debug commands from the dev menu. They go through the sim like any order, so replays stay exact. */
+export function applyDevCommand(world: World, cmd: DevCommand): void {
+  switch (cmd.type) {
+    case 'DevSpawnZombie':
+      addZombie(world, cmd.zombieType, cmd.tile);
+      break;
+    case 'DevRefillAmmo':
+      for (const unit of living(world, cmd.unitIds)) {
+        const weapon = getWeapon(unit.weaponId);
+        unit.ammo = weapon.magazine;
+        unit.spareMags = weapon.spareMagazines;
+        unit.reloadLeft = 0;
+        unit.outOfAmmoReported = false;
+      }
+      break;
+    case 'DevTeleport': {
+      const units = living(world, cmd.unitIds);
+      const spots = nearestWalkableTiles(world.map, cmd.tile, units.length);
+      units.forEach((unit, i) => {
+        const spot = spots[i];
+        if (!spot) return;
+        unit.pos = tileCenter(spot);
+        unit.path = [];
+        unit.moveTarget = null;
+      });
+      break;
+    }
+    case 'DevCompleteObjective': {
+      const o = world.objective;
+      const carrier = world.units.find(isAlive);
+      if (o.item && o.item.carriedBy === null && carrier) {
+        o.item.carriedBy = carrier.id;
+        o.item.pos = { ...carrier.pos };
+      }
+      o.complete = true;
+      break;
+    }
+  }
+}
+
+function living(world: World, ids: readonly number[]): Unit[] {
+  const units: Unit[] = [];
+  for (const id of ids) {
+    const u = findUnit(world, id);
+    if (u && isAlive(u) && !units.includes(u)) units.push(u);
+  }
+  return units;
+}
