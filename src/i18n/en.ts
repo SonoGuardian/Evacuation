@@ -1,3 +1,4 @@
+import { enReport } from './enReport';
 import { enRun } from './enRun';
 import type { WeaponId } from '../data/weapons';
 import type { GameEventType } from '../data/events';
@@ -9,6 +10,7 @@ import type { ZombieTypeId } from '../data/zombies';
 /** Every player-facing string. Add a sibling file (e.g. de.ts) with the same shape to translate. */
 export const en = {
   run: enRun,
+  report: enReport,
   title: 'Evacuation',
   menu: {
     subtitle: 'Squad tactics in a dead city',

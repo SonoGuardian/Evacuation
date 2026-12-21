@@ -5,6 +5,8 @@ import { campScreen, cacheScreen, briefingScreen, resultScreen } from '../run/ph
 import { runEndScreen } from '../run/runEndScreen';
 import { runMapScreen } from '../run/runMapScreen';
 import { RUN_FIXTURES } from './runFixtures';
+import { MISSION_FIXTURES, type MissionFixture } from './missionFixtures';
+import { missionEndScreen } from '../missionEnd/missionEndScreen';
 
 /**
  * Dev preview route: `?screen=<name>&fixture=<name>` renders one screen with fixture data, no game.
@@ -24,6 +26,18 @@ function runScreen(build: (run: RunState) => HTMLElement, fallback: keyof typeof
 }
 
 export const PREVIEW_SCREENS: Record<string, Render> = {
+  missionEnd: (root, fixture) => {
+    const key = (fixture && fixture in MISSION_FIXTURES ? fixture : 'success') as MissionFixture;
+    const input = MISSION_FIXTURES[key]();
+    const run = input.run !== null;
+    root.replaceChildren(
+      missionEndScreen(input, {
+        primary: { label: run ? 'Continue' : 'Main menu', onPress: noop('primary') },
+        secondary: run ? [] : [{ label: 'Retry', onPress: noop('retry') }],
+      }),
+    );
+    return true;
+  },
   menu: (root) => {
     root.replaceChildren(
       createMainMenu(12345, {
