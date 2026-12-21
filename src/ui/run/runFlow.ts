@@ -1,7 +1,7 @@
 import { runMission, type RunMission } from '../../sim/run/missionSetup';
 import { createRun } from '../../sim/run/reducer';
 import type { RunAction, RunState } from '../../sim/run/types';
-import { campScreen, cacheScreen, briefingScreen, resultScreen } from './phaseScreens';
+import { campScreen, cacheScreen, resultScreen } from './phaseScreens';
 import { runEndScreen } from './runEndScreen';
 import { runMapScreen } from './runMapScreen';
 import { RunStore } from './runStore';
@@ -18,6 +18,8 @@ export interface RunFlowHost {
 /** Shows the screen for the run's phase and starts missions. Only dispatches actions. */
 export class RunFlow {
   private readonly store: RunStore;
+  /** The run as the previous screen showed it (for "changes since last screen"). */
+  private shown: RunState | null = null;
 
   constructor(
     private readonly host: RunFlowHost,
@@ -32,33 +34,34 @@ export class RunFlow {
 
   show(): void {
     const run = this.store.run;
-    const dispatch = (a: RunAction) => {
-      this.store.dispatch(a);
+    const prev = this.shown;
+    this.shown = run;
+    const dispatch = (a: RunAction | RunAction[]) => {
+      for (const action of Array.isArray(a) ? a : [a]) this.store.dispatch(action);
       this.show();
     };
     const root = this.host.root;
     root.scrollTop = 0;
     switch (run.phase) {
       case 'map':
-        root.replaceChildren(runMapScreen(run, dispatch, this.host.showMenu));
-        break;
       case 'briefing':
-        root.replaceChildren(briefingScreen(run, dispatch));
+        root.replaceChildren(runMapScreen(run, prev, dispatch, this.host.showMenu));
         break;
       case 'result':
-        root.replaceChildren(resultScreen(run, dispatch));
+        root.replaceChildren(resultScreen(run, prev, dispatch));
         break;
       case 'camp':
-        root.replaceChildren(campScreen(run, dispatch));
+        root.replaceChildren(campScreen(run, prev, dispatch));
         break;
       case 'cache':
-        root.replaceChildren(cacheScreen(run, dispatch));
+        root.replaceChildren(cacheScreen(run, prev, dispatch));
         break;
       case 'won':
       case 'lost':
         root.replaceChildren(
           runEndScreen(run, {
             newRun: () => RunFlow.start(this.host, this.host.newRunSeed()).show(),
+            sameSeed: () => RunFlow.start(this.host, run.seed).show(),
             menu: this.host.showMenu,
           }),
         );

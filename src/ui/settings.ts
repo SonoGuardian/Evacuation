@@ -1,3 +1,5 @@
+import { CASUALTY_VIBRATION_MS, UI_SCALE_FACTORS, UI_SETTINGS_DEFAULTS, UI_SETTINGS_KEY, type UiSettings } from '../data/uiSettings';
+import { DISPLAY_PREFS } from '../render/displayPrefs';
 import { AUTOPAUSE_DEFAULTS, AUTOPAUSE_OPTIONS, type AutoPauseSettings } from '../data/autopause';
 
 const KEY = 'evacuation.autopause';
@@ -21,5 +23,54 @@ export function saveAutoPause(settings: AutoPauseSettings): void {
     localStorage.setItem(KEY, JSON.stringify(settings));
   } catch {
     // Not persisted; the setting still applies for this session.
+  }
+}
+
+/** UI settings (scale, motion, contrast...). Unknown or broken values fall back to defaults. */
+export function loadUiSettings(): UiSettings {
+  const s = { ...UI_SETTINGS_DEFAULTS };
+  try {
+    const raw = localStorage.getItem(UI_SETTINGS_KEY);
+    if (!raw) return s;
+    const saved = JSON.parse(raw) as Partial<Record<keyof UiSettings, unknown>>;
+    if (saved.uiScale === 'S' || saved.uiScale === 'M' || saved.uiScale === 'L') s.uiScale = saved.uiScale;
+    for (const k of ['reduceMotion', 'confirmAbandon', 'noiseRings', 'vibrateOnCasualty', 'highContrast', 'devTools'] as const) {
+      if (typeof saved[k] === 'boolean') s[k] = saved[k] as boolean;
+    }
+  } catch {
+    // defaults
+  }
+  return s;
+}
+
+export function saveUiSettings(s: UiSettings): void {
+  try {
+    localStorage.setItem(UI_SETTINGS_KEY, JSON.stringify(s));
+  } catch {
+    // session only
+  }
+  applyUiSettings(s);
+}
+
+/** Apply to the page (root font scale, classes) and to the renderer's display prefs. */
+export function applyUiSettings(s: UiSettings = loadUiSettings()): void {
+  const root = document.documentElement;
+  root.style.setProperty('--ui-scale', String(UI_SCALE_FACTORS[s.uiScale]));
+  root.style.fontSize = `${100 * UI_SCALE_FACTORS[s.uiScale]}%`;
+  root.classList.toggle('reduce-motion', s.reduceMotion);
+  root.classList.toggle('high-contrast', s.highContrast);
+  DISPLAY_PREFS.noiseRings = s.noiseRings;
+  DISPLAY_PREFS.highContrast = s.highContrast;
+  DISPLAY_PREFS.reduceMotion = s.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.classList.toggle('dev-tools-off', !s.devTools);
+}
+
+/** Short vibration on a casualty, if enabled and supported. */
+export function vibrateCasualty(): void {
+  if (!loadUiSettings().vibrateOnCasualty) return;
+  try {
+    navigator.vibrate?.(CASUALTY_VIBRATION_MS);
+  } catch {
+    // unsupported
   }
 }

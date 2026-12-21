@@ -157,7 +157,7 @@ function completeMission(run: RunState, result: MissionResult): RunState {
     hpPctAtStart: round2(run.missionStart?.hpPct ?? 0),
     hpPctAtEnd: round2(hpPct(roster)),
   });
-  next = { ...next, missionStart: null, lastResult: { result, reward, silent, fallen: fallenIds } };
+  next = { ...next, missionStart: null, lastResult: { result: withoutReport(result), reward, silent, fallen: fallenIds } };
   if (result.outcome === 'failed' || roster.length === 0) return end(next, 'lost');
   if (node.kind === 'final') return end(next, 'won');
   return { ...next, phase: 'result' };
@@ -198,4 +198,10 @@ function addLog(run: RunState, entry: RunLogEntry): RunState {
 
 function round2(x: number): number {
   return Math.round(x * 100) / 100;
+}
+
+/** The saved run keeps results small: the detailed report lives only on the mission end screen. */
+function withoutReport(result: MissionResult): MissionResult {
+  const { report: _r, ...rest } = result;
+  return rest;
 }

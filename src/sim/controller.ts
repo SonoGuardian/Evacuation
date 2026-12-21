@@ -58,6 +58,19 @@ export class SimController {
     this.queue.push(cmd);
   }
 
+  /** Drop one queued order (only possible before it is applied, i.e. while paused). */
+  cancelPending(index: number): Command | null {
+    if (index < 0 || index >= this.queue.length) return null;
+    return this.queue.splice(index, 1)[0];
+  }
+
+  /** Drop every queued order. Returns how many were dropped. */
+  clearPending(): number {
+    const n = this.queue.length;
+    this.queue = [];
+    return n;
+  }
+
   pause(): void {
     this._paused = true;
   }

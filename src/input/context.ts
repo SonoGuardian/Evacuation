@@ -1,3 +1,4 @@
+import type { ViewRequests } from './viewRequests';
 import type { CameraControl } from '../render/camera';
 import type { VisibilityCache } from '../render/visibilityCache';
 import type { SimController } from '../sim/controller';
@@ -12,4 +13,6 @@ export interface InputContext {
   dev: DevState;
   /** What the player can see; hidden zombies can't be clicked. */
   visibility: VisibilityCache;
+  /** Requests to the UI (notices). */
+  view: ViewRequests;
 }

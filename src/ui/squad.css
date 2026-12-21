@@ -1,0 +1,300 @@
+/* Bottom zone: squad cards and the contextual command bar (TASK 7f). */
+.hud-bottom {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-end;
+}
+
+.squad-list {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.squad-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 0 0 auto;
+  width: 164px;
+  padding: 6px 8px 6px 10px;
+  border: 1px solid var(--panel-border);
+  border-left: 4px solid var(--role);
+  border-radius: var(--r-2);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-small);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  pointer-events: auto;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.squad-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.squad-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.squad-badge {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--role);
+  color: var(--bg);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+}
+
+.squad-callsign {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+
+.squad-check,
+.squad-kia {
+  display: none;
+  flex: 0 0 auto;
+}
+
+.squad-check .icon,
+.squad-kia .icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.squad-check {
+  color: var(--headline);
+}
+
+.squad-weapon {
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.squad-hp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.squad-hp-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-0);
+  overflow: hidden;
+}
+
+.squad-hp-fill {
+  display: block;
+  height: 100%;
+  background: #8fa070;
+  transition: width var(--t-base);
+}
+
+.squad-hp-text {
+  min-width: 2.4em;
+  text-align: right;
+  font-weight: 600;
+}
+
+.squad-ammo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 14px;
+}
+
+.squad-rounds {
+  min-width: 1.6em;
+  font-weight: 600;
+}
+
+.squad-pips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.squad-pips .pip {
+  display: block;
+  width: 5px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--text-secondary);
+}
+
+.pip-more {
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+}
+
+.squad-icons {
+  position: absolute;
+  top: 26px;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  color: var(--headline);
+}
+
+.squad-icons .icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.squad-icons .icon--noAmmo,
+.squad-icons .icon--reloading {
+  color: var(--warning);
+}
+
+.squad-status {
+  color: var(--headline);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Selected: outline + check mark (not color only). */
+.squad-card.selected {
+  border-color: var(--headline);
+  border-left-color: var(--role);
+  box-shadow: inset 0 0 0 1px var(--headline);
+}
+
+.squad-card.selected .squad-check {
+  display: block;
+}
+
+/* Low HP / low ammo: color plus a text-weight change, so it reads in grayscale too. */
+.squad-card.hp-low .squad-hp-fill {
+  background: repeating-linear-gradient(135deg, var(--danger) 0 4px, #6d2e24 4px 8px);
+}
+
+.squad-card.hp-low .squad-hp-text {
+  color: var(--danger);
+  text-decoration: underline;
+}
+
+.squad-card.ammo-low .squad-rounds {
+  color: var(--warning);
+  text-decoration: underline;
+}
+
+.squad-card.hit {
+  border-color: var(--danger);
+  animation: card-hit 0.6s ease-out;
+}
+
+@keyframes card-hit {
+  0% {
+    background: rgba(176, 80, 62, 0.45);
+  }
+  100% {
+    background: var(--panel);
+  }
+}
+
+:root.reduce-motion .squad-card.hit {
+  animation: none;
+}
+
+/* KIA: grey, cross, no live readouts. */
+.squad-card.dead {
+  opacity: 0.5;
+  filter: grayscale(1);
+  cursor: default;
+}
+
+.squad-card.dead .squad-kia {
+  display: block;
+  color: var(--danger);
+}
+
+.squad-card.dead .squad-hp,
+.squad-card.dead .squad-ammo {
+  visibility: hidden;
+}
+
+.squad-card.dead .squad-status {
+  color: var(--danger);
+}
+
+/* Narrow portrait: command bar in one row above compact cards so four fit without scrolling. */
+@media (max-width: 520px) {
+  .hud-bottom {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .squad-card {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    padding: 5px 4px 5px 7px;
+  }
+  .squad-badge,
+  .squad-weapon {
+    display: none;
+  }
+  .squad-icons {
+    position: static;
+    min-height: 14px;
+  }
+  .squad-status {
+    display: none;
+  }
+  .squad-hp-text {
+    min-width: 0;
+  }
+}
+
+/* Short landscape screens (phones on their side): compact cards and a one-row command bar. */
+@media (max-height: 500px) {
+  .squad-card {
+    width: 104px;
+    padding: 4px 4px 4px 7px;
+  }
+  .squad-badge,
+  .squad-weapon,
+  .squad-status {
+    display: none;
+  }
+  .squad-icons {
+    position: static;
+    min-height: 14px;
+  }
+}
+
+
+@media (max-width: 520px) {
+  .squad-callsign {
+    font-size: var(--fs-small);
+  }
+}

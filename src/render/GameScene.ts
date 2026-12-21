@@ -15,6 +15,9 @@ import { EffectsView } from './effectsView';
 import { FogView } from './fogView';
 import { GhostTracker } from './ghosts';
 import { GhostView } from './ghostView';
+import { GuideView } from './guideView';
+import { HUD } from '../data/hud';
+import { lastHitTicks } from '../sim/events';
 import { drawMap } from './mapView';
 import { MarkerView } from './markerView';
 import { ObjectiveView } from './objectiveView';
@@ -42,6 +45,7 @@ export class GameScene extends Phaser.Scene {
   private ghosts = new GhostTracker();
   private ghostView!: GhostView;
   private markers!: MarkerView;
+  private guide!: GuideView;
   private router!: InputRouter;
   private camera!: CameraControl;
 
@@ -67,13 +71,14 @@ export class GameScene extends Phaser.Scene {
     this.units = new UnitView(this);
     this.effects = new EffectsView(this);
     this.objective = new ObjectiveView(this);
+    this.guide = new GuideView(this);
     this.camera = new CameraControl(this.cameras.main, controller.world.map);
     this.camera.fit(tileToWorld(tileCenter(controller.world.map.spawn)));
     const onResize = () => this.camera.clamp();
     this.scale.on(Phaser.Scale.Events.RESIZE, onResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, onResize));
 
-    const ctx: InputContext = { controller, selection, dev, camera: this.camera, visibility: this.visibility };
+    const ctx: InputContext = { controller, selection, dev, camera: this.camera, visibility: this.visibility, view: this.deps.view };
     this.router = new InputRouter(this, ctx);
   }
 
@@ -96,8 +101,11 @@ export class GameScene extends Phaser.Scene {
     const preview = hover ? { tile: hover, formation: effectiveFormation(controller) } : null;
     this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box, seen, preview);
     this.zombies.draw(world.zombies, seen);
-    this.units.draw(world.units, selection.selected);
+    const flash = HUD.hitFlashSeconds * SIM_CONFIG.ticksPerSecond;
+    const hurt = new Set([...lastHitTicks(world.events)].filter(([, tick]) => world.tick - tick <= flash).map(([id]) => id));
+    this.units.draw(world.units, selection.selected, hurt);
     this.effects.draw(world, seen);
     this.objective.draw(world.objective);
+    this.guide.draw(world, this.camera, view, seen, dev.revealMap ? new Map() : this.ghosts.ghosts);
   }
 }

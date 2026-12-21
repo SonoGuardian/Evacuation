@@ -1,3 +1,4 @@
+import { markerStyle } from './displayPrefs';
 import Phaser from 'phaser';
 import { type Zombie, isAlive } from '../sim/unit';
 import { RENDER_CONFIG } from './config';
@@ -21,10 +22,11 @@ export class ZombieView {
     const c = this.corpses;
     g.clear();
     c.clear();
+    const ms = markerStyle();
     for (const z of zombies) {
       const p = tileToWorld(z.pos);
       const style = ZOMBIE_STYLES[z.type];
-      const r = style.radius * T;
+      const r = style.radius * T * ms.scale;
       if (!isAlive(z)) {
         c.fillStyle(PALETTE.deadMark, 0.75).fillEllipse(p.x, p.y + 2, r * 2.4, r * 1.6);
         c.lineStyle(2, style.dark, 0.9);
@@ -35,7 +37,7 @@ export class ZombieView {
       if (!visible.has(z.id)) continue;
       g.fillStyle(0x000000, 0.35).fillCircle(p.x + 1.5, p.y + 2.5, r);
       g.fillStyle(style.body).fillCircle(p.x, p.y, r);
-      g.lineStyle(2, style.dark).strokeCircle(p.x, p.y, r);
+      g.lineStyle(ms.outline, ms.outline > 2 ? 0x000000 : style.dark).strokeCircle(p.x, p.y, r);
       g.fillStyle(style.dark).fillCircle(p.x, p.y, r * 0.35);
     }
   }

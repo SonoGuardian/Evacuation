@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import type { InputContext } from './context';
-import { devPlaceAt, orderAt } from './orders';
+import { cancelQueuedAt, devPlaceAt, orderAt } from './orders';
 import { unitAt } from './picking';
 import { movedBeyond, pickRadius, screenToTileUnits } from './pointerUtil';
 
@@ -64,6 +64,7 @@ export class TouchInput {
 
   private handleTap(sx: number, sy: number): void {
     if (devPlaceAt(this.ctx, sx, sy)) return;
+    if (cancelQueuedAt(this.ctx, sx, sy, 0.6)) return;
     const { controller, selection } = this.ctx;
     const unit = unitAt(controller.world.units, screenToTileUnits(this.ctx, sx, sy), pickRadius(this.ctx, 0.6));
     if (unit) {

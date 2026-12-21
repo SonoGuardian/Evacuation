@@ -1,24 +1,39 @@
 import { t } from '../../i18n/en';
 import type { RunNode } from '../../sim/run/types';
+import { chip, riskRow } from '../components/card';
 import { el } from '../dom';
+import { icon } from '../theme/icons';
+import { areaLabel, NODE_ICONS } from '../viewmodels/runVM';
 
-/** A node on the run map: kind, risk skulls, objective, zombie band and the visible reward. */
-export function nodeCard(node: RunNode, state: 'open' | 'chosen' | 'past' | 'locked', onChoose?: () => void): HTMLElement {
-  const card = el(onChoose ? 'button' : 'div', `run-node ${node.kind} ${state}`);
+export type NodeState = 'open' | 'chosen' | 'past' | 'locked';
+
+const REWARD_ICONS = { ammo: 'ammo', medkits: 'medkit', survivor: 'soldier' } as const;
+
+/** A node on the run map: icon + kind, risk skulls, objective, area size, reward. Tap opens details. */
+export function nodeCard(node: RunNode, state: NodeState, onOpen?: () => void): HTMLElement {
+  const card = el(onOpen ? 'button' : 'div', `run-node run-node--${node.kind} run-node--${state}`);
   if (card instanceof HTMLButtonElement) {
     card.type = 'button';
-    card.addEventListener('click', () => onChoose?.());
+    card.addEventListener('click', () => onOpen?.());
   }
   const head = el('div', 'run-node-head');
-  head.append(el('strong', '', t.run.nodeKinds[node.kind]));
-  if (node.risk > 0) head.append(el('span', 'skulls', '☠'.repeat(node.risk), ));
+  const name = el('strong', 'run-node-name');
+  name.append(icon(NODE_ICONS[node.kind]), document.createTextNode(t.run.nodeKinds[node.kind]));
+  head.append(name);
+  if (node.risk > 0) head.append(riskRow(node.risk, t.run.ui.riskLabel(node.risk)));
   card.append(head);
   if (node.mission) {
     card.append(el('span', 'run-node-line', t.run.objectives[node.mission.objective]));
-    card.append(el('span', 'run-node-line muted', `${t.run.map.tier(node.tier)} · ${t.run.map.zombies(...node.mission.zombieBand)}`));
+    const area = areaLabel(node);
+    card.append(el('span', 'run-node-line muted', `${area ? `${area} · ` : ''}${t.run.map.zombies(...node.mission.zombieBand)}`));
   } else {
     card.append(el('span', 'run-node-line muted', node.kind === 'camp' ? t.run.map.campText : t.run.map.cacheText));
   }
-  if (node.reward) card.append(el('span', `chip reward ${node.reward.kind}`, t.run.rewards[node.reward.kind](node.reward.amount)));
+  if (node.reward) card.append(chip(t.run.rewards[node.reward.kind](node.reward.amount), REWARD_ICONS[node.reward.kind], 'accent'));
+  if (state === 'chosen') {
+    const mark = el('span', 'run-node-state');
+    mark.append(icon('check'), document.createTextNode(t.run.ui.chosen));
+    card.append(mark);
+  }
   return card;
 }

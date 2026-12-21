@@ -1,3 +1,4 @@
+import { markerStyle } from './displayPrefs';
 import Phaser from 'phaser';
 import { t } from '../i18n/en';
 import { type Unit, isAlive } from '../sim/unit';
@@ -16,10 +17,12 @@ export class UnitView {
     this.g = scene.add.graphics().setDepth(20);
   }
 
-  draw(units: readonly Unit[], selected: ReadonlySet<number>): void {
+  /** `hurt` = soldiers hit within the last HUD.hitFlashSeconds (flash ring). */
+  draw(units: readonly Unit[], selected: ReadonlySet<number>, hurt: ReadonlySet<number> = new Set()): void {
     const g = this.g;
     g.clear();
-    const r = RENDER_CONFIG.unitRadius * T;
+    const ms = markerStyle();
+    const r = RENDER_CONFIG.unitRadius * T * ms.scale;
     for (const u of units) {
       const p = tileToWorld(u.pos);
       const label = this.label(u).setPosition(p.x, p.y);
@@ -31,6 +34,10 @@ export class UnitView {
         label.setVisible(false);
         continue;
       }
+      if (hurt.has(u.id)) {
+        g.fillStyle(PALETTE.focus, 0.35).fillCircle(p.x, p.y, r + 7);
+        g.lineStyle(2, PALETTE.focus, 0.95).strokeCircle(p.x, p.y, r + 8);
+      }
       if (selected.has(u.id)) {
         g.lineStyle(3, PALETTE.selection, 0.95).strokeCircle(p.x, p.y, r + 5);
       }
@@ -40,7 +47,7 @@ export class UnitView {
       g.fillStyle(0x000000, 0.35).fillCircle(p.x + 1, p.y + (sneak ? 1.2 : 2.5), body);
       g.fillStyle(roleColor(u.roleId)).fillCircle(p.x, p.y, body);
       if (sneak) g.fillStyle(0x000000, RENDER_CONFIG.sneakShade).fillCircle(p.x, p.y, body);
-      g.lineStyle(2, PALETTE.unitOutline).strokeCircle(p.x, p.y, body);
+      g.lineStyle(ms.outline, PALETTE.unitOutline).strokeCircle(p.x, p.y, body);
       label.setAlpha(sneak ? 0.75 : 1);
       if (u.stance === 'hold') {
         g.lineStyle(2, PALETTE.hold, 0.9).strokeRect(p.x - r - 3, p.y - r - 3, (r + 3) * 2, (r + 3) * 2);

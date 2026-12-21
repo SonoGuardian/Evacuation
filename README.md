@@ -61,15 +61,43 @@ npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 | Hold position | H, or the Hold button | Hold button |
 | Pause / resume | Space, or the Pause button | Pause button |
 | Speed 1x/2x | F, or the Speed button | Speed button |
-| Auto-pause settings | Help panel checkboxes (saved in the browser) | Help panel |
-| Jump to auto-pause reason | Show button in the paused banner | Show button |
-| Dev tools | Dev button (spawn zombies, reveal map, refill ammo, teleport to extraction, complete objective) | Dev button |
+| Cancel one queued order | While paused, click its marker | While paused, tap its marker |
+| Cancel all queued orders | Clear orders in the PAUSED strip | Clear orders |
+| Center on a soldier | Click a selected squad card again | Tap a selected squad card again |
+| Event history | Click the event log (last 20 lines) | Tap the event log |
+| Button descriptions | Hover or focus a command button | Long-press it |
+| Keyboard shortcuts | ? | - |
+| Auto-pause settings | Help → Settings (saved in the browser) | Help → Settings |
+| Jump to auto-pause reason | Jump to in the PAUSED strip | Jump to |
+| Dev tools | Dev button (spawn zombies, reveal map, refill ammo, teleport to extraction, complete objective); hide it in Settings | Dev button |
 | Pan | Right or middle drag, arrow keys | One-finger drag |
 | Zoom | Mouse wheel | Pinch |
 
 Orders given while paused are shown as dashed amber lines (to each soldier's formation slot) and
-execute when you resume. By default the game auto-pauses when a soldier goes down or runs out of ammo
-(toggles in the Help panel). The shortest way to the objective is guarded; a quieter detour always exists.
+execute when you resume; the PAUSED strip under the top bar counts them. By default the game
+auto-pauses when a soldier goes down or runs out of ammo (toggles in Settings). The command bar only
+shows actions that fit the selection. Arrows at the screen edge point to the objective (amber) and to
+known zombies near the squad (red) when they are off screen. The shortest way to the objective is guarded; a quieter detour always exists.
+
+## Settings
+
+Main menu → Settings, or Help → Settings in a mission. Saved in the browser (`evacuation.ui.v1`):
+UI scale (S / M / L), reduce motion (also follows the system setting), high contrast markers,
+noise rings, confirm before abandoning a run, vibration on casualties (phones), show dev tools,
+and the auto-pause events. First-time hints are remembered in `evacuation.hints.v1`
+(Settings → "Show first-time hints again").
+
+## UI preview route (development)
+
+With dev tools enabled (`src/data/dev.ts`), any screen can be opened with fixture data, no playing
+needed: `?screen=<name>&fixture=<name>`, for example `?screen=missionEnd&fixture=failed`.
+
+| Screen | Fixtures |
+| --- | --- |
+| `missionEnd` | `success`, `success-silent`, `success-noloss`, `failed`, `long`, `short`, `one-soldier` |
+| `menu` | (none) |
+| `runMap`, `briefing`, `result`, `camp`, `cache` | the screen's own name |
+| `runEnd` | `won` (default), `lost` |
 
 ## Run mode
 

@@ -1,3 +1,4 @@
+import { addTimeline, stepReport } from './report';
 import { COMBAT } from '../data/combat';
 import { stepEvents } from './events';
 import { stepFieldMedic } from './fieldMedic';
@@ -25,10 +26,15 @@ export function stepWorld(world: World, dt: number): void {
   world.noises = world.noises.filter((n) => world.tick - n.tick < keepNoise);
   stepObjective(world, dt);
   stepEvents(world);
+  const ended = world.outcome;
   world.outcome = checkOutcome(world);
+  stepReport(world);
+  if (!ended && world.outcome) addTimeline(world, { kind: OUTCOME_MILESTONE[world.outcome] });
   if (world.outcome === 'extracted' && world.objective.item?.carriedBy != null) world.stats.itemRecovered = true;
   world.tick++;
 }
+
+const OUTCOME_MILESTONE = { extracted: 'Extraction', cleared: 'AreaClear', failed: 'SquadLost' } as const;
 
 /**
  * Squad dead = failed (checked first, so dying on the extraction tick still loses);

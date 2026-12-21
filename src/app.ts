@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { t } from './i18n/en';
 import { type MissionConfig, findMission } from './data/missions';
 import { SIM_CONFIG } from './data/sim';
 import { STARTING_SQUAD } from './data/soldiers';
@@ -87,11 +88,15 @@ export class App {
     const deps: GameSceneDeps = { controller, selection, dev, view };
     this.game.scene.start(SCENE_KEY, deps);
     this.hud = new Hud(this.hudRoot, controller, selection, dev, view, {
+      missionName: t.missions[mission.id].name,
       restart: () => this.start(mission, seed, run),
       menu: () => this.showMenu(),
+      run: run?.store.run,
       continueRun: run
         ? () => {
             run.store.dispatch({ type: 'CompleteMission', result: extractMissionResult(controller.world) });
+            // The mission end screen already showed the supplies: skip the short result screen.
+            if (run.store.run.phase === 'result') run.store.dispatch({ type: 'Continue' });
             this.stopMission();
             run.back();
           }

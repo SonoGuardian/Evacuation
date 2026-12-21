@@ -1,52 +1,93 @@
 import { DEV_TOOLS } from '../../data/dev';
 import { t } from '../../i18n/en';
-import type { RunAction, RunState } from '../../sim/run/types';
-import { button, el } from '../dom';
-import { nodeCard } from './nodeCard';
-import { squadPanel } from './squadPanel';
+import { currentNode } from '../../sim/run/reducer';
+import type { RunState } from '../../sim/run/types';
+import { uiButton } from '../components/button';
+import { confirmDialog } from '../components/confirmDialog';
+import { el } from '../dom';
+import { briefingSheet, type RunDispatch } from './briefingSheet';
+import { nodeCard, type NodeState } from './nodeCard';
+import { runLayout } from './runLayout';
+import { loadUiSettings } from '../settings';
+import { Hints } from '../hints';
 
-/** Layers as rows (earliest at the top), one node to choose in the current layer. */
-export function runMapScreen(run: RunState, dispatch: (a: RunAction) => void, onMenu: () => void): HTMLElement {
+/**
+ * The route: layers top to bottom (left to right on a landscape phone) joined by a line. Passed
+ * layers are dimmed with their outcome, the current one is highlighted. Any node opens details in a
+ * sheet; only the current layer can be entered. In the briefing phase the chosen node's sheet is open.
+ */
+export function runMapScreen(run: RunState, prev: RunState | null, dispatch: RunDispatch, onMenu: () => void): HTMLElement {
+  const U = t.run.ui;
+  const layout = runLayout(run, prev);
   const chosen = new Set(run.log.flatMap((e) => (e.type === 'node' ? [e.nodeId] : [])));
-  const main = el('div', 'run-main');
-  main.append(el('h2', '', t.run.map.title));
+  const outcomes = new Map<string, 'success' | 'failed'>();
+  let lastNode = '';
+  for (const e of run.log) {
+    if (e.type === 'node') lastNode = e.nodeId;
+    if (e.type === 'mission') outcomes.set(lastNode, e.outcome);
+  }
+  layout.main.append(el('h2', 'run-title', t.run.map.title));
+  const route = el('ol', 'run-route');
   run.map.forEach((layer, i) => {
-    const row = el('div', `run-layer ${i === run.position.layer ? 'current' : i < run.position.layer ? 'past' : 'future'}`);
-    row.append(el('span', 'run-layer-label', t.run.map.layer(i + 1)));
+    const where = i === run.position.layer ? 'current' : i < run.position.layer ? 'past' : 'future';
+    const li = el('li', `run-layer run-layer--${where}`);
+    const label = el('span', 'run-layer-label', t.run.map.layer(i + 1));
+    if (where === 'current') label.append(el('span', 'run-layer-hint', ` · ${U.current}`));
+    li.append(label);
     const nodes = el('div', 'run-layer-nodes');
     for (const node of layer) {
-      const state = i === run.position.layer ? 'open' : i < run.position.layer ? (chosen.has(node.id) ? 'chosen' : 'past') : 'locked';
-      const choose = state === 'open' ? () => dispatch({ type: 'ChooseNode', nodeId: node.id }) : undefined;
-      nodes.append(nodeCard(node, state, choose));
+      const state: NodeState = where === 'current' ? 'open' : where === 'past' ? (chosen.has(node.id) ? 'chosen' : 'past') : 'locked';
+      const open = state === 'past' ? undefined : () => briefingSheet(run, node, state === 'open', dispatch);
+      const card = nodeCard(node, state, open);
+      const outcome = outcomes.get(node.id);
+      if (outcome === 'failed') card.append(Object.assign(el('span', 'run-node-state run-node-state--bad'), { textContent: t.run.endUi.outcome.failed }));
+      nodes.append(card);
     }
-    row.append(nodes);
-    main.append(row);
+    li.append(nodes);
+    route.append(li);
   });
-  const actions = el('div', 'run-actions');
-  let armed = false;
-  const abandon = button('run-abandon', t.run.map.abandon, () => {
-    if (!armed) {
-      armed = true;
-      abandon.textContent = t.run.map.abandonConfirm;
-      return;
-    }
-    dispatch({ type: 'Abandon' });
-  });
-  actions.append(button('run-menu', t.end.menu, onMenu), abandon);
+  layout.main.append(route);
+  const hints = new Hints();
+  layout.main.prepend(hints.root);
+  if (run.phase === 'map') hints.show('firstRunMap');
+
+  const tools = el('div', 'run-tools');
+  tools.append(
+    uiButton({ label: t.end.menu, icon: 'back', onPress: onMenu }).el,
+    uiButton({
+      label: U.abandonConfirm,
+      variant: 'danger',
+      onPress: () =>
+        !loadUiSettings().confirmAbandon
+          ? dispatch({ type: 'Abandon' })
+          : confirmDialog({
+          title: U.abandonTitle,
+          message: U.abandonText(run.roster.length),
+          confirmLabel: U.abandonConfirm,
+          cancelLabel: U.cancel,
+          danger: true,
+          onConfirm: () => dispatch({ type: 'Abandon' }),
+        }),
+    }).el,
+  );
   if (DEV_TOOLS.enabled) {
-    actions.append(
-      button('run-dev', t.run.dev.addMedkits, () => dispatch({ type: 'DevAddMedkits' })),
-      button('run-dev', t.run.dev.addAmmo, () => dispatch({ type: 'DevAddAmmo' })),
-      button('run-dev', t.run.dev.skipToFinal, () => dispatch({ type: 'DevSkipToFinal' })),
+    const dev = el('div', 'run-dev');
+    dev.append(
+      uiButton({ label: t.run.dev.addMedkits, onPress: () => dispatch({ type: 'DevAddMedkits' }) }).el,
+      uiButton({ label: t.run.dev.addAmmo, onPress: () => dispatch({ type: 'DevAddAmmo' }) }).el,
+      uiButton({ label: t.run.dev.skipToFinal, onPress: () => dispatch({ type: 'DevSkipToFinal' }) }).el,
     );
+    tools.append(dev);
   }
-  main.append(actions);
-  return frame(main, squadPanel(run));
+  layout.main.append(tools);
+  layout.footer.remove();
+
+  if (run.phase === 'briefing') {
+    const node = currentNode(run);
+    if (node) requestAnimationFrame(() => briefingSheet(run, node, true, dispatch, () => dispatch({ type: 'Back' })));
+  }
+  const current = route.children[run.position.layer] as HTMLElement | undefined;
+  requestAnimationFrame(() => current?.scrollIntoView({ block: 'center', inline: 'center' }));
+  return layout.root;
 }
 
-/** Run screen layout: content + squad panel (side by side when wide, stacked when narrow). */
-export function frame(main: HTMLElement, side: HTMLElement): HTMLElement {
-  const root = el('div', 'run-screen');
-  root.append(main, side);
-  return root;
-}

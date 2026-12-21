@@ -1,36 +1,96 @@
 import { t } from '../../i18n/en';
-import { missionsCleared } from '../../sim/run/reducer';
 import type { RunState } from '../../sim/run/types';
-import { button, el } from '../dom';
-import { table } from './phaseScreens';
-import { frame } from './runMapScreen';
+import { uiButton } from '../components/button';
+import { disclosure, riskRow, sectionTitle } from '../components/card';
+import { toast } from '../components/toast';
+import { el } from '../dom';
+import { icon } from '../theme/icons';
+import { journey, resourceCurves, runEndVM } from '../viewmodels/runVM';
+import { curvesChart } from './curvesChart';
 import { copyText, loadRunLogs } from './runStore';
-import { squadPanel } from './squadPanel';
+import { table } from './phaseScreens';
 
-/** Won or lost: seed, missions, roster/fallen, totals, Copy run log. */
-export function runEndScreen(run: RunState, actions: { newRun: () => void; menu: () => void }): HTMLElement {
-  const won = run.phase === 'won';
-  const main = el('div', `run-main run-end ${won ? 'won' : 'lost'}`);
-  main.append(el('h2', '', won ? t.run.end.won : t.run.end.lost), el('p', 'run-note', won ? t.run.end.wonText : t.run.end.lostText));
-  const kills = [...run.roster, ...run.fallen.map((f) => f.soldier)].reduce((a, s) => a + s.kills, 0);
-  main.append(
-    table([
-      [t.run.end.seed, run.seed],
-      [t.run.end.missions, String(missionsCleared(run))],
-      [t.run.end.survivors, run.roster.map((s) => s.callsign).join(', ') || '-'],
-      [t.run.end.fallen, run.fallen.map((f) => f.soldier.callsign).join(', ') || '-'],
-      [t.run.end.kills, String(kills)],
-    ]),
+export interface RunEndActions {
+  newRun: () => void;
+  sameSeed: () => void;
+  menu: () => void;
+}
+
+/** Run end: headline + summary, journey, resource curves, survivors and the fallen, totals, actions. */
+export function runEndScreen(run: RunState, actions: RunEndActions): HTMLElement {
+  const E = t.run.endUi;
+  const vm = runEndVM(run);
+  const root = el('div', `run-screen run-end run-end--${vm.won ? 'won' : 'lost'}`);
+  const column = el('div', 'run-column');
+  const main = el('main', 'run-main');
+  const head = el('header', 'me-verdict');
+  const h = el('h2');
+  h.append(icon(vm.won ? 'flag' : 'kia'), document.createTextNode(vm.headline));
+  head.append(h, el('p', '', vm.summary));
+  main.append(head);
+
+  main.append(sectionTitle(E.journey));
+  const strip = el('ol', 'run-journey');
+  for (const step of journey(run)) {
+    const li = el('li', `run-journey__step run-journey__step--${step.outcome}`);
+    const top = el('span', 'run-journey__icon');
+    top.append(icon(step.outcome === 'failed' ? 'kia' : step.icon));
+    li.append(top, el('span', 'run-journey__label', step.label));
+    if (step.risk > 0) li.append(riskRow(step.risk, t.run.ui.riskLabel(step.risk)));
+    li.append(el('span', 'run-journey__outcome', E.outcome[step.outcome]));
+    strip.append(li);
+  }
+  main.append(strip);
+
+  const curves = resourceCurves(run);
+  if (curves.length > 1) main.append(sectionTitle(E.curves), curvesChart(curves));
+
+  main.append(sectionTitle(E.roster));
+  const roster = el('ul', 'run-roll');
+  if (vm.survivors.length === 0) roster.append(el('li', 'muted', E.nobody));
+  for (const s of vm.survivors) {
+    const li = el('li');
+    li.append(el('strong', '', s.callsign), el('span', 'muted', s.line));
+    roster.append(li);
+  }
+  main.append(roster);
+  if (vm.fallen.length > 0) {
+    main.append(sectionTitle(E.memorial));
+    const memorial = el('ul', 'run-roll run-roll--fallen');
+    for (const f of vm.fallen) {
+      const li = el('li');
+      const name = el('strong');
+      name.append(icon('kia'), document.createTextNode(f.callsign));
+      li.append(name, el('span', 'muted', f.line), el('span', 'muted', f.where));
+      memorial.append(li);
+    }
+    main.append(memorial);
+  }
+  main.append(disclosure(E.totals, table([[t.run.end.seed, run.seed], ...vm.totals])));
+
+  const advanced = el('div', 'ui-actions');
+  advanced.append(
+    uiButton({
+      label: t.run.end.copyLog,
+      icon: 'copy',
+      onPress: () => {
+        const text = JSON.stringify({ run: run.log, recentRuns: loadRunLogs() }, null, 2);
+        void copyText(text, advanced).then((ok) => toast(ok ? t.run.end.copied : t.report.actions.copyFailed));
+      },
+    }).el,
   );
-  const status = el('p', 'run-note');
-  const copy = button('run-copy', t.run.end.copyLog, () => {
-    const text = JSON.stringify({ run: run.log, recentRuns: loadRunLogs() }, null, 2);
-    void copyText(text, main).then((ok) => {
-      if (ok) status.textContent = t.run.end.copied;
-    });
-  });
-  const actionsRow = el('div', 'run-actions');
-  actionsRow.append(button('run-primary', t.run.end.newRun, actions.newRun), copy, button('', t.run.end.menu, actions.menu));
-  main.append(actionsRow, status);
-  return frame(main, squadPanel(run));
+  main.append(disclosure(E.advanced, advanced));
+
+  const footer = el('div', 'run-footer');
+  const secondary = el('div', 'run-footer__secondary');
+  secondary.append(
+    uiButton({ label: E.sameSeed, onPress: actions.sameSeed }).el,
+    uiButton({ label: E.copySeed, icon: 'copy', onPress: () => void copyText(run.seed, footer).then((ok) => toast(ok ? t.report.actions.copied : t.report.actions.copyFailed)) }).el,
+    uiButton({ label: t.run.end.menu, onPress: actions.menu }).el,
+  );
+  const primary = uiButton({ label: t.run.end.newRun, variant: 'primary', onPress: actions.newRun });
+  footer.append(secondary, primary.el);
+  column.append(main, footer);
+  root.append(column);
+  return root;
 }

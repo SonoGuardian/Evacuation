@@ -1,8 +1,9 @@
+import { addTimeline, type TimelineKind } from './report';
 import { EVENT_LOG, type GameEventType } from '../data/events';
 import { isOutOfAmmo } from './soldierAi';
 import { isAlive } from './unit';
 import { squadSees } from './visibility';
-import type { World } from './world';
+import { findZombie, type World } from './world';
 
 export interface GameEvent {
   /** Increasing number, unique per world (lets UI find events it has not handled yet). */
@@ -18,7 +19,14 @@ export function pushEvent(world: World, type: GameEventType, ids: { unitId?: num
   world.events.push({ seq: world.eventSeq++, tick: world.tick, type, ...ids });
   const extra = world.events.length - EVENT_LOG.bufferSize;
   if (extra > 0) world.events.splice(0, extra);
+  if (TIMELINE_EVENTS.has(type)) {
+    const zombieType = ids.zombieId !== undefined ? findZombie(world, ids.zombieId)?.type : undefined;
+    addTimeline(world, { kind: type as TimelineKind, unitId: ids.unitId, ...(zombieType ? { zombieType } : {}) });
+  }
 }
+
+/** HUD events that are also report milestones (casualties are added by the report itself). */
+const TIMELINE_EVENTS: ReadonlySet<GameEventType> = new Set(['Contact', 'OutOfAmmo', 'ItemPickedUp', 'ObjectiveReady']);
 
 /**
  * Events that come from watching state rather than from a single action: first sighting of each
@@ -42,4 +50,11 @@ export function stepEvents(world: World): void {
   } else if (o.holdTimer === 0) {
     o.readyAnnounced = false;
   }
+}
+
+/** Last hit tick per soldier, from the event buffer. */
+export function lastHitTicks(events: readonly GameEvent[]): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const e of events) if ((e.type === 'SoldierHit' || e.type === 'SoldierDown') && e.unitId !== undefined) out.set(e.unitId, e.tick);
+  return out;
 }

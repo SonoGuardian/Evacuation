@@ -1,3 +1,4 @@
+import { createReport, type MissionReport } from './report';
 import type { FormationId } from '../data/formations';
 import { MEDKIT } from '../data/medkit';
 import type { MissionConfig } from '../data/missions';
@@ -60,6 +61,8 @@ export interface World {
   events: GameEvent[];
   eventSeq: number;
   stats: MissionStats;
+  /** Detailed mission report for the end screens (TASK 7b). */
+  report: MissionReport;
   /** Names of the soldiers in this mission (for UI). Unit.soldierId refers to SoldierDef.id here. */
   squad: SoldierDef[];
   /** Field medkits left (6f); null = unlimited. */
@@ -143,6 +146,7 @@ export function createWorld(
       objective: mission.objective.type,
       itemRecovered: false,
     },
+    report: createReport(units),
     squad: [...squad],
     medkits: setup.medkits !== undefined ? setup.medkits : MEDKIT.unlimitedInSingleMission ? null : 0,
     objective: createObjectiveState(mission.objective),
@@ -191,6 +195,7 @@ export function snapshot(world: World): string {
     noises: world.noises,
     events: world.events,
     stats: world.stats,
+    report: world.report,
     medkits: world.medkits,
     objective: world.objective,
     formation: world.formation,

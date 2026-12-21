@@ -1,0 +1,72 @@
+import type { RunAction, RunState } from '../../sim/run/types';
+import { createMainMenu } from '../mainMenu';
+import { toast } from '../components/toast';
+import { campScreen, cacheScreen, resultScreen } from '../run/phaseScreens';
+import { runEndScreen } from '../run/runEndScreen';
+import { runMapScreen } from '../run/runMapScreen';
+import { RUN_FIXTURES } from './runFixtures';
+import { MISSION_FIXTURES, type MissionFixture } from './missionFixtures';
+import { missionEndScreen } from '../missionEnd/missionEndScreen';
+
+/**
+ * Dev preview route: `?screen=<name>&fixture=<name>` renders one screen with fixture data, no game.
+ * Buttons only show a toast with the action they would dispatch.
+ */
+type Render = (root: HTMLElement, fixture: string | null) => boolean;
+
+const noop = (what: string) => () => toast(`Preview: ${what}`);
+const dispatch = (a: RunAction | RunAction[]) => toast(`Preview: ${(Array.isArray(a) ? a : [a]).map((x) => x.type).join(' + ')}`);
+
+function runScreen(build: (run: RunState) => HTMLElement, fallback: keyof typeof RUN_FIXTURES): Render {
+  return (root, fixture) => {
+    const key = (fixture && fixture in RUN_FIXTURES ? fixture : fallback) as keyof typeof RUN_FIXTURES;
+    root.replaceChildren(build(RUN_FIXTURES[key]()));
+    return true;
+  };
+}
+
+export const PREVIEW_SCREENS: Record<string, Render> = {
+  missionEnd: (root, fixture) => {
+    const key = (fixture && fixture in MISSION_FIXTURES ? fixture : 'success') as MissionFixture;
+    const input = MISSION_FIXTURES[key]();
+    const run = input.run !== null;
+    root.replaceChildren(
+      missionEndScreen(input, {
+        primary: { label: run ? 'Continue' : 'Main menu', onPress: noop('primary') },
+        secondary: run ? [] : [{ label: 'Retry', onPress: noop('retry') }],
+      }),
+    );
+    return true;
+  },
+  menu: (root) => {
+    root.replaceChildren(
+      createMainMenu(12345, {
+        single: noop('single mission'),
+        newRun: noop('new run'),
+        continueRun: noop('continue run'),
+        savedRun: RUN_FIXTURES.runMap(),
+        discarded: false,
+      }),
+    );
+    return true;
+  },
+  runMap: runScreen((run) => runMapScreen(run, RUN_FIXTURES.briefing(), dispatch, noop('menu')), 'runMap'),
+  briefing: runScreen((run) => runMapScreen(run, null, dispatch, noop('menu')), 'briefing'),
+  result: runScreen((run) => resultScreen(run, null, dispatch), 'result'),
+  camp: runScreen((run) => campScreen(run, null, dispatch), 'camp'),
+  cache: runScreen((run) => cacheScreen(run, null, dispatch), 'cache'),
+  runEnd: (root, fixture) => {
+    const run = fixture === 'lost' ? RUN_FIXTURES['runEnd-lost']() : RUN_FIXTURES['runEnd-won']();
+    root.replaceChildren(runEndScreen(run, { newRun: noop('new run'), sameSeed: noop('same seed'), menu: noop('menu') }));
+    return true;
+  },
+};
+
+/** Renders the preview if the URL asks for one; returns false otherwise. */
+export function renderPreview(root: HTMLElement, params: URLSearchParams): boolean {
+  const screen = params.get('screen');
+  const render = screen ? PREVIEW_SCREENS[screen] : undefined;
+  if (!render) return false;
+  document.documentElement.classList.add('preview');
+  return render(root, params.get('fixture'));
+}

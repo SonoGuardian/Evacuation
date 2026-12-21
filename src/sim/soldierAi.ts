@@ -1,3 +1,4 @@
+import { addTimeline, reportShot } from './report';
 import { COMBAT } from '../data/combat';
 import { getRole } from '../data/roles';
 import { getWeapon } from '../data/weapons';
@@ -32,13 +33,14 @@ export function stepSoldierCombat(world: World, unit: Unit, dt: number): void {
   if (!target || busy || unit.cooldown > 0 || unit.reloadLeft > 0 || unit.ammo === 0) return;
 
   fire(world, unit, target);
-  startReloadIfEmpty(unit);
+  startReloadIfEmpty(world, unit);
 }
 
 /** Begin a reload when the magazine is empty and a spare one is left. */
-export function startReloadIfEmpty(unit: Unit): void {
+export function startReloadIfEmpty(world: World, unit: Unit): void {
   if (unit.ammo === 0 && unit.reloadLeft === 0 && unit.spareMags > 0) {
     unit.reloadLeft = getWeapon(unit.weaponId).reloadTime;
+    addTimeline(world, { kind: 'Reload', unitId: unit.id });
   }
 }
 
@@ -108,13 +110,17 @@ function fire(world: World, unit: Unit, target: Zombie): void {
     to: { ...target.pos },
     hit,
   });
+  let dealt = 0;
   if (hit) {
     world.stats.hits++;
+    const before = target.hp;
     applyDamage(world, target, damageAt(weapon, d));
+    dealt = before - target.hp;
     if (!isAlive(target)) {
       world.stats.kills++;
       unit.kills++;
     }
   }
+  reportShot(world, unit, target, dealt, hit && !isAlive(target));
   emitNoise(world, unit.pos, weapon.noiseRadius, 'shot');
 }

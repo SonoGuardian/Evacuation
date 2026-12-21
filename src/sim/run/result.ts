@@ -1,5 +1,6 @@
 import { SIM_CONFIG } from '../../data/sim';
 import { isAlive } from '../unit';
+import { publicReport } from '../report';
 import type { World } from '../world';
 import type { MissionResult } from './types';
 
@@ -20,5 +21,6 @@ export function extractMissionResult(world: World): MissionResult {
     })),
     itemRecovered: s.itemRecovered,
     medkitsLeft: world.medkits,
+    report: publicReport(world.report),
   };
 }

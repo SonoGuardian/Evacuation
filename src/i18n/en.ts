@@ -1,3 +1,5 @@
+import { enHelp } from './enHelp';
+import { enReport } from './enReport';
 import { enRun } from './enRun';
 import type { WeaponId } from '../data/weapons';
 import type { GameEventType } from '../data/events';
@@ -9,6 +11,8 @@ import type { ZombieTypeId } from '../data/zombies';
 /** Every player-facing string. Add a sibling file (e.g. de.ts) with the same shape to translate. */
 export const en = {
   run: enRun,
+  report: enReport,
+  help: enHelp,
   title: 'Evacuation',
   menu: {
     subtitle: 'Squad tactics in a dead city',
@@ -141,6 +145,29 @@ export const en = {
     selectAll: 'All',
     pausedBanner: 'PAUSED',
     queuedOrders: (n: number) => (n === 1 ? '1 order queued' : `${n} orders queued`),
+    orderCancelled: 'Order cancelled',
+    clearOrders: 'Clear orders',
+    ordersCleared: (n: number) => (n === 1 ? '1 order cleared' : `${n} orders cleared`),
+    jumpTo: 'Jump to',
+    pausedChip: 'Paused',
+    more: 'More',
+    groups: { stance: 'Stance', movement: 'Movement', actions: 'Actions' },
+    logMore: (n: number) => `Show last ${n}`,
+    logLess: 'Show less',
+    objectiveDistance: (n: number) => `${n} tiles`,
+    selectHint: 'Select soldiers to give orders',
+    holdHint: 'Hold (H): stop and hold position. Moving again cancels it.',
+    selectAllHint: 'Select the whole squad (A).',
+    holdOn: 'Holding',
+    holdOff: 'Stop here',
+    logCount: (n: number) => `×${n}`,
+    logTitle: 'Event log',
+    objectiveLabel: 'Objective',
+    selectedMark: 'Selected',
+    hpLabel: (hp: number, max: number) => `HP ${hp} of ${max}`,
+    ammoLabel: (rounds: number, mag: number, spare: number) => `${rounds} of ${mag} rounds, ${spare} spare magazines`,
+    icons: { reloading: 'Reloading', noAmmo: 'Out of ammo', sneak: 'Sneaking', carrying: 'Carrying the case' },
+    centerHint: 'Tap again to center the camera',
     ordersOnResume: 'Orders execute on resume',
     squad: 'Squad',
     hostiles: (n: number) => `Hostiles left: ${n}`,

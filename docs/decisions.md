@@ -323,3 +323,43 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   styles) and fills the protocol table; results are in the README and are an upper bound on ease.
   First result: 100% win rate, ~80% ammo at the final, medkits unused, ~1 min missions. Tuning is
   the next task, not part of TASK 6.
+
+## TASK 7 (UI/UX pass)
+
+- **Design system** is plain CSS custom properties (`src/ui/theme/tokens.css`) plus small DOM factory
+  components (`src/ui/components/`); no UI framework, no new dependency. Dark theme only. Text sizes
+  follow the UI scale setting (`--ui-scale`).
+- **View-models are pure** (`src/ui/viewmodels/`) and tested in Node; DOM code only renders them.
+- **Mission report** lives in the sim (`world.report`) because it needs per-tick data, but it never
+  changes game rules. It is not saved with the run: only the end screen uses it, and the save stays small.
+- **Shot heat** on the map recap is approximated from soldier positions during seconds with shots
+  (exact shot origins would need a bigger report).
+- **Awards and insights** are data (`src/data/reportRules.ts`): conditions on named metrics, so new
+  ones need no code. At most 3 of each.
+- **After a run mission** the new end screen replaces the old result screen; the old one only shows
+  when a saved run is resumed on its result step.
+- **Single mission end:** the primary action is Main menu on success and Retry on failure.
+- **Briefing is a sheet** over the run map (it stays in context). Future nodes open read-only.
+- **Memorial** says where a soldier fell (the node), not the clock time.
+- **Help** is a sheet with tabs fed by one controls list (`src/data/controls.ts`), so How to play,
+  the in-mission help and the `?` overlay cannot drift.
+- **First-time hints**: one at a time, each once, in a fixed priority (selection, pause, contact, low
+  ammo, hit on Free, run map). "Show first-time hints again" in Settings resets them.
+- **HUD layout**: the PAUSED state is a small strip under the top bar, not a banner over the map. A
+  tap on a queued move marker while paused cancels that order; Clear orders drops all.
+- **Command bar** shows only actions that fit the selection: Formation needs 2+ soldiers, Heal needs
+  a Medic in the selection and medkits left. There is no "More" group yet because there are no rare
+  actions; it comes with abilities. On phones the group captions and button captions are hidden to
+  fit one row; the icon, the state and the long-press description remain.
+- **Edge arrows**: amber for the objective (the case until picked up, then the zone), red for at most
+  4 known zombies (seen or ghosts) within 14 tiles of the squad. They stay out of the HUD areas.
+- **Event log** merges consecutive identical lines ("Contact: Walker ×5"); tap shows the last 20.
+- **Hit flash** on cards and map units is driven by SoldierHit events (render/UI only).
+- **Dev tools** can be hidden from the HUD in Settings; the whole dev menu still depends on
+  `DEV_TOOLS.enabled`.
+- **Fixtures** for the preview route are produced by playing the real reducers with scripted results,
+  so they cannot drift from real data shapes.
+- **Timeline markers** in the mission end chart are small SVG targets; the Previous / Next buttons
+  next to the caption are the full-size way to step through them.
+- **Camera start** keeps the map edge at the screen edge (unchanged): the squad can sit near the left
+  edge but stays visible.

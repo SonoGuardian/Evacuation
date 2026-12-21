@@ -1,3 +1,4 @@
+import { t } from '../i18n/en';
 import { nextFireMode } from '../data/fireModes';
 import type { FormationId } from '../data/formations';
 import { getRole } from '../data/roles';
@@ -42,7 +43,28 @@ export function orderAt(ctx: InputContext, sx: number, sy: number, minPickTiles:
   const visible = controller.world.zombies.filter((z) => ctx.visibility.zombies.has(z.id));
   const zombie = unitAt(visible, screenToTileUnits(ctx, sx, sy), pickRadius(ctx, minPickTiles));
   if (zombie) return orderFocus(controller, selection, zombie.id);
-  return orderMove(controller, selection, screenToTile(ctx, sx, sy));
+  const tile = screenToTile(ctx, sx, sy);
+  const ok = orderMove(controller, selection, tile);
+  if (ok) ctx.view.ping = tile;
+  return ok;
+}
+
+/**
+ * While paused, a tap/click on a queued move marker cancels that order. Returns true if it did.
+ * The marker is the order's target tile; the pick radius is the same as for units.
+ */
+export function cancelQueuedAt(ctx: InputContext, sx: number, sy: number, minPickTiles: number): boolean {
+  const { controller } = ctx;
+  if (!controller.paused) return false;
+  const p = screenToTileUnits(ctx, sx, sy);
+  const r = Math.max(0.7, pickRadius(ctx, minPickTiles));
+  const index = controller.pendingCommands.findIndex(
+    (c) => c.type === 'MoveTo' && Math.hypot(c.target.x + 0.5 - p.x, c.target.y + 0.5 - p.y) <= r,
+  );
+  if (index < 0) return false;
+  controller.cancelPending(index);
+  ctx.view.notice = t.hud.orderCancelled;
+  return true;
 }
 
 /** Dev menu placement mode: spawn the chosen zombie type at a screen point. Returns false if not placing. */
