@@ -265,3 +265,61 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   zombie near it on all 20 seeds. Zombie counts are unchanged (nobody was dropped on seeds 1-20).
 - **Weapon names** on squad cards (`t.weapons`: M4 carbine, M14 EBR, MP7), visible on phones too.
 
+
+## TASK 6 (run layer)
+
+### Structure and state
+- **Layers instead of a graph**: the run map is a list of 6 layers (`RUN_LAYOUT`); the player picks one
+  node per layer, no edges. Simplest structure that still gives route choices.
+- **First layer is always a "reach" mission** (tier 1) so a run opens with the gentlest objective.
+- `RunState` is plain JSON in `src/sim/run/` (pure, covered by the architecture test). Extra fields
+  beyond the spec: `lastResult` (result screen), `camp` (rest taken / medkits used at this camp, for the
+  log) and `missionStart` (ammo/HP % at StartMission, for the log). Extra action `Back` (briefing,
+  camp before acting, cache -> map) so a node can be reconsidered before committing to it.
+- **Seeds**: `deriveSeed(runSeed, ...parts)` = FNV-1a over the joined parts plus a murmur fmix32
+  finalizer (plain FNV gave correlated seeds for neighbouring indices). No RNG lives in the state.
+- **Risk** (1-4 skulls) = ceil(tier x 0.75), +1 for a clear objective, +1 for a large zombie band
+  (16+), clamped to 1-4. The final is always 4.
+- Reward kinds are distinct within a layer when possible; cache offers ammo, medkits and survivor
+  (survivor only below the roster cap).
+
+### Economy
+- **Ammo is lost with the dead**: a fallen soldier's magazines are not returned to the reserve.
+- Loadout cap `startMags` = the weapon's `spareMagazines`. Top-up before each mission hands out reserve
+  magazines one at a time, round-robin in roster order; a soldier with an empty magazine first gets a
+  loaded one.
+- `roundsSpent` = shots fired (one round per shot); `damageTaken` = damage dealt to soldiers.
+- **Survivor over the roster cap** (6) turns into medkits (`survivorFallbackMedkits` = 1) so the reward is
+  never wasted.
+- Silent bonus: success with <= 2 shots, reward x1.5 rounded up. Retrieve gives +1 before the
+  multiplier.
+- The node log entry is written when the node is committed: at StartMission for missions, at
+  ChooseNode for camp and cache (Back from a briefing leaves no trace).
+
+### Missions in a run
+- **Resume restarts the mission**: a mission in progress is not saved; after a reload it starts again
+  with the same seed and roster snapshot. Known savescum: reloading a bad mission replays it from the
+  start. Accepted for now.
+- Reload of the page resumes the saved run directly (no menu). `?run=<seed>` resumes the saved run if
+  it has the same seed, otherwise starts a new run, and is removed from the address bar so the next
+  reload resumes.
+- **No restart in run mode**: the mission end screen only has Continue.
+- **Final (hold)**: squad spawns at the zone in the map centre (`FINAL_MAP`, generator param
+  `spawnAtCenter`). The transport timer counts only while a soldier is in the zone; **waves follow
+  mission time**, not the transport timer, so stalling does not stop the pressure. Waves spawn on edge
+  tiles >= 14 from the zone and out of sight (any edge tile as a fallback) and start investigating
+  the zone with the existing noise/path code. A few sleeper Walkers sit far from the zone.
+- The `Noise` log event from the spec was skipped: shots already count noise; a per-shot log would only
+  add volume.
+
+### Medic field medkit (6f)
+- `UseMedkit`: the Medic walks to the patient first, then channels 3 s (no shooting while channeling).
+  Moving, being hit, or the patient dying interrupts it. **The medkit is consumed only when the heal
+  completes.** Single missions have unlimited medkits (`world.medkits = null`).
+- Hotkey E (free; no conflict). Heal button shows the medkit count (or infinity).
+
+### Playtest (6g)
+- No human playtest numbers yet. `npm run playtest` plays 12 runs with a scripted bot (three node-choice
+  styles) and fills the protocol table; results are in the README and are an upper bound on ease.
+  First result: 100% win rate, ~80% ammo at the final, medkits unused, ~1 min missions. Tuning is
+  the next task, not part of TASK 6.
