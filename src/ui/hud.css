@@ -429,3 +429,17 @@ body {
 .inspect-icon { flex: none; background: #1a1d20; border-radius: 4px; }
 .inspect-text { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; }
 .inspect-rule, .inspect-building { color: var(--text-dim, #9aa2a8); font-size: 0.8rem; }
+
+/* Dev art board (TASK 9i) */
+.artboard { position: fixed; inset: 0; overflow: auto; background: #121416; color: #d8dcd8; padding: 0 16px 32px; }
+.artboard-bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 0; background: #121416; }
+.artboard-select { min-height: 44px; padding: 0 10px; background: #1c1f22; color: inherit; border: 1px solid #3a3f44; border-radius: 6px; }
+.artboard-summary { color: #9aa2a8; font-size: 0.85rem; }
+.artboard-kind h3 { margin: 18px 0 6px; font-size: 0.9rem; font-family: ui-monospace, monospace; display: flex; gap: 8px; align-items: center; }
+.artboard-flag { font-size: 0.7rem; padding: 1px 6px; border-radius: 4px; background: #3a2e20; color: #e0b070; }
+.artboard-flag.sprite { background: #1f3a24; color: #9fd8a8; }
+.artboard-cells { display: flex; flex-wrap: wrap; gap: 12px; }
+.artboard-cell { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.artboard-sizes { display: flex; gap: 6px; align-items: flex-end; }
+.artboard-sizes canvas { image-rendering: auto; outline: 1px solid #2a2e32; }
+.artboard-cell figcaption { font-size: 0.7rem; color: #9aa2a8; font-family: ui-monospace, monospace; }

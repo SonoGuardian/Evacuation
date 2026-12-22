@@ -689,3 +689,22 @@ Summary of the main choices (details per step below):
 - **Soldier markers** use `MarkerPen`: the selection ring, hit ring and hold brackets are outlined strokes
   in screen px, like orders and objectives, so they read at any zoom.
 - **Ghosts** keep the dashed outline and "?", now with a dark outline and a fixed screen size.
+
+### 9i: art board, docs, summary
+- **Art board** is a dev preview route (`?screen=artboard`), not a separate page, so it reuses the
+  preview plumbing and needs no extra build entry. Grading on the board is applied to pixels with the
+  same matrix as the game's post effect; the vignette is left out (it is a screen effect).
+- **Summary of TASK 9:** every map object goes through the `ArtKind` registry and an `ArtPack`; no image
+  file ships yet, so the procedural pack draws all 79 kinds and the manifest is empty. Swapping in a
+  sprite pack is a mapping change, checked on the art board. `src/sim` is unchanged since the start of
+  TASK 9 (`git diff` empty).
+
+### 9i: manual check (done in headless Chromium, desktop 1280x720 and phone 390x844 / 844x390)
+- [x] Map reads at start zoom and fully zoomed out on both missions (before/after screenshots).
+- [x] Closed vs open doors, searched vs unsearched containers differ in greyscale (`?grayscale=1`).
+- [x] Hover card after 0.4 s and with `I`; long press on touch opens the card and does not move the squad.
+- [x] Legend opens from the minimap bar and from Help; every row has a swatch.
+- [x] Zoomed out: container and objective icons at a fixed size; zoomed in: roof labels.
+- [x] Zombie badges, ghost "?", selection and hold markers visible in combat.
+- [x] Grim / Original switch in Settings; art board renders every kind with no console errors.
+- [ ] Real phone check (DPR 3, low-end GPU): not possible here.

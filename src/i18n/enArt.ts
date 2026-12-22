@@ -73,5 +73,16 @@ export const enArt = {
     visited: 'Entered',
     notVisited: 'Not entered yet',
     containers: (done: number, all: number) => `Containers searched ${done}/${all}`,
+  },  /** Dev art board (?screen=artboard). */
+  board: {
+    title: 'Art board',
+    ground: 'Ground',
+    grim: 'Grade: Grim',
+    original: 'Grade: Original',
+    greyOn: 'Grayscale: on',
+    greyOff: 'Grayscale: off',
+    markers: 'Markers',
+    summary: (sprites: number, kinds: number) => `${sprites}/${kinds} kinds have sprites`,
+    source: { sprite: 'sprite', partial: 'partial', procedural: 'procedural' } as Record<'sprite' | 'partial' | 'procedural', string>,
   },
 };
