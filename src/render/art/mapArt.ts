@@ -16,11 +16,12 @@ const WHITE = 0xffffff;
  * deterministic (tile coords + map seed), so it is unit-tested and the same map always looks the same.
  * Doors, containers, roofs and fog change during play and are drawn by their own views.
  */
-export function buildMapArt(map: GridMap, seed: number): MapArt {
+export function buildMapArt(map: GridMap, seed: number, trunks: readonly { x: number; y: number }[] = []): MapArt {
+  const trunkTiles = new Set(trunks.map((t) => t.y * map.width + t.x));
   const { ground, decals, floors } = groundArt(map, seed);
   const art: MapArt = { ground, decals, floors, shadows: [], props: [], walls: [], edges: [] };
   interiorShade(map, art.shadows);
-  for (const p of map.props) propArt(map, p, seed, art);
+  for (const p of map.props) propArt(map, p, seed, art, trunkTiles);
   walls(map, art);
   return art;
 }
@@ -71,12 +72,11 @@ function walls(map: GridMap, art: MapArt): void {
   }
 }
 
-function propArt(map: GridMap, p: MapProp, seed: number, art: MapArt): void {
+function propArt(map: GridMap, p: MapProp, seed: number, art: MapArt, trunkTiles: ReadonlySet<number>): void {
   const h = (n: number, salt: number) => pick(p.x, p.y, seed, n, salt);
   if (p.kind === 'car') {
     const kind: ArtKind = p.w === 1 && p.h === 1 ? 'prop.compact' : PROP_ART.car.kinds[h(PROP_ART.car.kinds.length, 20)];
-    const horizontal = p.w > p.h;
-    const rot = ((horizontal ? 90 : 0) + h(2, 21) * 180) as Stamp['rot'];
+    const rot = carRotation(p, h(2, 21), trunkTiles, map.width);
     const state = unit(p.x, p.y, seed, 22) < WRECK_SHARE ? 'wrecked' : 'intact';
     art.props.push(stamp(kind, p.x, p.y, { w: p.w, h: p.h, rot, variant: h(5, 23), state }));
     shadowFor(art, p.x, p.y, p.w, p.h, 'bulky');
@@ -93,6 +93,24 @@ function propArt(map: GridMap, p: MapProp, seed: number, art: MapArt): void {
       shadowFor(art, x, y, 1, 1, propHeight(kind));
     }
   }
+}
+
+/**
+ * Car art faces up at rot 0 (rear at the bottom). Long cars lie along the street; when the car has a
+ * searchable trunk the rear end is put on that tile, otherwise the direction is picked by hash.
+ */
+export function carRotation(p: MapProp, coin: number, trunkTiles: ReadonlySet<number>, mapW: number): Stamp['rot'] {
+  if (p.w > p.h) {
+    if (trunkTiles.has(p.y * mapW + p.x)) return 90; // rot 90: rear on the left
+    if (trunkTiles.has(p.y * mapW + p.x + p.w - 1)) return 270;
+    return coin ? 90 : 270;
+  }
+  if (p.h > p.w) {
+    if (trunkTiles.has((p.y + p.h - 1) * mapW + p.x)) return 0;
+    if (trunkTiles.has(p.y * mapW + p.x)) return 180;
+    return coin ? 0 : 180;
+  }
+  return (coin * 180) as Stamp['rot'];
 }
 
 function shadowFor(art: MapArt, x: number, y: number, w: number, h: number, height: 'low' | 'bulky'): void {

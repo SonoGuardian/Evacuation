@@ -617,3 +617,17 @@ Summary of the main choices (details per step below):
 - **Depths** now all come from `LAYER`. Objective markers stay above the fog (deliberate deviation from
   the spec order) so the goal is readable in unexplored areas.
 - Ground variants differ in detail and barely in tone: a stronger tone difference read as a checkerboard.
+
+### 9d: props and containers
+- **Vehicles** (sedan, van, pickup; compact for parking-garage bays) in 5 muted colours, 30% wrecked
+  (burnt patches, dark glass, a wheel missing), lying along the street. A car with a searchable trunk
+  is turned so its rear sits on the trunk tile; the trunk overlay faces the same way.
+- **Cover height is visual only** (gameplay is unchanged: every prop can be shot over). Low pieces
+  (jersey barriers, sandbags, rubble, tables) are lighter with a top highlight and a short shadow;
+  bulky ones (vehicles, dumpsters, trees, pumps, shelves) are darker with a longer shadow
+  (`src/data/art/props.ts`).
+- **Interior furniture** comes from the building type's list (beds and desks in a clinic, lockers and
+  cells in a police station...).
+- **Containers** are images per kind with two states. Unsearched: bright rim and a warm corner mark,
+  the one "search me" sign used everywhere (also the legend and the zoomed-out POI icon). Searched:
+  open, dimmed, no mark.

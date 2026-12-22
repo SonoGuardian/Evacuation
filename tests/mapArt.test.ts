@@ -6,7 +6,8 @@ import { STARTING_SQUAD } from '../src/data/soldiers';
 import { TILE } from '../src/sim/map';
 import { createWorld } from '../src/sim/world';
 import { gradeRgb, gradingMatrix, isIdentity } from '../src/render/art/grading';
-import { buildMapArt } from '../src/render/art/mapArt';
+import { buildMapArt, carRotation } from '../src/render/art/mapArt';
+import { trunkAngle } from '../src/render/containerView';
 import { activeGrading } from '../src/render/gradingView';
 
 function art(seed: number, mission = FIRST_MISSION) {
@@ -58,6 +59,23 @@ describe('map art', () => {
     expect(a.decals.some((d) => d.kind === 'decal.lane')).toBe(true);
     expect(a.decals.some((d) => d.kind === 'decal.crosswalk')).toBe(true);
     expect(a.decals.some((d) => d.kind === 'decal.curb')).toBe(true);
+  });
+});
+
+describe('car trunks', () => {
+  it('puts the rear of the car on the trunk tile, and the trunk overlay faces it', () => {
+    const W = 10;
+    const vertical = { kind: 'car' as const, x: 2, y: 3, w: 1, h: 2 };
+    expect(carRotation(vertical, 1, new Set([4 * W + 2]), W)).toBe(0);
+    expect(carRotation(vertical, 0, new Set([3 * W + 2]), W)).toBe(180);
+    const horizontal = { kind: 'car' as const, x: 2, y: 3, w: 2, h: 1 };
+    expect(carRotation(horizontal, 0, new Set([3 * W + 2]), W)).toBe(90);
+    expect(carRotation(horizontal, 1, new Set([3 * W + 3]), W)).toBe(270);
+    const map = { props: [vertical, { ...horizontal, y: 6 }] } as unknown as Parameters<typeof trunkAngle>[0];
+    expect(trunkAngle(map, 2, 4)).toBe(0);
+    expect(trunkAngle(map, 2, 3)).toBe(180);
+    expect(trunkAngle(map, 2, 6)).toBe(90);
+    expect(trunkAngle(map, 3, 6)).toBe(270);
   });
 });
 

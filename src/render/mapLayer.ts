@@ -24,7 +24,7 @@ export function createMapLayer(scene: Phaser.Scene, world: World): MapLayer {
   const preGrade = !webgl && DISPLAY_PREFS.visualStyle === 'grim' ? gradingMatrix(GRADING.grim) : null;
   const lib = new ArtLibrary(scene, loadedPack(), VISUALS.textureTileSize, preGrade);
   const res = Math.min(RENDER_DPR, VISUALS.chunkResolution);
-  const bake = new MapBake(scene, world.map.width, world.map.height, buildMapArt(world.map, world.seed), lib, res);
+  const bake = new MapBake(scene, world.map.width, world.map.height, buildMapArt(world.map, world.seed, world.containers.filter((c) => c.kind === 'trunk')), lib, res);
   const grading = new GradingView(scene.cameras.main, webgl);
   if (import.meta.env.DEV) {
     const mb = (bake.bytes / 1048576).toFixed(1);

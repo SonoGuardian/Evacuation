@@ -78,7 +78,7 @@ export class GameScene extends Phaser.Scene {
     this.fog = new FogView(this);
     this.doors = new DoorView(this, controller.world.map, this.mapLayer.lib);
     this.roofs = new RoofView(this, controller.world.map, this.mapLayer.lib, controller.world.seed);
-    this.containers = new ContainerView(this);
+    this.containers = new ContainerView(this, controller.world.map, this.mapLayer.lib);
     this.markers = new MarkerView(this);
     this.ghostView = new GhostView(this);
     this.zombies = new ZombieView(this);
