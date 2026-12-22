@@ -20,9 +20,13 @@ export const SURFACE = {
 } as const;
 export type SurfaceType = (typeof SURFACE)[keyof typeof SURFACE];
 
+/** Street class per tile (0 = not a street). Main roads are wide and loud; alleys narrow and quiet. */
+export const STREET = { None: 0, Main: 1, Alley: 2 } as const;
+export type StreetClass = (typeof STREET)[keyof typeof STREET];
+
 /** Cosmetic grouping of cover tiles into objects, so the renderer can draw a car as one shape. */
 export interface MapProp {
-  kind: 'car' | 'barrier';
+  kind: 'car' | 'barrier' | 'furniture' | 'pump' | 'tree' | 'rubble';
   x: number;
   y: number;
   w: number;
@@ -43,6 +47,34 @@ export interface GridMap {
   buildingId: number[];
   /** Number of buildings (ids are 0..buildingCount-1). */
   buildingCount: number;
+  /** One entry per building id. */
+  buildings: BuildingInfo[];
+  /** Blueprint markers (loot slots, zombie spawns, sleepers, interest points). */
+  markers: MapMarker[];
+  /** Street class per tile (see STREET). */
+  streetClass: number[];
+}
+
+export interface BuildingInfo {
+  id: number;
+  /** Blueprint id. */
+  type: string;
+  sizeClass: 'small' | 'medium' | 'large';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  roof: boolean;
+  /** Entrances on two opposite sides. */
+  through: boolean;
+  lootTable: string;
+}
+
+export interface MapMarker {
+  kind: 'loot' | 'zombie' | 'sleeper' | 'object';
+  x: number;
+  y: number;
+  buildingId: number;
 }
 
 export function createMap(width: number, height: number): GridMap {
@@ -57,6 +89,9 @@ export function createMap(width: number, height: number): GridMap {
     doorOpen: new Array<number>(n).fill(0),
     buildingId: new Array<number>(n).fill(-1),
     buildingCount: 0,
+    buildings: [],
+    markers: [],
+    streetClass: new Array<number>(n).fill(0),
   };
 }
 

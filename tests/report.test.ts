@@ -3,7 +3,7 @@ import { REPORT } from '../src/data/report';
 import { DISTRICT_MISSION } from '../src/data/missions';
 import { STARTING_SQUAD } from '../src/data/soldiers';
 import { SIM_CONFIG } from '../src/data/sim';
-import { moveTo } from '../src/sim/commands';
+import { moveTo, setFireMode } from '../src/sim/commands';
 import { SimController } from '../src/sim/controller';
 import { extractMissionResult } from '../src/sim/run/result';
 import { createWorld, snapshot } from '../src/sim/world';
@@ -13,6 +13,7 @@ import { makeSoldier, makeZombie, runTicks, testController, testWorld } from './
 function loudMission(seed: number, seconds: number) {
   const ctl = new SimController(createWorld(seed, DISTRICT_MISSION, STARTING_SQUAD), SIM_CONFIG);
   const w = ctl.world;
+  ctl.issue(setFireMode(w.units.map((u) => u.id), 'free'));
   ctl.issue(moveTo(w.units.map((u) => u.id), { x: Math.floor(w.map.width / 2), y: Math.floor(w.map.height / 2) }));
   runTicks(ctl, seconds * SIM_CONFIG.ticksPerSecond);
   return w;

@@ -390,3 +390,29 @@ Simplest-option choices made where the spec left room. Revisit when a later task
 - Test fixtures: `asciiMap` `D` = open door (old behaviour), `d` = closed door, `W` = window.
 - Fixed on the way: the quiet-route rule could move a zombie closer to the squad spawn than the
   mission's `minSpawnDistance`; it now respects it.
+
+### 8b blueprints and the generator
+- Blueprints live in `src/data/buildings/` (one file each, `BLUEPRINTS` in `index.ts`). Added fields
+  beyond the spec: `sizeClass` (small/medium/large, drives composition), `roof` (parking has none) and
+  a legend flag `outside` for props on the lot that are not part of the building (fuel pumps).
+- An **entrance** is a door, or an open floor tile of the building, that touches outside ground; the
+  `entrances` count is validated in every rotation/mirror. Parking structures count their open sides.
+- Sizes were tuned so the large buildings fit one big block: supermarket 16x11, warehouse 16x11,
+  school 18x9, police 13x10. Where no single block fits, two blocks merge across an alley (2x1).
+- **Mission sizes moved to 8f values now** (block 40x28, district 72x48, final 56x40) because the
+  generator is built around blocks big enough for blueprints; 8f adds the rest (minimap etc.).
+- Lots: specials first (whole block, or two merged across an alley; never within 14 tiles of spawn,
+  distinct types preferred), then medium buildings take a whole block (20% of blocks), other blocks
+  split by 1-tile walkways (alley class) into lots: building 70%, parking lot, park, rubble, empty.
+  A building lot is filled along its long side with up to three small buildings.
+- Composition on 50 district seeds: about 64% small, 12% medium, 24% large (2-3 specials per map).
+  Small maps (block) have no medium buildings: none fit its blocks.
+- Interior cover (`c`) becomes furniture props; in parking structures it becomes cars.
+- Through-routes: buildings whose blueprint has opposite entrances count; if a map has fewer than
+  `minThroughBuildings`, a door is cut in the opposite wall of other buildings.
+- Streets: the entry street (left edge) and `innerMainStreets` are main roads (4 wide), the rest
+  alleys (2 wide); `map.streetClass` stores it per tile. Wrecked cars: per 100 street tiles by class;
+  on main roads they stand across the road with an optional barrier, never closing the full width.
+- Route length: the extraction zone is at least 0.7 of the map diagonal away **on foot** (one
+  Dijkstra pass, `pathDistances`); items use 0.4 (otherwise they would always sit next to the zone).
+- The final mission's central spawn is picked on a main road (main roads never become lots).

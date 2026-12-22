@@ -38,6 +38,10 @@ export const OBJECTIVE_PLACEMENT = {
   quietRouteRetries: 5,
   /** The item is never placed closer than this to the squad spawn. */
   itemMinSpawnDistance: 10,
+  /** The extraction zone's walking distance from spawn is at least this share of the map diagonal (8b). */
+  minRouteFraction: 0.7,
+  /** Items (retrieve, collect) are at least this share of the diagonal away on foot. */
+  itemMinRouteFraction: 0.4,
 } as const;
 
 export const REACH: ObjectiveConfig = {

@@ -17,8 +17,13 @@ export function drawMap(scene: Phaser.Scene, map: GridMap): Phaser.GameObjects.G
     for (let x = 0; x < map.width; x++) drawStructure(g, map, x, y);
   }
   for (const p of map.props) {
-    if (p.kind === 'car') drawCar(g, p.x * T, p.y * T, p.w * T, p.h * T);
-    else drawBarrier(g, p.x * T, p.y * T);
+    const x = p.x * T;
+    const y = p.y * T;
+    if (p.kind === 'car') drawCar(g, x, y, p.w * T, p.h * T);
+    else if (p.kind === 'furniture') drawFurniture(g, x, y);
+    else if (p.kind === 'tree') drawTree(g, x, y);
+    else if (p.kind === 'rubble') drawRubble(g, x, y, p.x * 7 + p.y * 13);
+    else drawBarrier(g, x, y);
   }
   return g;
 }
@@ -92,4 +97,21 @@ function drawCar(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number
 function drawBarrier(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
   g.fillStyle(PALETTE.barrierShade).fillRect(x + 5, y + 8, T - 10, T - 12);
   g.fillStyle(PALETTE.barrier).fillRect(x + 5, y + 5, T - 10, T - 12);
+}
+
+function drawFurniture(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
+  g.fillStyle(PALETTE.furnitureShade).fillRect(x + 3, y + 5, T - 6, T - 7);
+  g.fillStyle(PALETTE.furniture).fillRect(x + 3, y + 3, T - 6, T - 8);
+}
+
+function drawTree(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
+  g.fillStyle(PALETTE.treeShade).fillCircle(x + T / 2 + 1, y + T / 2 + 2, T * 0.42);
+  g.fillStyle(PALETTE.tree).fillCircle(x + T / 2, y + T / 2, T * 0.4);
+}
+
+/** Broken concrete: two or three slabs, varied by position so rubble fields don't repeat. */
+function drawRubble(g: Phaser.GameObjects.Graphics, x: number, y: number, v: number): void {
+  g.fillStyle(PALETTE.barrierShade).fillRect(x + 3 + (v % 4), y + 6, T / 2, T / 3);
+  g.fillStyle(PALETTE.barrier).fillRect(x + T / 3, y + 3 + (v % 5), T / 2, T / 3);
+  if (v % 2 === 0) g.fillStyle(PALETTE.barrierShade).fillRect(x + 5, y + T / 2 + 3, T / 3, T / 4);
 }
