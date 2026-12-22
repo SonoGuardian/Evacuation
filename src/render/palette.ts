@@ -59,6 +59,8 @@ export const PALETTE = {
   hpZombie: 0x9a5a4a,
   fog: 0x05070a,
   fogAlpha: 0.6,
+  /** Never-seen tiles (fog memory). */
+  unseen: 0x090b0e,
 } as const;
 
 export const ROLE_COLORS: Record<RoleId, number> = {

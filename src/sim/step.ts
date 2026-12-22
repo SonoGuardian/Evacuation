@@ -4,8 +4,9 @@ import { stepDoors } from './doors';
 import { stepEvents } from './events';
 import { stepFieldMedic } from './fieldMedic';
 import { stepMovement } from './movement';
-import { stepObjective } from './objective';
+import { carriedCount, stepObjective } from './objective';
 import { stepSearch } from './search';
+import { stepExplore } from './explore';
 import { stepSoldierMovement } from './soldierMove';
 import { stepSoldierCombat } from './soldierAi';
 import { isAlive } from './unit';
@@ -24,6 +25,7 @@ export function stepWorld(world: World, dt: number): void {
   for (const u of world.units) if (isAlive(u)) stepFieldMedic(world, u, dt);
   for (const u of world.units) if (isAlive(u)) stepSearch(world, u, dt);
   stepDoors(world);
+  stepExplore(world);
   const keepShots = Math.round(COMBAT.shotLogSeconds / dt);
   const keepNoise = Math.round(COMBAT.noiseLogSeconds / dt);
   world.shots = world.shots.filter((s) => world.tick - s.tick < keepShots);
@@ -34,7 +36,7 @@ export function stepWorld(world: World, dt: number): void {
   world.outcome = checkOutcome(world);
   stepReport(world);
   if (!ended && world.outcome) addTimeline(world, { kind: OUTCOME_MILESTONE[world.outcome] });
-  if (world.outcome === 'extracted' && world.objective.item?.carriedBy != null) world.stats.itemRecovered = true;
+  if (world.outcome === 'extracted' && world.objective.need > 0 && carriedCount(world.objective) >= world.objective.need) world.stats.itemRecovered = true;
   world.tick++;
 }
 

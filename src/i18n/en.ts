@@ -30,7 +30,11 @@ export const en = {
     block: { name: 'City block', description: 'Small map. Reach the extraction point. 6-8 Walkers, 2 Runners.' },
     district: {
       name: 'District',
-      description: 'Large map. Retrieve the case and extract. 14-18 Walkers, 4-5 Runners.',
+      description: 'Large map. Find 2 of 3 components (rough locations only) and extract. 14-18 Walkers, 4-5 Runners.',
+    },
+    'district-retrieve': {
+      name: 'District: the case',
+      description: 'Large map. Find the case somewhere in the marked area and extract. 14-18 Walkers, 4-5 Runners.',
     },
     'block-clear': { name: 'City block: sweep', description: 'Small map. Kill every zombie. 6-8 Walkers, 2 Runners.' },
     final: { name: 'Evacuation point', description: 'Hold the landing zone in the city center until the transport arrives.' },
@@ -107,6 +111,7 @@ export const en = {
     ObjectiveReady: 'Squad in the zone. Extracting',
     Healed: (name: string) => `${name} was patched up`,
     Looted: (name: string, container: string, what: string) => `${name} searched ${container}: ${what}`,
+    IntelFound: (name: string) => `${name} found intel: area marked on the map`,
   },
   autoPause: {
     banner: (reason: string) => `Auto-paused: ${reason}`,
@@ -121,6 +126,7 @@ export const en = {
       ObjectiveReady: 'Squad in extraction zone',
       Healed: 'Soldier healed',
       Looted: 'Container searched',
+      IntelFound: 'Intel found',
     } satisfies Record<GameEventType, string>,
   },
   objective: {
@@ -128,6 +134,10 @@ export const en = {
     reach: 'Reach the extraction point',
     retrieve: (have: number) => `Retrieve the case ${have}/1`,
     searching: (pct: number) => `Searching for the case ${pct}%`,
+    collect: (have: number, need: number, sites: number) => `Components ${have}/${need} (${sites} sites)`,
+    searchingSite: (pct: number) => `Searching the site ${pct}%`,
+    collectLabel: 'COMPONENT',
+    hintLabel: (what: string) => `${what}?`,
     extract: (inZone: number, alive: number) => `Extract ${inZone}/${alive} in zone`,
     transport: (clock: string) => `Transport arrives in ${clock}`,
     returnToZone: 'Return to the zone!',
@@ -146,6 +156,7 @@ export const en = {
       clear: 'Area cleared',
       reach: 'Extraction reached',
       retrieve: 'Case recovered and extracted',
+      collect: 'Components recovered and extracted',
       hold: 'Evacuation point held',
       failed: 'Failed',
     },

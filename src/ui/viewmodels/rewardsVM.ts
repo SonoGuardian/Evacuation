@@ -27,7 +27,7 @@ export function buildRewards(before: RunState, after: RunState): RewardsVM {
   const result = last?.result;
   const bonuses: string[] = [];
   if (result && result.outcome === 'success') {
-    if (node?.mission?.objective === 'retrieve' && node.reward) bonuses.push(R.retrieveBonus);
+    if ((node?.mission?.objective === 'retrieve' || node?.mission?.objective === 'collect') && node.reward) bonuses.push(R.retrieveBonus);
     if (last?.silent) bonuses.push(R.silentBonus(result.stats.shots, RUN.silentShotsThreshold, RUN.silentMultiplier));
   }
   const rows: RewardRow[] = [];

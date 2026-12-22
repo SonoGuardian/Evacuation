@@ -26,7 +26,7 @@ function retrieveWorld(): World {
   const world = testWorld(OPEN, [makeSoldier(1, c(1, 2)), makeSoldier(2, c(1, 3))]);
   world.objective = createObjectiveState(RETRIEVE);
   world.objective.zone = { x: 12, y: 2 };
-  world.objective.item = { pos: c(5, 2), carriedBy: null };
+  world.objective.items = [{ pos: c(5, 2), carriedBy: null, searchTimer: 0, hint: null }];
   return world;
 }
 
@@ -73,9 +73,9 @@ describe('retrieve objective', () => {
     const ctl = testController(world);
     world.units[0].pos = c(5, 2);
     runTicks(ctl, search * TPS - 1);
-    expect(world.objective.item?.carriedBy).toBeNull();
+    expect(world.objective.items[0]?.carriedBy).toBeNull();
     runTicks(ctl, 1);
-    expect(world.objective.item?.carriedBy).toBe(1);
+    expect(world.objective.items[0]?.carriedBy).toBe(1);
     // Zone is not enough without everyone; move both in.
     world.units[0].pos = c(12, 2);
     world.units[1].pos = c(12, 3);
@@ -99,14 +99,14 @@ describe('retrieve objective', () => {
     runTicks(ctl, search * TPS);
     world.units[0].pos = c(8, 4);
     runTicks(ctl, 1);
-    expect(world.objective.item?.pos).toEqual(c(8, 4));
+    expect(world.objective.items[0]?.pos).toEqual(c(8, 4));
     applyDamage(world, world.units[0], 1e6);
     runTicks(ctl, 1);
-    expect(world.objective.item?.carriedBy).toBeNull();
-    expect(tileOf(world.objective.item!.pos)).toEqual({ x: 8, y: 4 });
+    expect(world.objective.items[0]?.carriedBy).toBeNull();
+    expect(tileOf(world.objective.items[0]!.pos)).toEqual({ x: 8, y: 4 });
     world.units[1].pos = c(8, 3);
     runTicks(ctl, search * TPS);
-    expect(world.objective.item?.carriedBy).toBe(2);
+    expect(world.objective.items[0]?.carriedBy).toBe(2);
   });
 });
 
@@ -121,7 +121,7 @@ describe('objective placement', () => {
         const edge = zone.x === 0 || zone.y === 0 || zone.x === map.width - 1 || zone.y === map.height - 1;
         expect(edge).toBe(true);
         if (mission.objective.type === 'retrieve') {
-          const item = tileOf(objective.item!.pos);
+          const item = tileOf(objective.items[0]!.pos);
           expect(isWalkable(map, item.x, item.y)).toBe(true);
         }
         // Whole map is one connected area, so every stop is reachable from spawn.

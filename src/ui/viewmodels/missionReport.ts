@@ -80,7 +80,7 @@ function title(input: MissionEndInput): string {
   if (input.outcome === 'failed') return R.title.failed;
   if (input.outcome === 'cleared') return R.title.cleared;
   if (input.objective === 'hold') return R.title.held;
-  if (input.objective === 'retrieve' && input.itemRecovered) return R.title.retrieved;
+  if ((input.objective === 'retrieve' || input.objective === 'collect') && input.itemRecovered) return R.title.retrieved;
   return R.title.extracted;
 }
 

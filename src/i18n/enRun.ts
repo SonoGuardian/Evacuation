@@ -19,6 +19,7 @@ export const enRun = {
   objectives: {
     reach: 'Reach extraction',
     retrieve: 'Retrieve the case',
+    collect: 'Collect components',
     clear: 'Clear the area',
     hold: 'Hold the evacuation point',
   },
@@ -60,7 +61,8 @@ export const enRun = {
     runners: (n: number) => `incl. ~${n} Runners`,
     reward: 'Reward',
     silentHint: (n: number) => `Silent bonus: finish with ${n} shots or fewer for x1.5 reward.`,
-    retrieveHint: 'Retrieve missions pay +1.',
+    retrieveHint: 'Retrieve missions pay +1. Only a rough area for the case is known.',
+    collectHint: 'Collect missions pay +1. Any 2 of the 3 component sites will do; only rough areas are known.',
     ammoWarning: (names: string) => `Not enough reserve ammo: ${names} will start below a full loadout.`,
     start: 'Start mission',
     back: 'Back',

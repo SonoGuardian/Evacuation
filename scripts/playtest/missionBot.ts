@@ -31,13 +31,13 @@ export function playMission(m: RunMission): MissionResult {
   const w = ctl.world;
   const ids = () => w.units.filter(isAlive).map((u) => u.id);
   const type = m.mission.objective.type;
-  const stealth = type === 'reach' || type === 'retrieve';
+  const stealth = type === 'reach' || type === 'retrieve' || type === 'collect';
   ctl.issue(setGait(ids(), stealth ? 'sneak' : 'walk'));
   ctl.issue(setFireMode(ids(), stealth ? 'hold' : 'free'));
   const waypoints = stealth
     ? quietRouteLegs(w, routeStops(w)).flatMap((leg) => leg.filter((_, j) => (j + 1) % LEG === 0 || j === leg.length - 1))
     : [];
-  const itemTile = w.objective.item ? tileOf(w.objective.item.pos) : null;
+  const items = w.objective.items.map((i) => ({ item: i, tile: tileOf(i.pos) }));
   let next = 0;
   let loud = false;
   for (let t = 0; t < TICK_LIMIT && !w.outcome; t++) {
@@ -51,7 +51,7 @@ export function playMission(m: RunMission): MissionResult {
       if (idle && ctl.pendingCommands.length === 0) {
         if (stealth) {
           const prev = waypoints[next - 1];
-          const waitForCase = itemTile && prev?.x === itemTile.x && prev?.y === itemTile.y && w.objective.item?.carriedBy == null;
+          const waitForCase = items.some((it) => prev?.x === it.tile.x && prev?.y === it.tile.y && it.item.carriedBy == null);
           if (!waitForCase && next < waypoints.length) ctl.issue(moveTo(ids(), waypoints[next++]));
         } else if (type === 'clear') {
           const target = nearestZombie(w);

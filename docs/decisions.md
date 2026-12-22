@@ -439,3 +439,26 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   and 8 on the district, about 2.5-3x the end reward of the tiers they appear in.
 - The briefing loot band generates the node's map and buckets the **expected** loot (not the rolled
   one): below 4 items Low, 4-8 Medium, 8+ High. Exact contents are never shown before searching.
+
+### 8d exploration memory, hints, intel, collect
+- Fog memory lives in the renderer (`render/fogMemory.ts`): never-seen tiles are black and drawn above
+  roofs and doors (depth 16); remembered tiles are dimmed as before. Doors are drawn as last seen.
+  Containers are drawn under the fog (their state is the squad's own doing, so no extra memory).
+  Dev "Reveal map" marks everything as seen for the rest of the mission.
+- The sim keeps its own `explored` grid, sampled every 10 ticks from squad vision (deterministic,
+  for the 8h report); intel reveals are added to it and to `world.reveals` for the renderer.
+- Hints: items (retrieve, collect) and the reach zone get a circle of radius 7 whose centre is
+  25-60% of the radius away from the target (seeded at placement). A hint clears when a living
+  soldier sees the target. Retrieve/collect missions show the zone exactly (only reach hints it).
+- Intel: one loot entry (police, school, clinic). Searching it reveals radius 12 around the first
+  active hint (items first, then the reach zone) and halves that hint's radius and offset. With no
+  hint left it reveals the area around the extraction zone. Event "IntelFound".
+- `ObjectiveState.item` became `items[]` + `need`: retrieve = 1 of 1, collect = 2 of 3. A soldier
+  may carry several items; each item has its own search timer. Collect sites prefer distinct
+  medium/large buildings, then small ones. Retrieve and collect both pay the +1 objective bonus.
+- Missions: menu "District" is now collect (2 of 3); "District: the case" keeps retrieve. Runs roll
+  block = reach/retrieve, district = collect/retrieve (clear is no longer rolled in runs; it stays
+  in the single-mission list as "City block: sweep").
+- `loudRouteAvoidRadius` 3 -> 6: the quiet route keeps clear of the loud one by the same distance a
+  guard needs (`quietClearance` + 0.5). On open maps the two used to run side by side on one wide
+  road, leaving no tile to guard (block seed 16 after the hint RNG draws shifted spawns).

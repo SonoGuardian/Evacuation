@@ -33,7 +33,7 @@ export function missionEndInputFromWorld(world: World, missionName: string, run:
       tiles: world.map.tiles,
       zone: o.zone,
       zoneRadius: o.radius,
-      item: o.item ? { x: Math.floor(o.item.pos.x), y: Math.floor(o.item.pos.y) } : null,
+      items: o.items.map((i) => ({ x: Math.floor(i.pos.x), y: Math.floor(i.pos.y) })),
     },
     run: run ? { before: run, after: applyRunAction(run, { type: 'CompleteMission', result: extractMissionResult(world) }) } : null,
   };

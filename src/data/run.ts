@@ -37,7 +37,11 @@ export const RUN_TIERS: readonly TierConfig[] = [
   { zombieCountFactor: 1.3, runnerShare: 0.3, blockChance: 0.2, reward: { ammo: 7, medkits: 4, survivor: 1 } },
 ];
 
-export const RUN_OBJECTIVES: readonly ObjectiveType[] = ['reach', 'retrieve', 'clear'];
+/** Objectives a run mission can roll, by map template (8d). The opener is always `reach`. */
+export const RUN_OBJECTIVES: Record<'block' | 'district', readonly ObjectiveType[]> = {
+  block: ['reach', 'retrieve'],
+  district: ['collect', 'retrieve'],
+};
 
 export const RUN = {
   startMedkits: 2,

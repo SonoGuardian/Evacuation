@@ -5,6 +5,7 @@ import { tickDown } from './combat';
 import type { SearchCommand } from './commands';
 import { type Container, containerAt } from './containers';
 import { pushEvent } from './events';
+import { applyIntel } from './explore';
 import { isWalkable } from './map';
 import { findPath } from './pathfinding';
 import { type TilePos, tileCenter, tileOf } from './types';
@@ -119,4 +120,5 @@ export function openContainer(world: World, unit: Unit, c: Container): void {
     world.stash[id as ResourceId] += n;
   }
   pushEvent(world, 'Looted', { unitId: unit.id, containerId: c.id });
+  if (c.intel) applyIntel(world, unit.id);
 }

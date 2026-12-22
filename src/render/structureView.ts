@@ -40,12 +40,13 @@ export class StructureView {
     }
   }
 
-  draw(map: GridMap, visited: readonly number[]): void {
-    const key = `${visited.join(',')}|${map.doorOpen.reduce((n, v, i) => (v ? n + i : n), 0)}`;
+  /** `doors`: door states as the player last saw them (fog memory), same layout as map.doorOpen. */
+  draw(map: GridMap, visited: readonly number[], doors: readonly number[]): void {
+    const key = `${visited.join(',')}|${doors.reduce((n, v, i) => (v ? n + i : n), 0)}`;
     if (key === this.key) return;
     this.key = key;
     this.drawRoofs(map, visited);
-    this.drawOpenings(map);
+    this.drawOpenings(map, doors);
   }
 
   private drawRoofs(map: GridMap, visited: readonly number[]): void {
@@ -69,7 +70,7 @@ export class StructureView {
     });
   }
 
-  private drawOpenings(map: GridMap): void {
+  private drawOpenings(map: GridMap, doors: readonly number[]): void {
     const g = this.openings;
     g.clear();
     for (let y = 0; y < map.height; y++) {
@@ -87,7 +88,7 @@ export class StructureView {
           else g.fillRect(px + T / 2 - 2, py + 2, 4, T - 4);
           continue;
         }
-        const open = map.doorOpen[y * map.width + x] === 1;
+        const open = doors[y * map.width + x] === 1;
         g.fillStyle(PALETTE.doorFrame).fillRect(px, py, T, T);
         if (!open) {
           g.fillStyle(PALETTE.door).fillRect(px + 3, py + 3, T - 6, T - 6);

@@ -4,8 +4,9 @@
  * is struck / killed. OutOfAmmo: first time a soldier has no rounds left. ItemPickedUp: the case
  * was found. ObjectiveReady: everyone is in the extraction zone and the hold countdown started.
  * Healed: a field medkit was used on a soldier. Looted: a soldier finished searching a container.
+ * IntelFound: intel marked part of the map and narrowed a hint.
  */
-export type GameEventType = 'Contact' | 'SoldierHit' | 'SoldierDown' | 'OutOfAmmo' | 'ItemPickedUp' | 'ObjectiveReady' | 'Healed' | 'Looted';
+export type GameEventType = 'Contact' | 'SoldierHit' | 'SoldierDown' | 'OutOfAmmo' | 'ItemPickedUp' | 'ObjectiveReady' | 'Healed' | 'Looted' | 'IntelFound';
 
 export const EVENT_TYPES: readonly GameEventType[] = [
   'Contact',
@@ -16,6 +17,7 @@ export const EVENT_TYPES: readonly GameEventType[] = [
   'ObjectiveReady',
   'Healed',
   'Looted',
+  'IntelFound',
 ];
 
 export const EVENT_LOG = {

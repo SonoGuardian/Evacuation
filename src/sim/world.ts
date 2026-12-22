@@ -13,6 +13,7 @@ import { type GridMap, nearestWalkableTiles } from './map';
 import { generateCityMap } from './mapgen';
 import { Rng } from './rng';
 import { type Container, createContainers } from './containers';
+import type { RevealArea } from './explore';
 import type { GameEvent } from './events';
 import type { NoiseEvent } from './noise';
 import { type ObjectiveState, createObjectiveState } from './objective';
@@ -82,6 +83,12 @@ export interface World {
   stash: Resources;
   /** Everything found this mission (stash + magazines taken by searchers), for the report. */
   found: Resources;
+  /** Tiles the squad has ever seen (1) or not (0), row-major; sampled (TASK 8d). */
+  explored: number[];
+  /** Walkable tiles in `explored`. */
+  exploredCount: number;
+  /** Areas revealed by intel, oldest first (render adds them to its fog memory). */
+  reveals: RevealArea[];
   /** Buildings a living soldier has stood inside, ascending ids (roofs stay off, exploration stats). */
   visitedBuildings: number[];
   /** Set once when every zombie or every soldier is dead; the sim stops advancing. */
@@ -171,13 +178,16 @@ export function createWorld(
     containers: createContainers(map, rng, units.map((u) => u.weaponId), mission.lootFill),
     stash: emptyResources(),
     found: emptyResources(),
+    explored: new Array<number>(map.width * map.height).fill(0),
+    exploredCount: 0,
+    reveals: [],
     visitedBuildings: [],
     outcome: null,
     missionId: mission.id,
     nextId: Math.max(0, ...units.map((u) => u.id)) + 1,
     rng,
   };
-  placeObjective(map, rng, world.objective);
+  placeObjective(map, rng, world.objective, mission.objective.type === 'collect' ? mission.objective.of : 0);
   spawnZombies(world, mission);
   enforceQuietRoute(world, mission.minSpawnDistance);
   return world;
@@ -226,5 +236,7 @@ export function snapshot(world: World): string {
     visitedBuildings: world.visitedBuildings,
     containers: world.containers,
     stash: world.stash,
+    explored: world.explored,
+    reveals: world.reveals,
   });
 }

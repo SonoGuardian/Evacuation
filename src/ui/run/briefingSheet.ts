@@ -43,6 +43,7 @@ export function briefingSheet(run: RunState, node: RunNode, canChoose: boolean, 
   const note = node.kind === 'final' ? t.run.briefing.finalText : node.kind === 'camp' ? t.run.map.campText : node.kind === 'cache' ? t.run.map.cacheText : t.run.briefing.silentHint(RUN.silentShotsThreshold);
   body.append(el('p', 'run-note', note));
   if (node.mission?.objective === 'retrieve') body.append(el('p', 'run-note', t.run.briefing.retrieveHint));
+  if (node.mission?.objective === 'collect') body.append(el('p', 'run-note', t.run.briefing.collectHint));
   if (node.mission && node.kind !== 'final') body.append(el('p', 'run-note', t.run.briefing.lootHint));
   if (node.mission && canChoose) {
     const warnings = briefingWarnings(run);

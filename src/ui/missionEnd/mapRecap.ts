@@ -81,10 +81,10 @@ function draw(input: MissionEndInput, cell: number): HTMLCanvasElement {
     g.arc((map.zone.x + 0.5) * cell, (map.zone.y + 0.5) * cell, Math.max(1, map.zoneRadius) * cell, 0, Math.PI * 2);
     g.stroke();
   }
-  if (map.item) {
+  for (const it of map.items) {
     g.setLineDash([]);
     g.strokeStyle = '#d8dfb0';
-    g.strokeRect((map.item.x + 0.2) * cell, (map.item.y + 0.2) * cell, cell * 0.6, cell * 0.6);
+    g.strokeRect((it.x + 0.2) * cell, (it.y + 0.2) * cell, cell * 0.6, cell * 0.6);
   }
   input.soldiers.forEach((s, i) => {
     const pts = r.trace.filter((p) => p.id === s.id);

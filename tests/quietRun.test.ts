@@ -26,12 +26,12 @@ function quietRun(mission: MissionConfig, seed: number) {
   const waypoints = quietRouteLegs(w, stops).flatMap((leg) =>
     leg.filter((_, j) => (j + 1) % LEG === 0 || j === leg.length - 1),
   );
-  const itemTile = w.objective.item ? tileOf(w.objective.item.pos) : null;
+  const items = w.objective.items.map((i) => ({ item: i, tile: tileOf(i.pos) }));
   let next = 0;
   for (let t = 0; t < 20 * 60 * 8 && !w.outcome; t++) {
     const idle = w.units.every((u) => u.diedAt !== null || u.path.length === 0);
-    const atItem = itemTile && waypoints[next - 1]?.x === itemTile.x && waypoints[next - 1]?.y === itemTile.y;
-    const waitForCase = atItem && w.objective.item?.carriedBy == null;
+    const prev = waypoints[next - 1];
+    const waitForCase = items.some((it) => prev?.x === it.tile.x && prev?.y === it.tile.y && it.item.carriedBy == null);
     if (idle && !waitForCase && next < waypoints.length && ctl.pendingCommands.length === 0) {
       ctl.issue(moveTo(ids, waypoints[next++]));
     }

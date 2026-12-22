@@ -27,7 +27,7 @@ export class ContainerView {
   private key = '';
 
   constructor(scene: Phaser.Scene) {
-    this.g = scene.add.graphics().setDepth(12);
+    this.g = scene.add.graphics().setDepth(11);
     this.progress = scene.add.graphics().setDepth(31);
   }
 

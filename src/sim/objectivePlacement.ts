@@ -1,6 +1,6 @@
-import { OBJECTIVE_PLACEMENT } from '../data/objectives';
+import { HINTS, OBJECTIVE_PLACEMENT } from '../data/objectives';
 import { type GridMap, SURFACE, TILE, getSurface, getTile, isWalkable } from './map';
-import type { ObjectiveState } from './objective';
+import type { Hint, ObjectiveItem, ObjectiveState } from './objective';
 import { pathDistances } from './pathfinding';
 import type { Rng } from './rng';
 import { type TilePos, tileCenter } from './types';
@@ -9,18 +9,65 @@ import { type TilePos, tileCenter } from './types';
  * Place the extraction zone (reach/retrieve) and the item (retrieve) on a generated map.
  * Zone: the walkable street tile on the map edge farthest from spawn (any walkable edge tile if
  * no street touches an edge). Cover inside the zone radius is removed so the squad fits.
- * Item: a random interior floor tile far enough from spawn. Uses `rng` only for the item.
+ * Item: a random interior floor tile far enough from spawn. Collect: `of` sites in distinct medium or
+ * large buildings where possible. Items and the reach zone get a seeded hint circle (TASK 8d).
  */
-export function placeObjective(map: GridMap, rng: Rng, o: ObjectiveState): void {
+export function placeObjective(map: GridMap, rng: Rng, o: ObjectiveState, collectOf = 0): void {
   if (o.type === 'clear') return;
   // Hold: the zone is where the squad starts (the map's spawn, central street when configured).
   const dist = pathDistances(map, map.spawn);
   o.zone = o.type === 'hold' ? { ...map.spawn } : pickZone(map, dist);
   clearCoverAround(map, o.zone, o.radius);
-  if (o.type === 'retrieve') {
-    const tile = pickItemTile(map, rng, dist);
-    o.item = { pos: tileCenter(tile), carriedBy: null };
+  if (o.type === 'reach') o.zoneHint = makeHint(rng);
+  if (o.type === 'retrieve') o.items = [newItem(pickItemTile(map, rng, dist), rng)];
+  if (o.type === 'collect') o.items = pickCollectTiles(map, rng, dist, collectOf).map((t) => newItem(t, rng));
+}
+
+function newItem(tile: TilePos, rng: Rng): ObjectiveItem {
+  return { pos: tileCenter(tile), carriedBy: null, searchTimer: 0, hint: makeHint(rng) };
+}
+
+/** Hint circle with its centre a seeded share of the radius away from the target (always contains it). */
+export function makeHint(rng: Rng, radius: number = HINTS.hintRadius): Hint {
+  const angle = rng.next() * Math.PI * 2;
+  const [lo, hi] = HINTS.offsetShare;
+  const d = radius * (lo + rng.next() * (hi - lo));
+  return { offset: { x: Math.cos(angle) * d, y: Math.sin(angle) * d }, radius };
+}
+
+/**
+ * Collect sites: one interior tile in each of `of` distinct buildings, medium/large first, far enough on
+ * foot (itemMinRouteFraction). Falls back to small buildings, then to any far floor tile.
+ */
+function pickCollectTiles(map: GridMap, rng: Rng, dist: Float64Array, of: number): TilePos[] {
+  const minRoute = OBJECTIVE_PLACEMENT.itemMinRouteFraction * Math.hypot(map.width, map.height);
+  const byBuilding = new Map<number, TilePos[]>();
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      const i = y * map.width + x;
+      const b = map.buildingId[i];
+      if (b < 0 || getTile(map, x, y) !== TILE.Floor || !(dist[i] >= minRoute && dist[i] < Infinity)) continue;
+      const list = byBuilding.get(b) ?? [];
+      list.push({ x, y });
+      byBuilding.set(b, list);
+    }
   }
+  const ids = [...byBuilding.keys()].sort((a, b) => a - b);
+  const big = ids.filter((id) => map.buildings[id]?.sizeClass !== 'small');
+  const small = ids.filter((id) => map.buildings[id]?.sizeClass === 'small');
+  const order = [...shuffle(big, rng), ...shuffle(small, rng)];
+  const out = order.slice(0, of).map((id) => rng.pick(byBuilding.get(id)!));
+  while (out.length < of) out.push(pickItemTile(map, rng, dist));
+  return out;
+}
+
+function shuffle<T>(items: readonly T[], rng: Rng): T[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = rng.int(0, i);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
 /**

@@ -36,9 +36,11 @@ export function applyDevCommand(world: World, cmd: DevCommand): void {
     case 'DevCompleteObjective': {
       const o = world.objective;
       const carrier = world.units.find(isAlive);
-      if (o.item && o.item.carriedBy === null && carrier) {
-        o.item.carriedBy = carrier.id;
-        o.item.pos = { ...carrier.pos };
+      for (const item of o.items.filter((i) => i.carriedBy === null).slice(0, Math.max(0, o.need - o.items.filter((i) => i.carriedBy !== null).length))) {
+        if (!carrier) break;
+        item.carriedBy = carrier.id;
+        item.pos = { ...carrier.pos };
+        item.hint = null;
       }
       o.complete = true;
       break;

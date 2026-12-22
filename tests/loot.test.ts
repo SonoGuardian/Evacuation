@@ -17,7 +17,7 @@ import { makeSoldier, runTicks, testController, testWorld } from './helpers';
 const TPS = SIM_CONFIG.ticksPerSecond;
 
 function crate(over: Partial<Container> = {}): Container {
-  return { id: 0, x: 3, y: 0, kind: 'crate', table: 'warehouse', buildingId: -1, state: 'closed', contents: {}, ...over };
+  return { id: 0, x: 3, y: 0, kind: 'crate', table: 'warehouse', buildingId: -1, state: 'closed', contents: {}, intel: false, ...over };
 }
 
 function searchWorld(contents: Container['contents'], spare = 0) {

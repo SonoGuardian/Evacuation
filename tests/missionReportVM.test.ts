@@ -12,7 +12,7 @@ describe('mission end view-model: verdict', () => {
   it('success with a loss', () => {
     const v = vm('success');
     expect(v.tone).toBe('success');
-    expect(v.title).toBe('Case recovered');
+    expect(v.title).toBe('Objective items recovered');
     expect(v.summary).toMatch(/^3 of 4 soldiers extracted in 3:42, \d+ shots fired\.$/);
   });
   it('silent success says no shots and earns Silent + No casualties', () => {
@@ -93,7 +93,7 @@ describe('empty and edge states', () => {
   });
   it('plain-text summary has verdict, tiles and squad lines', () => {
     const text = summaryText(vm('success'));
-    expect(text.split('\n')[0]).toBe('CASE RECOVERED');
+    expect(text.split('\n')[0]).toBe('OBJECTIVE ITEMS RECOVERED');
     expect(text).toContain('Casualties: 1 of 4 (-1 soldier)');
     expect(text).toContain('- Patch (Medic): KIA at 2:21, killed by a runner');
     expect(text).toContain('Map seed 11');

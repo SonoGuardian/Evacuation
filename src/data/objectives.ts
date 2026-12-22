@@ -5,6 +5,8 @@ export type ObjectiveConfig =
   | { type: 'clear' }
   | { type: 'reach'; radius: number; holdSeconds: number }
   | { type: 'retrieve'; radius: number; holdSeconds: number; searchSeconds: number }
+  /** Find `count` of `of` item sites (in distinct buildings), then extract (TASK 8d). */
+  | { type: 'collect'; count: number; of: number; radius: number; holdSeconds: number; searchSeconds: number }
   | { type: 'hold'; radius: number; durationSeconds: number; waveMinDistance: number; waves: readonly WaveConfig[] };
 
 export type ObjectiveType = ObjectiveConfig['type'];
@@ -26,7 +28,7 @@ export const OBJECTIVE_PLACEMENT = {
    */
   quietClearance: 5,
   /** The quiet route avoids tiles this close to the shortest ("loud") route where it can... */
-  loudRouteAvoidRadius: 3,
+  loudRouteAvoidRadius: 6,
   /** ...by treating them as this many extra tiles of walking. */
   loudRouteDetourCost: 6,
   /** The loud (shortest) route should have at least this many zombies within `loudRouteGuard` tiles. */
@@ -56,6 +58,32 @@ export const RETRIEVE: ObjectiveConfig = {
   holdSeconds: OBJECTIVE_DEFAULTS.holdSeconds,
   searchSeconds: OBJECTIVE_DEFAULTS.searchSeconds,
 };
+
+export const COLLECT: ObjectiveConfig = {
+  type: 'collect',
+  count: 2,
+  of: 3,
+  radius: OBJECTIVE_DEFAULTS.radius,
+  holdSeconds: OBJECTIVE_DEFAULTS.holdSeconds,
+  searchSeconds: OBJECTIVE_DEFAULTS.searchSeconds,
+};
+
+/**
+ * Approximate objectives (TASK 8d). Items (retrieve, collect) and the reach zone are shown as a hint
+ * circle around a point offset from the true spot; it goes away once a soldier sees the target.
+ */
+export const HINTS = {
+  hintRadius: 7,
+  /** The circle's centre is this share of the radius (min..max) away from the target, seeded. */
+  offsetShare: [0.25, 0.6] as const,
+  /** Intel loot: reveals this radius around the hint centre as explored and tightens the hint... */
+  intelRevealRadius: 12,
+  /** ...to this share of its radius (the offset shrinks with it, so the target stays inside). */
+  intelTighten: 0.5,
+} as const;
+
+/** Sim-side exploration counter (report): squad vision is sampled every this many ticks. */
+export const EXPLORE = { sampleTicks: 10 } as const;
 
 export const CLEAR: ObjectiveConfig = { type: 'clear' };
 

@@ -60,7 +60,7 @@ function build(s: Script): MissionEndInput {
   for (const f of s.fire) if (f.rate * units.length >= 2) timeline.push({ t: f.from + 2, kind: 'NoiseBurst', value: Math.round(f.rate * units.length * 3) });
   for (const d of s.deaths) timeline.push({ t: d.at, kind: 'Casualty', unitId: units[d.index].id, zombieType: d.by });
   if (s.ammoOutAt !== undefined) timeline.push({ t: s.ammoOutAt, kind: 'OutOfAmmo', unitId: units[0].id });
-  if (s.mission.objective.type === 'retrieve' && s.outcome !== 'failed') timeline.push({ t: Math.round(s.duration * 0.55), kind: 'ItemPickedUp', unitId: units[1 % units.length].id });
+  if ((s.mission.objective.type === 'retrieve' || s.mission.objective.type === 'collect') && s.outcome !== 'failed') timeline.push({ t: Math.round(s.duration * 0.55), kind: 'ItemPickedUp', unitId: units[1 % units.length].id });
   timeline.push({ t: s.duration, kind: s.outcome === 'failed' ? 'SquadLost' : s.outcome === 'cleared' ? 'AreaClear' : 'Extraction' });
   report.timeline = timeline.sort((a, b) => a.t - b.t);
 
@@ -90,11 +90,11 @@ function build(s: Script): MissionEndInput {
     seed: s.seed,
     durationSeconds: s.duration,
     zombiesTotal: s.zombiesTotal,
-    itemRecovered: s.outcome !== 'failed' && s.mission.objective.type === 'retrieve',
+    itemRecovered: s.outcome !== 'failed' && (s.mission.objective.type === 'retrieve' || s.mission.objective.type === 'collect'),
     spareMagsLeft: s.ammoOutAt !== undefined ? 0 : 6,
     soldiers: units.map((u, i) => ({ id: u.id, callsign: STARTING_SQUAD[i].callsign, role: u.roleId, weapon: u.weaponId, alive: !s.deaths.some((d) => d.index === i) })),
     report,
-    map: { width: world.map.width, height: world.map.height, tiles: world.map.tiles, zone: world.objective.zone, zoneRadius: world.objective.radius, item: world.objective.item ? { x: Math.floor(world.objective.item.pos.x), y: Math.floor(world.objective.item.pos.y) } : null },
+    map: { width: world.map.width, height: world.map.height, tiles: world.map.tiles, zone: world.objective.zone, zoneRadius: world.objective.radius, items: world.objective.items.map((i) => ({ x: Math.floor(i.pos.x), y: Math.floor(i.pos.y) })) },
     run: null,
   };
   if (s.run) input.run = runPreview(input);

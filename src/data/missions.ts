@@ -1,10 +1,10 @@
 import type { CityMapConfig } from './maps';
 import { CITY_BLOCK_MAP, DISTRICT_MAP, FINAL_MAP } from './maps';
 import { FINAL } from './finalMission';
-import { CLEAR, HOLD, type ObjectiveConfig, REACH, RETRIEVE } from './objectives';
+import { CLEAR, COLLECT, HOLD, type ObjectiveConfig, REACH, RETRIEVE } from './objectives';
 import type { ZombieTypeId } from './zombies';
 
-export type MissionId = 'block' | 'district' | 'block-clear' | 'final';
+export type MissionId = 'block' | 'district' | 'district-retrieve' | 'block-clear' | 'final';
 
 /** A mission = a map plus what is waiting on it. Names/descriptions are in src/i18n/en.ts. */
 export interface MissionConfig {
@@ -47,8 +47,10 @@ export const DISTRICT_MISSION: MissionConfig = {
   ],
   minSpawnDistance: 13,
   lootFill: 0.35,
-  objective: RETRIEVE,
+  objective: COLLECT,
 };
+
+export const DISTRICT_RETRIEVE_MISSION: MissionConfig = { ...DISTRICT_MISSION, id: 'district-retrieve', objective: RETRIEVE };
 
 /** Run finale: hold the evacuation point in the center against waves. Not in the menu list. */
 export const FINAL_MISSION: MissionConfig = {
@@ -64,7 +66,7 @@ export const FINAL_MISSION: MissionConfig = {
 };
 
 /** Shown in the main menu in this order. */
-export const MISSIONS: readonly MissionConfig[] = [FIRST_MISSION, DISTRICT_MISSION, BLOCK_CLEAR_MISSION];
+export const MISSIONS: readonly MissionConfig[] = [FIRST_MISSION, DISTRICT_MISSION, DISTRICT_RETRIEVE_MISSION, BLOCK_CLEAR_MISSION];
 
 /** Menu missions plus the final (reachable with ?mission=final for testing). */
 export function findMission(id: string): MissionConfig | undefined {

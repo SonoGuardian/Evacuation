@@ -17,7 +17,7 @@ export function isSilent(result: MissionResult): boolean {
 export function earnedReward(node: RunNode, result: MissionResult): Reward | null {
   if (!node.reward || result.outcome !== 'success') return null;
   let amount = node.reward.amount;
-  if (node.mission?.objective === 'retrieve') amount += RUN.retrieveBonus;
+  if (node.mission?.objective === 'retrieve' || node.mission?.objective === 'collect') amount += RUN.retrieveBonus;
   if (isSilent(result)) amount = Math.ceil(amount * RUN.silentMultiplier);
   return { kind: node.reward.kind, amount };
 }

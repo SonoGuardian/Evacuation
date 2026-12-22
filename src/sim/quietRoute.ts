@@ -98,12 +98,12 @@ const STEPS: readonly [number, number][] = [
   [-1, -1],
 ];
 
-/** Spawn, then the item (retrieve), then the extraction zone. */
+/** Spawn, then the items needed (retrieve: the case; collect: the first `need` sites), then the zone. */
 export function routeStops(world: World): TilePos[] {
   const o = world.objective;
   if (!o.zone || o.type === 'hold') return [];
   const stops = [world.map.spawn];
-  if (o.item) stops.push(tileOf(o.item.pos));
+  for (const item of o.items.slice(0, o.need)) stops.push(tileOf(item.pos));
   stops.push(o.zone);
   return stops;
 }

@@ -8,7 +8,7 @@ const shots = (n: number) => (n === 0 ? 'no shots fired' : `${plural(n, 'shot', 
 export const enReport = {
   title: {
     extracted: 'Extraction complete',
-    retrieved: 'Case recovered',
+    retrieved: 'Objective items recovered',
     held: 'Evacuation point held',
     cleared: 'Area clear',
     failed: 'Squad lost',
@@ -97,7 +97,7 @@ export const enReport = {
     reward: 'Reward',
     none: 'No reward: the mission failed.',
     silentBonus: (shots: number, max: number, x: number) => `Silent bonus x${x}: ${shots} shots, at most ${max}.`,
-    retrieveBonus: 'Case recovered: +1.',
+    retrieveBonus: 'Objective items recovered: +1.',
     mags: (weapon: string) => `${weapon} magazines`,
     medkits: 'Medkits',
     newSoldier: (name: string, role: string) => `${name} (${role}) joins the squad.`,

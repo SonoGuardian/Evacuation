@@ -78,7 +78,10 @@ Orders given while paused are shown as dashed amber lines (to each soldier's for
 execute when you resume; the PAUSED strip under the top bar counts them. By default the game
 auto-pauses when a soldier goes down or runs out of ammo (toggles in Settings). The command bar only
 shows actions that fit the selection. Arrows at the screen edge point to the objective (amber) and to
-known zombies near the squad (red) when they are off screen. The shortest way to the objective is guarded; a quieter detour always exists.
+known zombies near the squad (red) when they are off screen. Never-seen ground is black; places you
+have seen stay dimmed. Objectives are only known roughly at first: a dashed hint circle marks the
+area until a soldier sees the case, component or zone. Intel (maps, radio logs) found in police
+stations, schools and clinics marks an area and narrows a hint. The shortest way to the objective is guarded; a quieter detour always exists.
 
 ## Settings
 

@@ -40,5 +40,6 @@ export interface MapInfo {
   tiles: readonly number[];
   zone: TilePos | null;
   zoneRadius: number;
-  item: TilePos | null;
+  /** Objective items (retrieve: the case; collect: all sites) where they ended up. */
+  items: TilePos[];
 }
