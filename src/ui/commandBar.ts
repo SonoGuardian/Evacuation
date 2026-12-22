@@ -36,7 +36,8 @@ export class CommandBar {
   private readonly groups: Record<CommandGroupId, HTMLElement>;
   private readonly formation: FormationMenu;
   private readonly hint = el('span', 'hud-actions-hint', t.hud.selectHint);
-  private lastKey = '';
+  /** Starts as a value no layout produces, so the first update always applies visibility. */
+  private lastKey = '-';
 
   constructor(
     private readonly controller: SimController,
