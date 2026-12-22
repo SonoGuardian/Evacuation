@@ -40,6 +40,30 @@ describe('city map generator (8b)', () => {
     });
   }
 
+  it('handles arbitrary sizes from 24x16 up (data-only sizes, 8f)', () => {
+    const sizes = [
+      [24, 16],
+      [30, 20],
+      [33, 27],
+      [50, 34],
+      [90, 60],
+    ];
+    for (const [width, height] of sizes) {
+      for (const base of [CITY_BLOCK_MAP, DISTRICT_MAP]) {
+        for (let seed = 1; seed <= 5; seed++) {
+          const map = generateCityMap(new Rng(seed), { ...base, width, height });
+          expect([map.width, map.height]).toEqual([width, height]);
+          expect(isWalkable(map, map.spawn.x, map.spawn.y)).toBe(true);
+          expect(countReachable(map, map.spawn)).toBe(countWalkable(map));
+        }
+      }
+      // A whole mission works there too.
+      const w = createWorld(3, { ...DISTRICT_MISSION, map: { ...DISTRICT_MAP, width, height } }, STARTING_SQUAD);
+      expect(w.objective.zone).not.toBeNull();
+      expect(w.objective.items.length).toBeGreaterThan(0);
+    }
+  });
+
   it('composition: mostly small buildings, some medium, 1-3 special in a district; specials away from spawn', () => {
     const count = { small: 0, medium: 0, large: 0 };
     for (let seed = 1; seed <= 50; seed++) {

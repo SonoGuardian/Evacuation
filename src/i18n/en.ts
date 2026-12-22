@@ -57,6 +57,12 @@ export const en = {
     medkit: { one: 'medkit', many: 'medkits', short: 'Medkits' },
   } satisfies Record<ResourceId, { one: string; many: string; short: string }>,
   nothingFound: 'nothing',
+  minimap: {
+    label: 'Minimap: tap to move the view there',
+    show: 'Show map',
+    hide: 'Hide map',
+    jumpToSquad: 'Jump to squad',
+  },
   /** Containers (src/data/containers.ts), as in "searched a crate". */
   containers: {
     crate: 'a crate',

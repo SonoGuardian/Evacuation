@@ -483,3 +483,17 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   clearance. Zombies that will be moved off the quiet route no longer count as loud-route guards,
   and guards placed on the loud route stand still.
 - Few wanderers survive the quiet-route pass on the small map (0-2); the district usually keeps 1-4.
+
+### 8f map sizes, minimap, camera hook, bench
+- Map sizes are data only (block 40x28, district 72x48, final 56x40). The generator is tested on
+  24x16 up to 90x60 (`tests/mapgen.test.ts`).
+- Minimap (`src/ui/minimap.ts`): a DOM canvas in the top-right corner under the top bar, redrawn
+  ~6 times a second from sim state plus the renderer's fog memory (passed through `ViewRequests`).
+  Shows remembered ground/walls/doors, unsearched containers of entered buildings (and seen outdoor
+  ones), the squad, hint circles / known items, the extraction zone (or its hint) and the camera's
+  view rectangle. Tap/click centers the view. It starts collapsed on screens narrower than 700px;
+  a map button toggles it, a soldier button jumps to the squad's centre.
+- Camera hook `CAMERA.maxZoomOutTiles` (`src/data/camera.ts`) is `null` (off). When set, the camera
+  cannot zoom out past that many tiles across.
+- `npm run bench` runs the district sim for 3 seeds with 40 zombies: avg ~0.05 ms/tick,
+  p99 < 1 ms (budget: avg < 4 ms).

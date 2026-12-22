@@ -41,6 +41,7 @@ the map, otherwise every start gets a new random seed (shown on the end screen).
 ```bash
 npm test        # Vitest: sim logic (pathfinding, movement, pause, combat, LOS, zombies, determinism)
 npm run playtest # automated bot runs; prints the playtest table (see "Playtesting the run")
+npm run bench    # sim performance check (avg ms per tick on the district map)
 npm run build   # type-checks sim without DOM types, the game, the tests, then builds to dist/
 npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 ```

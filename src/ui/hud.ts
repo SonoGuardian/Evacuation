@@ -21,6 +21,7 @@ import { openHelpMenu } from './sheets/helpMenu';
 import { openShortcuts } from './sheets/howToSheet';
 import { sheetOpen } from './components/sheet';
 import { SquadList } from './squadList';
+import { Minimap } from './minimap';
 import { nextHint } from './viewmodels/hintRules';
 import { queuedOrderCount } from './viewmodels/hudVM';
 
@@ -45,6 +46,7 @@ export class Hud {
   private readonly commands: CommandBar;
   private readonly devMenu: DevMenu;
   private readonly hints = new Hints();
+  private readonly minimap: Minimap;
   private endShown = false;
   /** "?" opens the keyboard shortcuts (desktop). */
   private readonly onKey = (e: KeyboardEvent) => {
@@ -88,10 +90,11 @@ export class Hud {
       canHeal: () => healPair(controller, selection) !== null,
     });
     this.bottom.append(this.squad.root, this.commands.root);
+    this.minimap = new Minimap(controller, view);
 
     const head = el('div', 'hud-head');
     head.append(this.top, this.paused, this.hints.root, this.log.root);
-    root.append(head, this.bottom, this.devMenu.panel, this.commands.formationPanel);
+    root.append(head, this.minimap.root, this.bottom, this.devMenu.panel, this.commands.formationPanel);
     window.addEventListener('keydown', this.onKey);
     const loop = () => {
       this.update();
@@ -127,6 +130,8 @@ export class Hud {
     }
     this.view.insets.top = this.top.getBoundingClientRect().bottom + (c.paused ? this.paused.offsetHeight : 0);
     this.view.insets.bottom = window.innerHeight - this.bottom.getBoundingClientRect().top;
+    this.minimap.root.style.top = `${Math.round(this.top.getBoundingClientRect().bottom + 8)}px`;
+    this.minimap.update();
     if (c.world.outcome && !this.endShown) {
       this.endShown = true;
       this.root.append(createEndScreen(c.world, this.actions));

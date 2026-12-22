@@ -8,6 +8,10 @@ export class ViewRequests {
   notice: string | null = null;
   /** A move order was just given to this tile: the renderer shows a ping there, then clears. */
   ping: TilePos | null = null;
+  /** What the player remembers of the map (render fog memory), for the minimap. Set by the scene. */
+  memory: { seen: Uint8Array; doors: readonly number[]; version: number } | null = null;
+  /** The camera's view in tile units, updated by the scene every frame (minimap frame). */
+  cameraTiles = { x: 0, y: 0, w: 0, h: 0 };
   /** Screen pixels covered by the HUD at the top and bottom (edge arrows stay inside the rest). */
   insets = { top: 0, bottom: 0 };
 }

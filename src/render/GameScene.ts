@@ -23,6 +23,7 @@ import { MarkerView } from './markerView';
 import { ObjectiveView } from './objectiveView';
 import { StructureView } from './structureView';
 import { ContainerView } from './containerView';
+import { RENDER_CONFIG } from './config';
 import { FogMemory } from './fogMemory';
 import { CONTAINERS } from '../data/containers';
 import { PALETTE } from './palette';
@@ -104,6 +105,10 @@ export class GameScene extends Phaser.Scene {
     this.visibility.update(world, dev.revealMap);
     const seen = this.visibility.zombies;
     this.memory.update(world, this.visibility.tiles);
+    view.memory = this.memory;
+    const r = this.camera.visibleRect();
+    const T = RENDER_CONFIG.tileSize;
+    view.cameraTiles = { x: r.x / T, y: r.y / T, w: r.w / T, h: r.h / T };
     this.fog.draw(world.map, this.visibility.tiles, this.memory.seen, this.memory.version);
     this.structures.draw(world.map, dev.revealMap ? allBuildings(world.map.buildingCount) : world.visitedBuildings, this.memory.doors);
     this.containers.draw(world.containers, world.units, (c) => CONTAINERS[c.kind].searchSeconds);
