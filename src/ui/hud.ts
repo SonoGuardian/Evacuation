@@ -1,3 +1,5 @@
+import { nextReinforcementIn } from '../sim/pressure';
+import { formatTime } from './format/time';
 import { DEV_TOOLS } from '../data/dev';
 import { SIM_CONFIG } from '../data/sim';
 import { t } from '../i18n/en';
@@ -46,6 +48,7 @@ export class Hud {
   private readonly commands: CommandBar;
   private readonly devMenu: DevMenu;
   private readonly hints = new Hints();
+  private readonly pressure = el('div', 'hud-pressure');
   private readonly minimap: Minimap;
   private endShown = false;
   /** "?" opens the keyboard shortcuts (desktop). */
@@ -93,7 +96,7 @@ export class Hud {
     this.minimap = new Minimap(controller, view);
 
     const head = el('div', 'hud-head');
-    head.append(this.top, this.paused, this.hints.root, this.log.root);
+    head.append(this.top, this.paused, this.pressure, this.hints.root, this.log.root);
     root.append(head, this.minimap.root, this.bottom, this.devMenu.panel, this.commands.formationPanel);
     window.addEventListener('keydown', this.onKey);
     const loop = () => {
@@ -111,6 +114,14 @@ export class Hud {
     this.root.replaceChildren();
   }
 
+  /** "Reinforcements: next in M:SS", only once the first group has arrived (TASK 8g). */
+  private updatePressure(): void {
+    const p = this.controller.world.pressure;
+    const next = p && p.groups > 0 ? nextReinforcementIn(p) : null;
+    setText(this.pressure, next === null ? '' : t.reinforcements(formatTime(Math.max(0, next))));
+    this.pressure.classList.toggle('hidden', next === null);
+  }
+
   private update(): void {
     const c = this.controller;
     this.pauseBtn.set(c.paused ? 'play' : 'pause', c.paused ? t.hud.resume : t.hud.pause);
@@ -120,6 +131,7 @@ export class Hud {
     this.tracker.set(tr.icon, tr.text, tr.progress);
     this.updatePaused();
     this.log.update(c.world);
+    this.updatePressure();
     this.squad.update();
     this.commands.update();
     this.devMenu.update();

@@ -1,3 +1,4 @@
+import { type PressureState, createPressure } from './pressure';
 import { DEFAULT_FIRE_MODE } from '../data/fireModes';
 import { type Resources, emptyResources } from '../data/resources';
 import { createReport, type MissionReport } from './report';
@@ -64,6 +65,10 @@ export interface World {
   zombies: Zombie[];
   shots: ShotEvent[];
   noises: NoiseEvent[];
+  /** Where the last gunshot was fired (reinforcements head there, TASK 8g). */
+  lastLoudNoise: Vec2 | null;
+  /** Reinforcement timer (TASK 8g); null when the mission has none. */
+  pressure: PressureState | null;
   /** Recent events, oldest first (ring buffer, see EVENT_LOG). */
   events: GameEvent[];
   eventSeq: number;
@@ -157,6 +162,8 @@ export function createWorld(
     zombies: [],
     shots: [],
     noises: [],
+    lastLoudNoise: null,
+    pressure: createPressure(mission.pressure),
     events: [],
     eventSeq: 0,
     stats: {
@@ -224,6 +231,8 @@ export function snapshot(world: World): string {
     zombies: world.zombies,
     shots: world.shots,
     noises: world.noises,
+    lastLoudNoise: world.lastLoudNoise,
+    pressure: world.pressure,
     events: world.events,
     stats: world.stats,
     report: world.report,

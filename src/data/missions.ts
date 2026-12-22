@@ -1,3 +1,4 @@
+import { PRESSURE, type PressureConfig } from './pressure';
 import type { CityMapConfig } from './maps';
 import { CITY_BLOCK_MAP, DISTRICT_MAP, FINAL_MAP } from './maps';
 import { FINAL } from './finalMission';
@@ -22,6 +23,8 @@ export interface MissionConfig {
    * so a lower fill keeps a full sweep near `RUN` tuning (about 2.5x the end reward).
    */
   lootFill: number;
+  /** Reinforcement groups from the map edge over time (TASK 8g); null = none. */
+  pressure: PressureConfig | null;
 }
 
 /** Count band for a zombie type on a map: density per 100 tiles x area, +- countSpread (TASK 8e). */
@@ -39,11 +42,12 @@ export const FIRST_MISSION: MissionConfig = {
   ],
   minSpawnDistance: 11,
   lootFill: 0.55,
+  pressure: PRESSURE.block,
   objective: REACH,
 };
 
 /** The original City block: kill everything. Kept as an alternate mode and regression target. */
-export const BLOCK_CLEAR_MISSION: MissionConfig = { ...FIRST_MISSION, id: 'block-clear', objective: CLEAR };
+export const BLOCK_CLEAR_MISSION: MissionConfig = { ...FIRST_MISSION, id: 'block-clear', objective: CLEAR, pressure: null };
 
 export const DISTRICT_MISSION: MissionConfig = {
   id: 'district',
@@ -54,6 +58,7 @@ export const DISTRICT_MISSION: MissionConfig = {
   ],
   minSpawnDistance: 13,
   lootFill: 0.35,
+  pressure: PRESSURE.district,
   objective: COLLECT,
 };
 
@@ -69,6 +74,7 @@ export const FINAL_MISSION: MissionConfig = {
   ],
   minSpawnDistance: FINAL.sleeperMinDistance,
   lootFill: 0.3,
+  pressure: null,
   objective: HOLD,
 };
 
@@ -81,4 +87,4 @@ export function findMission(id: string): MissionConfig | undefined {
 }
 
 /** Same map, nothing on it, kill-all objective (so it never ends). Used by movement tests. */
-export const EMPTY_MISSION: MissionConfig = { ...FIRST_MISSION, zombies: [], objective: CLEAR };
+export const EMPTY_MISSION: MissionConfig = { ...FIRST_MISSION, zombies: [], objective: CLEAR, pressure: null };

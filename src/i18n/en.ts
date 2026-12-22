@@ -57,6 +57,7 @@ export const en = {
     medkit: { one: 'medkit', many: 'medkits', short: 'Medkits' },
   } satisfies Record<ResourceId, { one: string; many: string; short: string }>,
   nothingFound: 'nothing',
+  reinforcements: (time: string) => `Reinforcements: next in ${time}`,
   minimap: {
     label: 'Minimap: tap to move the view there',
     show: 'Show map',
@@ -118,6 +119,7 @@ export const en = {
     Healed: (name: string) => `${name} was patched up`,
     Looted: (name: string, container: string, what: string) => `${name} searched ${container}: ${what}`,
     IntelFound: (name: string) => `${name} found intel: area marked on the map`,
+    Reinforcements: () => 'More of them are coming in from the edge of the area',
   },
   autoPause: {
     banner: (reason: string) => `Auto-paused: ${reason}`,
@@ -133,6 +135,7 @@ export const en = {
       Healed: 'Soldier healed',
       Looted: 'Container searched',
       IntelFound: 'Intel found',
+      Reinforcements: 'Reinforcements arrive',
     } satisfies Record<GameEventType, string>,
   },
   objective: {

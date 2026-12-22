@@ -21,6 +21,7 @@ export interface NoiseEvent {
  */
 export function emitNoise(world: World, pos: Vec2, radius: number, kind: NoiseKind = 'shot'): void {
   if (kind === 'shot') {
+    world.lastLoudNoise = { ...pos };
     // Log one event per spot while it is still fresh (for the renderer); every shot still alerts.
     const logged = world.noises.some((n) => Math.hypot(n.pos.x - pos.x, n.pos.y - pos.y) < 1 && n.radius >= radius);
     if (!logged) world.noises.push({ tick: world.tick, pos: { ...pos }, radius, kind });

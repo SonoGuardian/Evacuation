@@ -497,3 +497,17 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   cannot zoom out past that many tiles across.
 - `npm run bench` runs the district sim for 3 seeds with 40 zombies: avg ~0.05 ms/tick,
   p99 < 1 ms (budget: avg < 4 ms).
+
+### 8g reinforcement pressure
+- `MissionConfig.pressure` (`src/data/pressure.ts`): block 90 s / every 75 s / 2-3 / max 8; district
+  120 s / every 60 s / 3-4 / max 16; final, block-clear and test missions: none (block-clear would
+  otherwise never be "clear").
+- A group comes from one seeded edge tile (outer ring first, up to 3 tiles in, outdoors only) that
+  no soldier sees and that is at least 10 tiles from every soldier. Members that the squad would see
+  are dropped. If no tile qualifies, that group is skipped and the timer restarts.
+- A quarter of each group (rounded down) are Runners, the rest Walkers.
+- They investigate the last gunshot of the mission (`world.lastLoudNoise`), else a seeded random
+  street tile.
+- A "Reinforcements" log event fires (no camera target: the player doesn't know where they are).
+  The HUD line "Reinforcements: next in M:SS" appears only after the first group and hides once
+  `maxTotal` is reached.
