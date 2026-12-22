@@ -679,9 +679,8 @@ Summary of the main choices (details per step below):
 - **`?grayscale=1`** greys the whole page (CSS filter) to check that shapes, not colours, carry meaning.
 
 ### 9h: unit overlays
-- **`UnitArt`** (`src/render/art/unitArt.ts`) draws bodies only: soldier, fallen soldier, zombie, zombie
-  corpse. The default `PROCEDURAL_UNIT_ART` is the old drawing moved, not redrawn, since body art is out
-  of scope. Selection, hold, hit flash, badges, labels and health bars stay in the views, so a sprite set
+- **`UnitArt`** (`src/render/art/unitArt.ts`) draws bodies only. (TASK 10c replaced the 9h Graphics
+  version with a texture-based one; see below.) Selection, hold, hit flash, badges, labels and health bars stay in the views, so a sprite set
   replaces bodies without touching the marker language.
 - **Zombie badges** at a fixed screen size above the body: sleeping, wandering, investigating, chasing.
   Standing zombies, the default, get no badge to avoid clutter. The state comes from `zombieState()`,
@@ -734,3 +733,22 @@ Summary of the main choices (details per step below):
 - `hit` is an overlay flag (`hit: true`) on top of the base clip rather than a clip that replaces it:
   a 0.2 s flash should not interrupt a walk cycle.
 - Runners use `run` always; walkers use `run` only while chasing (`shamble` otherwise).
+
+### 10c: sprites and procedural bodies
+- `UnitArt` now returns a texture + frame per unit and animation pick. `SpriteUnitArt` reads a character
+  pack mapping (`src/data/art/unitPack.ts`); any kind or clip it lacks goes to `ProceduralUnitArt`, which
+  paints one overhead body per appearance and pose (facing east) and is rotated by the sprite. No pack is
+  mapped, so all bodies are procedural.
+- The procedural motion layer (sway, recoil, attack lunge, death collapse) only runs for procedural
+  frames; a sprite clip is assumed to carry its own motion.
+- **Bodies are pooled `Image`s**, one per unit id, depth `units + y/mapHeight * 0.05` (y-sorted inside
+  the units layer), corpses at `stains + 0.5` (below the living, above blood). Culled 2 tiles outside the
+  camera. Newest 80 corpses kept.
+- **No position interpolation:** the renderer never interpolated between ticks; adding it is separate
+  from art. "Moving" for the animator is measured per sim tick, so the clip is stable between frames.
+- **Outlines** are baked into each texture (8 offset copies of the silhouette): light for soldiers, dark
+  red for zombies, so the two read apart in grayscale.
+- **Role chip:** the role letter moved from the body centre (where the face is now) to a small
+  role-coloured disc beside the body, at a fixed screen size.
+- Overlays (selection, hold, hit ring, badges, focus brackets) stay in their views and are positioned from
+  the unit position, which is the sprite anchor.

@@ -4,14 +4,17 @@ import { t } from '../i18n/en';
 import { type Unit, isAlive } from '../sim/unit';
 import { RENDER_CONFIG } from './config';
 import { tileToWorld } from './coords';
-import { PALETTE } from './palette';
+import { PALETTE, roleColor } from './palette';
+import { UNIT_CHIP } from '../data/units/unitKinds';
 import { MarkerPen } from './markerPen';
-import { PROCEDURAL_UNIT_ART, type UnitArt } from './art/unitArt';
 import { LAYER } from './art/layers';
 
 const T = RENDER_CONFIG.tileSize;
 
-/** Draws soldiers (bodies from UnitArt) with their role letter and markers. Reads unit state only. */
+/**
+ * Soldier overlays: selection ring, hold brackets, hit ring and the role letter (bodies are sprites in
+ * UnitBodyView). Reads unit state only.
+ */
 export class UnitView {
   private readonly g: Phaser.GameObjects.Graphics;
   private readonly labels = new Map<number, Phaser.GameObjects.Text>();
@@ -19,13 +22,10 @@ export class UnitView {
   private readonly marks: Phaser.GameObjects.Graphics;
   private readonly pen: MarkerPen;
 
-  constructor(
-    private readonly scene: Phaser.Scene,
-    private readonly art: UnitArt = PROCEDURAL_UNIT_ART,
-  ) {
+  constructor(private readonly scene: Phaser.Scene) {
     this.marks = scene.add.graphics().setDepth(LAYER.units - 0.1);
     this.pen = new MarkerPen(this.marks);
-    this.g = scene.add.graphics().setDepth(LAYER.units);
+    this.g = scene.add.graphics().setDepth(LAYER.units + 0.1);
   }
 
   /** `hurt` = soldiers hit within the last HUD.hitFlashSeconds (flash ring). */
@@ -38,10 +38,12 @@ export class UnitView {
     const r = RENDER_CONFIG.unitRadius * T * ms.scale;
     for (const u of units) {
       const p = tileToWorld(u.pos);
-      const label = this.label(u).setPosition(p.x, p.y);
-      const spot = { x: p.x, y: p.y, r, outline: ms.outline };
+      // Role chip (TASK 10c): a small role-coloured disc with the letter beside the body, fixed screen size.
+      const chip = UNIT_CHIP.radius * pen.px * pen.k;
+      const cx = p.x + r * UNIT_CHIP.offset;
+      const cy = p.y + r * UNIT_CHIP.offset;
+      const label = this.label(u).setPosition(cx, cy).setScale(UNIT_CHIP.textScale * pen.px * pen.k);
       if (!isAlive(u)) {
-        this.art.soldierDead(g, u, spot);
         label.setVisible(false);
         continue;
       }
@@ -52,8 +54,9 @@ export class UnitView {
       }
       if (selected.has(u.id)) pen.ring(p.x, p.y, r + 5, PALETTE.selection, 2.5, 0.95);
       if (u.stance === 'hold') pen.bracket(p.x, p.y, r + 4, PALETTE.hold, 0.9);
-      this.art.soldier(g, u, spot);
-      label.setAlpha(u.gait === 'sneak' ? 0.75 : 1);
+      g.fillStyle(PALETTE.unitOutline, 0.9).fillCircle(cx, cy, chip + pen.px);
+      g.fillStyle(roleColor(u.roleId)).fillCircle(cx, cy, chip);
+      label.setAlpha(u.gait === 'sneak' ? 0.75 : 1).setVisible(true);
     }
   }
 
@@ -69,7 +72,7 @@ export class UnitView {
         })
         .setOrigin(0.5)
         .setResolution(3)
-        .setDepth(LAYER.units + 0.1);
+        .setDepth(LAYER.units + 0.11);
       this.labels.set(u.id, text);
     }
     return text;

@@ -23,6 +23,9 @@ import { MarkerView } from './markerView';
 import { ObjectiveView } from './objectiveView';
 import { DoorView } from './doorView';
 import { LodView } from './lodView';
+import { UnitBodyView } from './units/unitBodyView';
+import { createUnitArt } from './units/unitArtFactory';
+import { DEFAULT_LOOKS } from './units/looks';
 import { RoofView } from './roofView';
 import { ContainerView } from './containerView';
 import { RENDER_CONFIG } from './config';
@@ -56,6 +59,7 @@ export class GameScene extends Phaser.Scene {
   private roofs!: RoofView;
   private doors!: DoorView;
   private lod!: LodView;
+  private bodies!: UnitBodyView;
   private containers!: ContainerView;
   private readonly memory = new FogMemory();
   private router!: InputRouter;
@@ -85,6 +89,7 @@ export class GameScene extends Phaser.Scene {
     this.ghostView = new GhostView(this);
     this.zombies = new ZombieView(this, this.mapLayer.lib);
     this.units = new UnitView(this);
+    this.bodies = new UnitBodyView(this, createUnitArt(this, RENDER_CONFIG.tileSize), DEFAULT_LOOKS);
     this.effects = new EffectsView(this, this.mapLayer.lib);
     this.objective = new ObjectiveView(this);
     this.guide = new GuideView(this);
@@ -128,7 +133,8 @@ export class GameScene extends Phaser.Scene {
     const hover = selection.hover;
     const preview = hover ? { tile: hover, formation: effectiveFormation(controller) } : null;
     this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box, seen, preview, this.camera.zoom);
-    this.zombies.draw(world.zombies, seen, this.effects.hitFlash, this.camera.zoom);
+    this.bodies.draw(world, seen, r, SIM_CONFIG.ticksPerSecond);
+    this.zombies.draw(world.zombies, seen, this.camera.zoom);
     const flash = HUD.hitFlashSeconds * SIM_CONFIG.ticksPerSecond;
     const hurt = new Set([...lastHitTicks(world.events)].filter(([, tick]) => world.tick - tick <= flash).map(([id]) => id));
     this.units.draw(world.units, selection.selected, hurt, this.camera.zoom);

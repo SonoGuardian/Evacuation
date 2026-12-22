@@ -1,4 +1,5 @@
 import { ANIM, CLIP_FALLBACK, type ClipName, ONE_SHOT_CLIPS } from '../../data/units/anim';
+import type { Directions } from '../../data/art/unitPack';
 import type { Unit, Zombie } from '../../sim/unit';
 import type { Vec2 } from '../../sim/types';
 
@@ -9,8 +10,6 @@ export interface ClipSpec {
   loop?: boolean;
 }
 
-/** Facing modes a pack can have (TASK 10). */
-export type Directions = 'rotate' | '4dir' | '8dir';
 
 export interface AnimPick {
   /** The clip to draw (after fallbacks). */
