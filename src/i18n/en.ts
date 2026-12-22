@@ -7,6 +7,7 @@ import { enReport } from './enReport';
 import { enRun } from './enRun';
 import type { WeaponId } from '../data/weapons';
 import type { LogEventType } from '../data/events';
+import { enBarks } from './enBarks';
 import type { FormationId } from '../data/formations';
 import type { MissionId } from '../data/missions';
 import type { RoleId } from '../data/roles';
@@ -114,6 +115,7 @@ export const en = {
   intel: {
     ghostMark: '?',
   },
+  barks: enBarks,
   events: {
     Contact: (zombie: string) => `Contact: ${zombie}`,
     SoldierHit: (name: string) => `${name} is hit`,

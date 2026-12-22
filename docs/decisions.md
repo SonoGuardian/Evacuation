@@ -904,3 +904,15 @@ Summary of the main choices (details per step below):
 - `SoldierDown` keeps `unitId` = victim and adds `params.victimId`; the bark layer picks the nearest
   living soldier.
 - Event buffer raised from 32 to 64 (barks add events; 2x speed).
+
+### 12b: bark selection
+- Data in `src/data/barks.ts` (kinds, priorities, categories, rules), lines in `src/i18n/enBarks.ts`
+  (2-3 variants each). Variant = FNV hash of soldier id, event tick and kind.
+- Rules as specified: 4 s per-soldier cooldown (priority 90+ ignores it), same kind from the same
+  soldier suppressed for 10 s, quiet first 3 s, at most 2 bubbles (a higher priority replaces the
+  lowest), the dead are silent; a death is called by the nearest living soldier within 8 tiles.
+- One bubble per soldier: a new line from the same soldier replaces their older one unless the older
+  one has higher priority.
+- "More than 3 candidates in one second": from the 4th candidate on, a line only gets in if it
+  outranks a bubble on screen, so the top two stay.
+- `ObjectiveReady` has no soldier in the event; the first living soldier says it.
