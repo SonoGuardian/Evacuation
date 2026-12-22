@@ -916,3 +916,17 @@ Summary of the main choices (details per step below):
 - "More than 3 candidates in one second": from the 4th candidate on, a line only gets in if it
   outranks a bubble on screen, so the top two stay.
 - `ObjectiveReady` has no soldier in the event; the first living soldier says it.
+
+### 12c: bubbles, log, settings
+- Bubbles are drawn by `src/render/barkView.ts` (a pool of 3 Graphics+Text pairs) from a pure layout
+  (`src/ui/barks/bubbleLayout.ts`). They sit on the overlay layer above fog and roofs, below badges,
+  at a fixed screen size (13 px text, 15 px in high contrast), above the health bar.
+- Timing is in sim ticks from the event tick: pause freezes a bubble, 2x shortens it.
+- Text is the bare line only when the speaker is selected and no other bubble is close; otherwise
+  "Callsign: line". Close bubbles stack upwards instead of overlapping.
+- The bubble outline uses the squad colour once 12e adds it (neutral grey until then).
+- Important barks are copied to the event log as "Callsign: line" in italic grey. When expanded, the
+  log shows a "Voices" chip that filters to them. Hidden when barks are off or the log option is off.
+- Settings: "Unit voices" Off / Important (default) / All and "Show voices in event log" (on).
+- The canvas is already outside the accessibility tree; voice lines reach screen readers through
+  the event log's polite live region instead.

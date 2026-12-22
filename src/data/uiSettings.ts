@@ -1,4 +1,6 @@
 /** UI settings (TASK 7e): defaults and the UI scale steps. Stored in the browser, UI only. */
+import { BARK_SETTING_DEFAULT, type BarkSetting } from './barks';
+
 export type UiScale = 'S' | 'M' | 'L';
 /** Colour grading of the map (TASK 9b). */
 export type VisualStyleSetting = 'grim' | 'original';
@@ -15,6 +17,10 @@ export interface UiSettings {
   /** Show the Dev button in missions (only when DEV_TOOLS.enabled). */
   devTools: boolean;
   visualStyle: VisualStyleSetting;
+  /** Unit barks (TASK 12c): off, important lines only, or all. */
+  barks: BarkSetting;
+  /** Important barks also appear in the event log. */
+  barkLog: boolean;
 }
 
 export const UI_SETTINGS_DEFAULTS: UiSettings = {
@@ -26,6 +32,8 @@ export const UI_SETTINGS_DEFAULTS: UiSettings = {
   highContrast: false,
   devTools: true,
   visualStyle: 'grim',
+  barks: BARK_SETTING_DEFAULT,
+  barkLog: true,
 };
 
 export const UI_SCALE_FACTORS: Record<UiScale, number> = { S: 0.9, M: 1, L: 1.15 };

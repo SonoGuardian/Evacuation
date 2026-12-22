@@ -1,4 +1,13 @@
+import type { BarkKind } from '../data/barks';
 import type { TilePos, Vec2 } from '../sim/types';
+
+/** A bark copied to the event log (TASK 12c). */
+export interface VoiceLine {
+  /** Unique, increasing. */
+  id: number;
+  tick: number;
+  text: string;
+}
 
 /** UI <-> scene requests that are not Commands (they never touch the sim). */
 export class ViewRequests {
@@ -20,4 +29,10 @@ export class ViewRequests {
   visibleZombies: ReadonlySet<number> = new Set();
   /** Inspect card request (hover / long-press / I key): tile and CSS-pixel anchor; null = hidden. */
   inspect: { tile: TilePos; cssX: number; cssY: number } | null = null;
+  /** Important barks for the event log, newest last (the scene appends, capped). */
+  voices: VoiceLine[] = [];
+  /** Dev "Trigger bark": the scene makes the first selected soldier say this kind, then clears. */
+  devBark: BarkKind | null = null;
+  /** Dev "Spam events": the scene feeds this many random bark events at once, then clears. */
+  devSpam = 0;
 }

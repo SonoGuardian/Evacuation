@@ -2,6 +2,8 @@ import { DEV_TOOLS } from '../data/dev';
 import { ZOMBIES, type ZombieTypeId } from '../data/zombies';
 import { t } from '../i18n/en';
 import type { DevState } from '../input/devState';
+import type { ViewRequests } from '../input/viewRequests';
+import { devBarkControls } from './devBarks';
 import { RESOURCE_IDS } from '../data/resources';
 import { devCompleteObjective, devGiveResource, devOpenDoors, devRefillAmmo, devReinforcements, devSpawnZombie, devTeleport } from '../sim/commands';
 import { resourceAmount } from './resourceText';
@@ -25,6 +27,7 @@ export class DevMenu {
   constructor(
     private readonly controller: SimController,
     private readonly dev: DevState,
+    view: ViewRequests,
   ) {
     this.toggle = button('dev', t.dev.open, () => this.panel.classList.toggle('hidden'));
     this.panel.append(el('h3', '', t.dev.title));
@@ -52,6 +55,7 @@ export class DevMenu {
     this.reinforceBtn = button('dev-item', t.dev.reinforcements, () => controller.issue(devReinforcements()));
     this.panel.append(this.buildingBtn, this.reinforceBtn);
     for (const id of RESOURCE_IDS) this.panel.append(button('dev-item', t.dev.give(resourceAmount(id, 1)), () => controller.issue(devGiveResource(id, 1))));
+    this.panel.append(devBarkControls(view));
     this.panel.append(el('p', 'dev-hint', t.dev.hint));
     if (!DEV_TOOLS.enabled) this.toggle.classList.add('hidden');
   }

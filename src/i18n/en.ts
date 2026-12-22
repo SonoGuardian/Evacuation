@@ -202,6 +202,7 @@ export const en = {
     more: 'More',
     groups: { stance: 'Stance', movement: 'Movement', actions: 'Actions' },
     logMore: (n: number) => `Show last ${n}`,
+    logVoices: 'Voices',
     logLess: 'Show less',
     objectiveDistance: (n: number) => `${n} tiles`,
     selectHint: 'Select soldiers to give orders',
@@ -248,6 +249,9 @@ export const en = {
   ammo: (rounds: number, mags: number) => `${rounds} | ${mags}`,
   magsLabel: (mags: number) => (mags === 1 ? ' mag' : ' mags'),
   dev: {
+    barkKind: 'Bark kind',
+    triggerBark: 'Trigger bark (selected)',
+    spamEvents: (n: number) => `Spam ${n} bark events`,
     open: 'Dev',
     title: 'Dev tools',
     placeZombie: (name: string) => `Place ${name}`,

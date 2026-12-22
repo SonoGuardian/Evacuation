@@ -70,7 +70,15 @@ export class BarkDirector {
     return out;
   }
 
-  /** Debug / dev: show a line now. */
+  /** Dev tools: run made-up events through the same rules (they bypass the cursor, not the rules). */
+  inject(events: readonly GameEvent[], tick: number, soldiers: readonly BarkSoldier[], setting: BarkSetting): void {
+    for (const e of events) {
+      const line = selectBark(e, { tick, ticksPerSecond: this.ticksPerSecond, setting, soldiers, lastBark: this.lastBark, lastKind: this.lastKind });
+      if (line) this.offer(line);
+    }
+  }
+
+  /** Dev tools: show a line now, skipping every rule but the bubble cap. */
   force(line: BarkLine): void {
     this.offer(line);
   }

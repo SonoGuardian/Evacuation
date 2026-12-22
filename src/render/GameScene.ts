@@ -33,6 +33,7 @@ import { FogMemory } from './fogMemory';
 import { CONTAINERS } from '../data/containers';
 import { FOG } from '../data/visuals';
 import { UnitView } from './unitView';
+import { BarkLayer } from './barkLayer';
 import { VisibilityCache } from './visibilityCache';
 import { ZombieView } from './zombieView';
 
@@ -65,6 +66,7 @@ export class GameScene extends Phaser.Scene {
   private router!: InputRouter;
   private camera!: CameraControl;
   private mapLayer!: MapLayer;
+  private barks!: BarkLayer;
 
   constructor() {
     super('game');
@@ -94,6 +96,8 @@ export class GameScene extends Phaser.Scene {
     this.objective = new ObjectiveView(this);
     this.guide = new GuideView(this);
     this.lod = new LodView(this, this.mapLayer.lib);
+    this.barks = new BarkLayer(this, SIM_CONFIG.ticksPerSecond);
+    this.deps.view.voices = [];
     this.camera = new CameraControl(this.cameras.main, controller.world.map);
     this.camera.fit(tileToWorld(tileCenter(controller.world.map.spawn)));
     const onResize = () => this.camera.clamp();
@@ -141,6 +145,7 @@ export class GameScene extends Phaser.Scene {
     this.effects.draw(world, seen);
     this.objective.draw(world.objective, this.camera.zoom);
     this.lod.draw(world, this.memory.seen, this.roofs.visible, this.camera.zoom, delta);
+    this.barks.update(world, selection, view, this.camera.zoom, null);
     this.guide.draw(world, this.camera, view, seen, dev.revealMap ? new Map() : this.ghosts.ghosts);
   }
 }

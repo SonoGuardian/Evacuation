@@ -1,3 +1,5 @@
+import type { BarkSetting } from '../data/barks';
+
 /**
  * Display preferences the renderer reads every frame. Set by the UI settings (src/ui/settings.ts);
  * render-only, never seen by the sim.
@@ -10,6 +12,10 @@ export const DISPLAY_PREFS = {
   reduceMotion: false,
   /** Colour grading: the grim look (default) or the art's original colours. */
   visualStyle: 'grim' as VisualStyle,
+  /** Unit barks (TASK 12c). */
+  barks: 'important' as BarkSetting,
+  /** Important barks are copied to the event log. */
+  barkLog: true,
 };
 
 export type VisualStyle = 'grim' | 'original';

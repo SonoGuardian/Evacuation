@@ -1,5 +1,6 @@
 import { DEV_TOOLS } from '../../data/dev';
 import { AUTOPAUSE_OPTIONS } from '../../data/autopause';
+import type { BarkSetting } from '../../data/barks';
 import type { UiScale, VisualStyleSetting } from '../../data/uiSettings';
 import { t } from '../../i18n/en';
 import type { SimController } from '../../sim/controller';
@@ -59,15 +60,21 @@ export function openSettings(controller: SimController | null = null): void {
       saveUiSettings(s);
     }),
     el('p', 'ui-hint', S.visualStyleHint),
+    segmented<BarkSetting>(S.barks, 'barks', ['off', 'important', 'all'], S.barkModes, s.barks, (v) => {
+      s.barks = v;
+      saveUiSettings(s);
+    }),
+    el('p', 'ui-hint', S.barksHint),
   );
 
-  const set = <K extends 'reduceMotion' | 'confirmAbandon' | 'noiseRings' | 'vibrateOnCasualty' | 'highContrast' | 'devTools'>(k: K) => (on: boolean) => {
+  const set = <K extends 'reduceMotion' | 'confirmAbandon' | 'noiseRings' | 'vibrateOnCasualty' | 'highContrast' | 'devTools' | 'barkLog'>(k: K) => (on: boolean) => {
     s[k] = on;
     saveUiSettings(s);
   };
   body.append(
     toggleRow(S.reduceMotion, s.reduceMotion, set('reduceMotion'), S.reduceMotionHint),
     toggleRow(S.highContrast, s.highContrast, set('highContrast'), S.highContrastHint),
+    toggleRow(S.barkLog, s.barkLog, set('barkLog')),
     toggleRow(S.noiseRings, s.noiseRings, set('noiseRings'), S.noiseRingsHint),
     toggleRow(S.confirmAbandon, s.confirmAbandon, set('confirmAbandon')),
     toggleRow(S.vibrate, s.vibrateOnCasualty, set('vibrateOnCasualty'), S.vibrateHint),

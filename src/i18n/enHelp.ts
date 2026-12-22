@@ -1,4 +1,5 @@
 import type { ControlDef, HelpTab } from '../data/controls';
+import type { BarkSetting } from '../data/barks';
 import type { UiScale, VisualStyleSetting } from '../data/uiSettings';
 
 /** Menu, settings, How to play, first-time hints and the shortcut overlay (TASK 7e/7g). */
@@ -27,6 +28,10 @@ export const enHelp = {
     reduceMotion: 'Reduce motion',
     reduceMotionHint: 'No sliding sheets or counting numbers. On automatically if your system asks for it.',
     confirmAbandon: 'Confirm before abandoning a run',
+    barks: 'Unit voices',
+    barkModes: { off: 'Off', important: 'Important', all: 'All' } satisfies Record<BarkSetting, string>,
+    barksHint: 'Short lines above soldiers. Important: contact, hits, ammo, the objective.',
+    barkLog: 'Show voices in event log',
     noiseRings: 'Show noise rings',
     noiseRingsHint: 'The faint circle that shows how far a shot was heard.',
     vibrate: 'Vibrate when a soldier dies',
