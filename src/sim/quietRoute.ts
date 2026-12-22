@@ -15,7 +15,7 @@ import type { World } from './world';
  *   `quietRouteRetries` rounds the remaining offenders are removed.
  * No randomness: deterministic from the map, objective and spawns.
  */
-export function enforceQuietRoute(world: World): void {
+export function enforceQuietRoute(world: World, minSpawnDistance = 0): void {
   const stops = routeStops(world);
   if (stops.length < 2) return;
   const P = OBJECTIVE_PLACEMENT;
@@ -26,7 +26,7 @@ export function enforceQuietRoute(world: World): void {
     const list = offenders(world, quiet, P.quietClearance);
     if (list.length === 0) return;
     for (const z of list) {
-      const spot = nearestClearTile(world, tileOf(z.pos), quiet, P.quietClearance);
+      const spot = nearestClearTile(world, tileOf(z.pos), quiet, P.quietClearance, minSpawnDistance);
       if (spot) z.pos = tileCenter(spot);
     }
   }
@@ -159,11 +159,19 @@ function offenders(world: World, route: readonly TilePos[], clearance: number) {
   return world.zombies.filter((z) => isAlive(z) && route.some((t) => dist(t, z.pos) < clearance));
 }
 
-function nearestClearTile(world: World, start: TilePos, route: readonly TilePos[], clearance: number): TilePos | null {
+function nearestClearTile(
+  world: World,
+  start: TilePos,
+  route: readonly TilePos[],
+  clearance: number,
+  minSpawnDistance: number,
+): TilePos | null {
+  const spawn = world.map.spawn;
   const taken = new Set(world.zombies.map((z) => `${tileOf(z.pos).x},${tileOf(z.pos).y}`));
   const found = nearestWalkableTiles(world.map, start, 1, (t) => {
     if (taken.has(`${t.x},${t.y}`)) return false;
     const c = tileCenter(t);
+    if (Math.hypot(t.x - spawn.x, t.y - spawn.y) < minSpawnDistance) return false;
     return route.every((r) => dist(r, c) >= clearance + 0.5);
   });
   return found[0] ?? null;

@@ -112,11 +112,13 @@ function buildLot(map: GridMap, rng: Rng, cfg: CityMapConfig, lot: Rect): void {
   }
   if (b.w < 4 || b.h < 4 || !rng.chance(cfg.buildingChance)) return;
 
+  const id = map.buildingCount++;
   for (let y = b.y; y < b.y + b.h; y++) {
     for (let x = b.x; x < b.x + b.w; x++) {
       const edge = x === b.x || y === b.y || x === b.x + b.w - 1 || y === b.y + b.h - 1;
       setTile(map, x, y, edge ? TILE.Wall : TILE.Floor);
       setSurface(map, x, y, SURFACE.Interior);
+      map.buildingId[y * map.width + x] = id;
     }
   }
   const doorCount = rng.int(cfg.doors[0], cfg.doors[1]);
@@ -128,6 +130,26 @@ function buildLot(map: GridMap, rng: Rng, cfg: CityMapConfig, lot: Rect): void {
     placeDoor(map, rng, b, side);
   }
   maybePartition(map, rng, cfg, b);
+  placeWindows(map, rng, cfg, b);
+}
+
+/** Windows on outer walls: not on corners, not next to a door, with floor inside and no wall outside. */
+function placeWindows(map: GridMap, rng: Rng, cfg: CityMapConfig, b: Rect): void {
+  const count = rng.int(cfg.windows[0], cfg.windows[1]);
+  for (let i = 0, tries = 0; i < count && tries < 30; tries++) {
+    const side = rng.int(0, 3);
+    const horizontal = side === 0 || side === 2;
+    const x = horizontal ? rng.int(b.x + 1, b.x + b.w - 2) : side === 3 ? b.x : b.x + b.w - 1;
+    const y = horizontal ? (side === 0 ? b.y : b.y + b.h - 1) : rng.int(b.y + 1, b.y + b.h - 2);
+    const inward = horizontal ? { x, y: side === 0 ? y + 1 : y - 1 } : { x: side === 3 ? x + 1 : x - 1, y };
+    const outward = { x: 2 * x - inward.x, y: 2 * y - inward.y };
+    const along = horizontal ? [{ x: x - 1, y }, { x: x + 1, y }] : [{ x, y: y - 1 }, { x, y: y + 1 }];
+    if (getTile(map, x, y) !== TILE.Wall || getTile(map, inward.x, inward.y) !== TILE.Floor) continue;
+    if (getTile(map, outward.x, outward.y) === TILE.Wall) continue;
+    if (along.some((p) => getTile(map, p.x, p.y) !== TILE.Wall)) continue;
+    setTile(map, x, y, TILE.Window);
+    i++;
+  }
 }
 
 /** Put a door on one side of a building (0 top, 1 right, 2 bottom, 3 left), never on a corner. */

@@ -12,6 +12,8 @@ export interface CityMapConfig {
   buildingChance: number;
   /** Inclusive range of doors per building. */
   doors: [number, number];
+  /** Inclusive range of windows per building (outer walls; never on corners or next to doors). */
+  windows: [number, number];
   /** Chance of an interior partition wall when the building is wide enough. */
   partitionChance: number;
   /** Inclusive range of wrecked cars on streets (each 2 tiles of cover). */
@@ -33,6 +35,7 @@ export const CITY_BLOCK_MAP: CityMapConfig = {
   streetJitter: 1,
   buildingChance: 0.85,
   doors: [1, 2],
+  windows: [1, 3],
   partitionChance: 0.6,
   cars: [4, 6],
   barriers: [5, 8],

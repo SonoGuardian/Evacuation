@@ -1,5 +1,5 @@
 import { getRole } from '../data/roles';
-import { TILE, getTile } from './map';
+import { blocksSight } from './map';
 import { hasLineOfSight, tilesOnSegment } from './los';
 import { type Vec2, tileCenter } from './types';
 import { type Unit, isAlive } from './unit';
@@ -46,14 +46,14 @@ export function visibleTiles(world: World): Uint8Array {
   return seen;
 }
 
-/** Line of sight that ignores the target tile itself (so walls can be "seen"). */
+/** Line of sight that ignores the target tile itself (so walls and closed doors can be "seen"). */
 function clearUpTo(world: World, from: Vec2, to: Vec2): boolean {
   const tiles = tilesOnSegment(from, to);
   const tx = Math.floor(to.x);
   const ty = Math.floor(to.y);
   for (const t of tiles) {
     if (t.x === tx && t.y === ty) continue;
-    if (getTile(world.map, t.x, t.y) === TILE.Wall) return false;
+    if (blocksSight(world.map, t.x, t.y)) return false;
   }
   return true;
 }

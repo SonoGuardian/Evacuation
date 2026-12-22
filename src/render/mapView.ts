@@ -5,7 +5,7 @@ import { PALETTE } from './palette';
 
 const T = RENDER_CONFIG.tileSize;
 
-/** Draws the static map once. Re-create it if the map ever changes (doors, barricades later). */
+/** Draws the static map once. Doors and windows (state, above roofs) are DoorView's job. */
 export function drawMap(scene: Phaser.Scene, map: GridMap): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics();
   g.setDepth(0);
@@ -69,8 +69,8 @@ function drawStructure(g: Phaser.GameObjects.Graphics, map: GridMap, x: number, 
     if (getTile(map, x - 1, y) !== TILE.Wall) g.fillRect(px, py, e, T);
     if (getTile(map, x + 1, y) !== TILE.Wall) g.fillRect(px + T - e, py, e, T);
   } else if (t === TILE.Door) {
+    // Threshold only; the door leaf (open/closed) is drawn by DoorView, above the roofs.
     g.fillStyle(PALETTE.doorFrame).fillRect(px, py, T, T);
-    g.fillStyle(PALETTE.door).fillRect(px + 4, py + 4, T - 8, T - 8);
   }
 }
 

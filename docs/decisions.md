@@ -370,3 +370,23 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   fire at long range and the noise pulled in more zombies. X still cycles Free / Return / Hold.
 - **Formations are shown as icons** (button and list); the name and description are in the tooltip and
   the accessible label.
+
+## TASK 8 (maps worth exploring)
+
+### 8a doors, windows, roofs
+- Door state is `map.doorOpen` (one number per tile, 1 = open) inside the sim world, so it is part of
+  the snapshot and determinism. Generated doors start **closed**. Walking onto a closed door opens it
+  (no extra time) and makes a footstep-kind noise (`NOISE.doorNoiseRadius`, 3 tiles, no ring).
+  Zombies open doors too. **Doors never close again** in this task (Engineer later).
+- Closed doors block sight like walls; open doors, windows and cover do not.
+- **Windows** block movement but never sight or shooting, and count as cover for the hit roll
+  (the shooter fires through a frame). Not breakable.
+- `map.buildingId` marks every footprint tile (walls included); `buildingAt(map, tile)` queries it.
+  `world.visitedBuildings` (ascending ids) is updated in the sim when a living soldier stands inside.
+- **Roofs** are render-only: a building's roof hides it until it is in `visitedBuildings`, then stays
+  off; the fog dims it when nobody sees it. Doors and windows are drawn above roofs so entrances read.
+  Visible zombies are drawn above roofs (seen through a window or an open door).
+- **Known limitation:** walls and closed doors do not muffle noise (unchanged).
+- Test fixtures: `asciiMap` `D` = open door (old behaviour), `d` = closed door, `W` = window.
+- Fixed on the way: the quiet-route rule could move a zombie closer to the squad spawn than the
+  mission's `minSpawnDistance`; it now respects it.

@@ -46,6 +46,8 @@ export interface MissionStats {
   objective: ObjectiveType;
   /** Retrieve missions: the case was carried out. */
   itemRecovered: boolean;
+  /** Closed doors opened by anyone (soldiers or zombies). */
+  doorsOpened: number;
 }
 
 /** Complete simulation state. Plain data plus the RNG, so it can be compared and saved. */
@@ -71,6 +73,8 @@ export interface World {
   objective: ObjectiveState;
   /** Squad formation used by group move orders. */
   formation: FormationId;
+  /** Buildings a living soldier has stood inside, ascending ids (roofs stay off, exploration stats). */
+  visitedBuildings: number[];
   /** Set once when every zombie or every soldier is dead; the sim stops advancing. */
   outcome: MissionOutcome | null;
   missionId: string;
@@ -146,12 +150,14 @@ export function createWorld(
       roundsSpent: 0,
       objective: mission.objective.type,
       itemRecovered: false,
+      doorsOpened: 0,
     },
     report: createReport(units),
     squad: [...squad],
     medkits: setup.medkits !== undefined ? setup.medkits : MEDKIT.unlimitedInSingleMission ? null : 0,
     objective: createObjectiveState(mission.objective),
     formation: 'free',
+    visitedBuildings: [],
     outcome: null,
     missionId: mission.id,
     nextId: Math.max(0, ...units.map((u) => u.id)) + 1,
@@ -159,7 +165,7 @@ export function createWorld(
   };
   placeObjective(map, rng, world.objective);
   spawnZombies(world, mission);
-  enforceQuietRoute(world);
+  enforceQuietRoute(world, mission.minSpawnDistance);
   return world;
 }
 
@@ -202,5 +208,7 @@ export function snapshot(world: World): string {
     formation: world.formation,
     outcome: world.outcome,
     tiles: world.map.tiles,
+    doorOpen: world.map.doorOpen,
+    visitedBuildings: world.visitedBuildings,
   });
 }

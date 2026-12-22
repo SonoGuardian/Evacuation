@@ -7,7 +7,7 @@ import type { MissionEndInput } from '../viewmodels/missionInput';
 /** One dash pattern per soldier so paths differ without colour. */
 const DASHES: number[][] = [[], [6, 4], [2, 3], [8, 3, 2, 3], [1, 6], [10, 6]];
 const ROLE_COLORS: Record<string, string> = { assault: '#a8b874', marksman: '#8fb0c8', medic: '#d1937e' };
-const TILE_COLORS: Record<number, string> = { [TILE.Floor]: '#1b1f23', [TILE.Wall]: '#3c4248', [TILE.Door]: '#5a4a2a', [TILE.Cover]: '#2c3237' };
+const TILE_COLORS: Record<number, string> = { [TILE.Floor]: '#1b1f23', [TILE.Wall]: '#3c4248', [TILE.Door]: '#5a4a2a', [TILE.Cover]: '#2c3237', [TILE.Window]: '#4a5862' };
 
 /**
  * Top-down recap: map tiles, shot density (where the squad stood when shots were fired), soldier

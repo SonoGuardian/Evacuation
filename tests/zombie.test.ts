@@ -67,8 +67,9 @@ describe('Walker', () => {
   it('spawn away from the squad on walkable tiles, as the mission says', () => {
     const c = makeController(8, FIRST_MISSION);
     const { zombies, map } = c.world;
-    const [min, max] = FIRST_MISSION.zombies[0].count;
-    expect(zombies.length).toBeGreaterThanOrEqual(min);
+    // All types together; the quiet-route rule may drop a few that cannot be moved clear of the detour.
+    const max = FIRST_MISSION.zombies.reduce((n, z) => n + z.count[1], 0);
+    expect(zombies.length).toBeGreaterThanOrEqual(FIRST_MISSION.zombies[0].count[0]);
     expect(zombies.length).toBeLessThanOrEqual(max);
     const ids = new Set([...c.world.units, ...zombies].map((x) => x.id));
     expect(ids.size).toBe(c.world.units.length + zombies.length);
