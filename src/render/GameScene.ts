@@ -25,7 +25,7 @@ import { DoorView } from './doorView';
 import { LodView } from './lodView';
 import { UnitBodyView } from './units/unitBodyView';
 import { createUnitArt } from './units/unitArtFactory';
-import { DEFAULT_LOOKS } from './units/looks';
+import { createLooks } from './units/looks';
 import { RoofView } from './roofView';
 import { ContainerView } from './containerView';
 import { RENDER_CONFIG } from './config';
@@ -89,7 +89,7 @@ export class GameScene extends Phaser.Scene {
     this.ghostView = new GhostView(this);
     this.zombies = new ZombieView(this, this.mapLayer.lib);
     this.units = new UnitView(this);
-    this.bodies = new UnitBodyView(this, createUnitArt(this, RENDER_CONFIG.tileSize), DEFAULT_LOOKS);
+    this.bodies = new UnitBodyView(this, createUnitArt(this, RENDER_CONFIG.tileSize), createLooks(controller.world.seed));
     this.effects = new EffectsView(this, this.mapLayer.lib);
     this.objective = new ObjectiveView(this);
     this.guide = new GuideView(this);

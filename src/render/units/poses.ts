@@ -1,3 +1,4 @@
+import type { WeaponId } from '../../data/weapons';
 import type { ClipName } from '../../data/units/anim';
 import type { SoldierPose, ZombiePose } from './bodyPainter';
 
@@ -34,4 +35,19 @@ export function zombiePose(clip: ClipName): ZombiePose {
     default:
       return 'idle';
   }
+}
+
+/** Weapon tip in the aiming pose, tiles from the body centre facing east (TASK 10d: flash/tracer origin). */
+export const MUZZLE: Record<WeaponId, { along: number; side: number }> = {
+  rifle: { along: 0.5, side: 0.04 },
+  dmr: { along: 0.6, side: 0.04 },
+  pdw: { along: 0.34, side: 0.04 },
+};
+
+/** Muzzle offset in tiles for a shot along `angle` (radians). */
+export function muzzleOffset(weapon: WeaponId, angle: number): { dx: number; dy: number } {
+  const m = MUZZLE[weapon];
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  return { dx: c * m.along - s * m.side, dy: s * m.along + c * m.side };
 }

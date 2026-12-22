@@ -1,6 +1,7 @@
 import type { FireMode } from '../data/fireModes';
 import type { Gait } from '../data/noise';
 import type { RoleId } from '../data/roles';
+import type { SoldierLook } from '../data/units/looks';
 import type { WeaponId } from '../data/weapons';
 import type { IdleMode, ZombieTypeId } from '../data/zombies';
 import type { SearchState } from './search';
@@ -79,6 +80,8 @@ export interface Unit extends Combatant {
   orderSpeedFactor: number;
   /** Tick of its last shot, or null (animation: shoot clip, recoil). */
   lastShotTick: number | null;
+  /** Appearance (TASK 10d), copied from the soldier; render-only. */
+  look: SoldierLook;
 }
 
 export interface Zombie extends Combatant {

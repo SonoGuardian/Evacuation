@@ -1,4 +1,5 @@
 import type { PublicReport } from '../report';
+import type { SoldierLook } from '../../data/units/looks';
 import type { RoleId } from '../../data/roles';
 import type { RunNodeKind, RewardKind } from '../../data/run';
 import type { Resources } from '../../data/resources';
@@ -16,6 +17,8 @@ export interface SoldierState {
   ammo: { loaded: number; spare: number };
   kills: number;
   missions: number;
+  /** Appearance (TASK 10d). Older saves get it derived on load (migrateRun). */
+  look: SoldierLook;
 }
 
 export interface Reward {

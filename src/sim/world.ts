@@ -156,6 +156,7 @@ export function createWorld(
       facing: 0,
       lastHitTick: null,
       lastShotTick: null,
+      look: soldier.look,
     };
   });
   const world: World = {
@@ -207,7 +208,7 @@ export function createWorld(
 
 /** A run soldier as a named SoldierDef (id = the run soldier id as a string). */
 function rosterDef(s: SoldierState): SoldierDef {
-  return { id: String(s.id), firstName: s.name, lastName: '', callsign: s.callsign, roleId: s.role };
+  return { id: String(s.id), firstName: s.name, lastName: '', callsign: s.callsign, roleId: s.role, look: s.look };
 }
 
 /** Name data for a unit (from the mission's squad list). */

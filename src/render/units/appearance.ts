@@ -19,11 +19,11 @@ export function defaultSoldierColors(role: RoleId): BodyColors {
   return { skin: 0xc09a7c, hair: 0x3a2c22, uniform: 0x4a4f42, accent: ROLE_COLORS[role], gear: 0x1c1e20 };
 }
 
-export function soldierAppearance(u: Unit, colors: BodyColors = defaultSoldierColors(u.roleId), headgear: Headgear = 'helmet', lookKey = 'default'): UnitAppearance {
+export function soldierAppearance(u: Unit, colors: BodyColors = defaultSoldierColors(u.roleId), headgear: Headgear = 'helmet', lookKey = 'default', hairStyle = 0): UnitAppearance {
   return {
     kind: soldierKind(u.roleId),
     key: `${lookKey}:${u.roleId}:${u.weaponId}`,
-    soldier: { colors, headgear, gear: ROLE_GEAR[u.roleId], weapon: WEAPON_SHAPE[u.weaponId] },
+    soldier: { colors, headgear, hairStyle, gear: ROLE_GEAR[u.roleId], weapon: WEAPON_SHAPE[u.weaponId] },
   };
 }
 

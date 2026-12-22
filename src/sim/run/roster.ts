@@ -3,6 +3,7 @@ import { RUN, SURVIVOR_NAMES } from '../../data/run';
 import { STARTING_SQUAD } from '../../data/soldiers';
 import { type Resources, ammoResource } from '../../data/resources';
 import { WEAPONS, type WeaponId, getWeapon } from '../../data/weapons';
+import { generateLook } from '../look';
 import { pick } from './seed';
 import type { RunState, SoldierState } from './types';
 
@@ -25,6 +26,7 @@ export function startingRoster(): SoldierState[] {
       ammo: { loaded: weapon.magazine, spare: weapon.spareMagazines },
       kills: 0,
       missions: 0,
+      look: def.look,
     };
   });
 }
@@ -37,8 +39,9 @@ export function makeSurvivor(run: RunState, ...seedParts: readonly (string | num
   const taken = new Set([...run.roster, ...run.fallen.map((f) => f.soldier)].map((s) => s.callsign));
   const free = SURVIVOR_NAMES.callsigns.filter((c) => !taken.has(c));
   const maxHp = getRole(role).maxHp;
+  const id = nextSoldierId(run);
   return {
-    id: nextSoldierId(run),
+    id,
     name: `${pick(SURVIVOR_NAMES.first, run.seed, 'survivor-first', ...seedParts)} ${pick(SURVIVOR_NAMES.last, run.seed, 'survivor-last', ...seedParts)}`,
     callsign: pick(free.length > 0 ? free : SURVIVOR_NAMES.callsigns, run.seed, 'survivor-callsign', ...seedParts),
     role,
@@ -47,6 +50,7 @@ export function makeSurvivor(run: RunState, ...seedParts: readonly (string | num
     ammo: { loaded: 0, spare: 0 },
     kills: 0,
     missions: 0,
+    look: generateLook(run.seed, id, true),
   };
 }
 

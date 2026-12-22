@@ -21,6 +21,7 @@ export type ZombiePose = 'idle' | 'reach' | 'sleep' | 'dead';
 export interface SoldierBody {
   colors: BodyColors;
   headgear: Headgear;
+  hairStyle?: number;
   gear: RoleGear;
   weapon: WeaponShape;
   pose: SoldierPose;
@@ -105,10 +106,12 @@ export function paintSoldier(c: CanvasRenderingContext2D, b: SoldierBody, k: Uni
     if (b.gear === 'scope') ellipse(c, 0.12, 0.15, 0.05, 0.025, css(shade(col.gear, 1.6)));
     ellipse(c, 0.06, 0.17, 0.045, 0.045, hand);
   }
-  paintHead(c, b.headgear, col);
+  paintHead(c, b.headgear, col, b.hairStyle ?? 0);
 }
 
-function paintHead(c: CanvasRenderingContext2D, hg: Headgear, col: BodyColors): void {
+function paintHead(c: CanvasRenderingContext2D, hg: Headgear, col: BodyColors, style: number): void {
+  if (style === 2 && hg !== 'helmet') ellipse(c, -0.1, 0, 0.1, 0.09, css(col.hair)); // longer hair at the back
+  if (style === 3 && hg !== 'helmet') ellipse(c, -0.15, 0, 0.045, 0.045, css(col.hair)); // ponytail
   ellipse(c, 0.03, 0, 0.115, 0.115, css(col.skin));
   if (hg === 'helmet') {
     ellipse(c, 0.0, 0, 0.14, 0.14, css(shade(col.uniform, 0.85)));
@@ -122,7 +125,7 @@ function paintHead(c: CanvasRenderingContext2D, hg: Headgear, col: BodyColors): 
     ellipse(c, -0.02, 0, 0.115, 0.115, css(col.hair));
     line(c, -0.02, -0.11, -0.02, 0.11, 0.05, css(col.accent));
   } else {
-    ellipse(c, -0.025, 0, 0.11, 0.11, css(col.hair));
+    ellipse(c, -0.025, 0, style === 1 ? 0.095 : 0.11, style === 1 ? 0.095 : 0.11, css(col.hair));
   }
 }
 

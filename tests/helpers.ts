@@ -79,6 +79,7 @@ export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Un
     facing: 0,
     lastHitTick: null,
     lastShotTick: null,
+    look: STARTING_SQUAD[0].look,
     ...over,
   };
 }
