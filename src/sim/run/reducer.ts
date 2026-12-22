@@ -161,6 +161,8 @@ function completeMission(run: RunState, result: MissionResult): RunState {
     ammoPctAtEnd: round2(ammoPct(roster)),
     hpPctAtStart: round2(run.missionStart?.hpPct ?? 0),
     hpPctAtEnd: round2(hpPct(roster)),
+    found: result.outcome === 'success' ? (result.foundItems ?? 0) : 0,
+    paid: reward && reward.kind !== 'survivor' ? reward.amount : 0,
   });
   next = { ...next, missionStart: null, lastResult: { result: withoutReport(result), reward, silent, fallen: fallenIds } };
   if (result.outcome === 'failed' || roster.length === 0) return end(next, 'lost');

@@ -44,6 +44,9 @@ const PATHS = {
   chevron: `<path d="M9 5l7 7-7 7" ${P}/>`,
   more: `<circle cx="5" cy="12" r="2" ${F}/><circle cx="12" cy="12" r="2" ${F}/><circle cx="19" cy="12" r="2" ${F}/>`,
   map: `<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" ${P}/><path d="M9 3v15M15 6v15" ${P}/>`,
+  search: `<circle cx="10.5" cy="10.5" r="6" ${P}/><path d="M15 15l6 6" ${P}/>`,
+  door: `<path d="M5 21V3h11v18M3 21h18M13 12h.01" ${P}/>`,
+  building: `<path d="M4 21V5l8-3 8 3v16M3 21h18M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4" ${P}/>`,
 } as const;
 
 export type IconName = keyof typeof PATHS;

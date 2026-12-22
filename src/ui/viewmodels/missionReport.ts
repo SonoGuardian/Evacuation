@@ -1,3 +1,4 @@
+import { resourceList } from '../resourceText';
 import { AWARDS, INSIGHTS, MAX_AWARDS, MAX_INSIGHTS } from '../../data/reportRules';
 import { RUN } from '../../data/run';
 import { t } from '../../i18n/en';
@@ -10,7 +11,7 @@ import { buildTimeline, type TimelineVM } from './timelineVM';
 const R = t.report;
 
 export interface TileVM {
-  id: 'time' | 'kills' | 'shots' | 'casualties';
+  id: 'time' | 'kills' | 'shots' | 'casualties' | 'explored' | 'containers' | 'loot';
   label: string;
   value: string;
   note?: string;
@@ -111,6 +112,27 @@ function tiles(input: MissionEndInput, m: Metrics): TileVM[] {
       value: R.tiles.casualtiesValue(m.casualties, m.squadSize),
       note: m.casualties > 0 ? R.tiles.lost(m.casualties) : R.tiles.none,
       noteTone: m.casualties > 0 ? 'bad' : 'good',
+    },
+    ...exploreTiles(input),
+  ];
+}
+
+/** Explored %, containers and loot (TASK 8h). Left out for maps without buildings or containers. */
+function exploreTiles(input: MissionEndInput): TileVM[] {
+  const e = input.report.explore;
+  if (!e || (e.buildingsTotal === 0 && e.containersTotal === 0)) return [];
+  const failed = input.outcome === 'failed';
+  const loot = resourceList(e.lootByResource);
+  const items = Object.values(e.lootByResource).reduce((a, b) => a + (b ?? 0), 0);
+  return [
+    { id: 'explored', label: R.tiles.explored, value: `${e.exploredPct}%`, note: R.tiles.exploredNote(e.buildingsEntered, e.buildingsTotal) },
+    { id: 'containers', label: R.tiles.containers, value: R.tiles.containersValue(e.containersSearched, e.containersTotal), note: R.tiles.containersNote(e.doorsOpened) },
+    {
+      id: 'loot',
+      label: R.tiles.loot,
+      value: String(items),
+      note: items === 0 ? R.tiles.lootNone : failed ? `${loot}: ${R.tiles.lootNote(true)}` : loot,
+      noteTone: failed ? 'bad' : 'default',
     },
   ];
 }

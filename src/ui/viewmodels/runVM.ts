@@ -94,6 +94,8 @@ export function runEndVM(run: RunState): RunEndVM {
       [R.damage, String(missions.reduce((a, m) => a + m.damageTaken, 0))],
       [R.time, formatTime(seconds)],
       [R.silent, `${missions.filter((m) => m.silent).length} of ${missions.length}`],
+      [R.found, String(missions.reduce((a, m) => a + (m.found ?? 0), 0))],
+      [R.paid, String(missions.reduce((a, m) => a + (m.paid ?? 0), 0))],
     ],
     survivors: run.roster.map((s) => ({ callsign: s.callsign, line: E.soldierLine(t.roles[s.role].name, s.missions, s.kills) })),
     fallen: run.fallen.map((f) => ({

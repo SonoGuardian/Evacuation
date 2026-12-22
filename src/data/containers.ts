@@ -1,6 +1,9 @@
 /** Searchable containers (TASK 8c). Times in seconds. */
 export type ContainerKind = 'crate' | 'cabinet' | 'medcabinet' | 'locker' | 'shelf' | 'trunk' | 'dumpster';
 
+/** All kinds in a fixed order (report metrics refer to a kind by its index here). */
+export const CONTAINER_KINDS: readonly ContainerKind[] = ['crate', 'cabinet', 'medcabinet', 'locker', 'shelf', 'trunk', 'dumpster'];
+
 export interface ContainerDef {
   kind: ContainerKind;
   searchSeconds: number;

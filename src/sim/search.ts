@@ -1,3 +1,4 @@
+import { reportLoot } from './reportExplore';
 import { CONTAINERS, SEARCH } from '../data/containers';
 import { type ResourceId, ammoResource, RESOURCE_IDS } from '../data/resources';
 import { getWeapon } from '../data/weapons';
@@ -119,6 +120,7 @@ export function openContainer(world: World, unit: Unit, c: Container): void {
     }
     world.stash[id as ResourceId] += n;
   }
+  reportLoot(world, c);
   pushEvent(world, 'Looted', { unitId: unit.id, containerId: c.id });
   if (c.intel) applyIntel(world, unit.id);
 }

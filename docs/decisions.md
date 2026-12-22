@@ -511,3 +511,25 @@ Simplest-option choices made where the spec left room. Revisit when a later task
 - A "Reinforcements" log event fires (no camera target: the player doesn't know where they are).
   The HUD line "Reinforcements: next in M:SS" appears only after the first group and hides once
   `maxTotal` is reached.
+
+### 8h report, HUD and UI hooks
+- `MissionReport.explore` (`src/sim/reportExplore.ts`): explored %, buildings entered / total,
+  containers searched / total, loot by resource and by container kind, doors opened, reinforcement
+  groups, first contact second, and phase time. Phases are simple: `exfil` once the objective items
+  are in hand (retrieve/collect only), else `interior` while any living soldier stands on a building
+  tile, else `approach`. Time outside after the first entry counts as approach.
+- New timeline kinds: Loot, BuildingEntered, Reinforcements (all capped by `REPORT.timelineCap`).
+- Mission end: three more tiles (Explored, Containers, Loot found) on maps with buildings or
+  containers. The loot tile shows the item count with the resource list as its note. New insights
+  (data rules): most loot came from X (>= 3 items, >= 50% from one container kind), only N% explored
+  (success, < 30%), reinforcements arrived at m:ss.
+- HUD: a "Search" button (and R key) appears in Actions when a selected soldier stands within
+  search range of a known, unsearched container. A toast "+1 M4 magazine" shows when a search finds
+  something. Door states, container icons, the search ring, hint circles and the collect tracker
+  came with 8a-8d.
+- Briefing: building types present on the map (from the generated map, contents hidden) next to the
+  loot band. The map size band is the existing area label ("Small area"), so no second size row.
+- Run end totals: "Supplies found in missions" (items found, success only) and "Supplies paid at
+  extraction" (ammo/medkit rewards). Older saves without these fields count as 0.
+- Help: new "Exploring" tab (fog memory, hints, doors, searching, loot only goes home on success,
+  reinforcements) plus Search and Minimap rows in the controls list.

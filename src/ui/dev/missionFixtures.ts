@@ -53,7 +53,7 @@ function build(s: Script): MissionEndInput {
   const shooters = units.filter((u) => unitStats[u.id].shots > 0);
   for (let k = 0; k < s.kills && shooters.length; k++) unitStats[shooters[k % shooters.length].id].kills++;
 
-  const report: PublicReport = { unitStats, history: [], trace: [], timeline: [], killLog: [], startRounds: 400, startHp: 370 };
+  const report: PublicReport = { unitStats, history: [], trace: [], timeline: [], killLog: [], startRounds: 400, startHp: 370, explore: fixtureExplore(s.outcome !== 'failed') };
   const timeline: TimelineEntry[] = [];
   const firstFire = s.fire[0]?.from;
   if (firstFire !== undefined) timeline.push({ t: Math.max(0, firstFire - 4), kind: 'Contact', value: 3 }, { t: firstFire, kind: 'FirstShot', unitId: units[0].id });
@@ -99,6 +99,15 @@ function build(s: Script): MissionEndInput {
   };
   if (s.run) input.run = runPreview(input);
   return input;
+}
+
+/** Plausible exploration numbers for the preview fixtures. */
+function fixtureExplore(ok: boolean): PublicReport['explore'] {
+  return {
+    exploredPct: ok ? 46 : 22, buildingsEntered: ok ? 4 : 2, buildingsTotal: 9, containersSearched: ok ? 7 : 2, containersTotal: 21,
+    lootByResource: ok ? { 'ammo.rifle': 2, medkit: 1 } : { 'ammo.pdw': 1 }, lootBySource: ok ? { trunk: 2, cabinet: 1 } : { crate: 1 },
+    doorsOpened: ok ? 5 : 2, reinforcementGroups: 1, timeToFirstContact: 31, timePhases: { approach: 60, interior: 90, exfil: 40 },
+  };
 }
 
 /** Run-mode preview: the briefing fixture's run, started, with this mission's result applied. */

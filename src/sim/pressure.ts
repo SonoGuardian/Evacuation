@@ -1,3 +1,4 @@
+import { reportReinforcements } from './reportExplore';
 import type { PressureConfig } from '../data/pressure';
 import { PRESSURE } from '../data/pressure';
 import { pushEvent } from './events';
@@ -62,6 +63,7 @@ function spawnGroup(world: World, p: PressureState): void {
   if (added === 0) return;
   p.spawned += added;
   p.groups++;
+  reportReinforcements(world, added);
   pushEvent(world, 'Reinforcements');
 }
 

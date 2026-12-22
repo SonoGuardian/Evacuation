@@ -7,7 +7,7 @@ import { openSheet } from '../components/sheet';
 import { el } from '../dom';
 import { icon } from '../theme/icons';
 import { areaLabel, briefingWarnings } from '../viewmodels/runVM';
-import { lootBand } from '../../sim/run/lootEstimate';
+import { briefingIntel } from '../../sim/run/lootEstimate';
 
 export type RunDispatch = (a: RunAction | RunAction[]) => void;
 
@@ -31,7 +31,12 @@ export function briefingSheet(run: RunState, node: RunNode, canChoose: boolean, 
     if (area) rows.push([t.report.map.title, area]);
   }
   if (node.reward) rows.push([t.run.briefing.reward, t.run.rewards[node.reward.kind](node.reward.amount)]);
-  if (node.mission) rows.push([t.run.briefing.loot, t.run.briefing.lootBand[lootBand(node.mission)]]);
+  if (node.mission) {
+    const B = t.run.briefing;
+    const intel = briefingIntel(node.mission);
+    if (intel.buildings.length) rows.push([B.buildings, intel.buildings.map((id) => B.buildingTypes[id] ?? id).join(', ')]);
+    rows.push([B.loot, B.lootBand[intel.loot]]);
+  }
   const dl = el('dl', 'run-brief-rows');
   for (const [k, v] of rows) {
     const dd = el('dd');

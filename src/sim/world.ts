@@ -1,3 +1,4 @@
+import { createExploreReport } from './reportExplore';
 import { type PressureState, createPressure } from './pressure';
 import { DEFAULT_FIRE_MODE } from '../data/fireModes';
 import { type Resources, emptyResources } from '../data/resources';
@@ -194,6 +195,7 @@ export function createWorld(
     nextId: Math.max(0, ...units.map((u) => u.id)) + 1,
     rng,
   };
+  world.report.explore = createExploreReport(map.buildings.length, world.containers.length);
   placeObjective(map, rng, world.objective, mission.objective.type === 'collect' ? mission.objective.of : 0);
   spawnZombies(world, mission);
   enforceQuietRoute(world, mission.minSpawnDistance);

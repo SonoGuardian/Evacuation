@@ -1,3 +1,4 @@
+import { createExploreReport } from '../src/sim/reportExplore';
 import { describe, expect, it } from 'vitest';
 import { AWARDS, INSIGHTS, METRIC_IDS } from '../src/data/reportRules';
 import { t } from '../src/i18n/en';
@@ -83,7 +84,7 @@ describe('empty and edge states', () => {
   it('an empty report still builds', () => {
     const input: MissionEndInput = {
       ...MISSION_FIXTURES.short(),
-      report: { unitStats: {}, history: [], trace: [], timeline: [], killLog: [], startRounds: 0, startHp: 0 },
+      report: { unitStats: {}, history: [], trace: [], timeline: [], killLog: [], startRounds: 0, startHp: 0, explore: createExploreReport(0, 0) },
       soldiers: [],
     };
     const v = buildMissionEnd(input);

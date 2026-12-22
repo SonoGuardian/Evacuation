@@ -1,3 +1,4 @@
+import { CONTAINER_KINDS } from '../../data/containers';
 import { type Condition, type MetricId, SILENT_SHOTS, TARGET_SECONDS } from '../../data/reportRules';
 import type { MissionEndInput } from './missionInput';
 
@@ -35,6 +36,23 @@ export function computeMetrics(input: MissionEndInput): Metrics {
     peakAlerted: r.history.reduce((m, h) => Math.max(m, h.alertedZombies), 0),
     firstCasualtyAt: deaths.length ? Math.min(...deaths) : 0,
     silentThreshold: SILENT_SHOTS,
+    ...exploreMetrics(input),
+  };
+}
+
+/** Exploration metrics (TASK 8h). Old reports without `explore` read as zeros. */
+function exploreMetrics(input: MissionEndInput): Pick<Metrics, 'exploredPct' | 'lootItems' | 'topLootSource' | 'topLootSharePct' | 'reinforcementAt'> {
+  const e = input.report.explore;
+  const bySource = CONTAINER_KINDS.map((k) => e?.lootBySource[k] ?? 0);
+  const lootItems = bySource.reduce((a, b) => a + b, 0);
+  const top = bySource.indexOf(Math.max(...bySource));
+  const reinforcement = input.report.timeline.find((x) => x.kind === 'Reinforcements');
+  return {
+    exploredPct: e?.exploredPct ?? 0,
+    lootItems,
+    topLootSource: top,
+    topLootSharePct: lootItems > 0 ? Math.round((100 * bySource[top]) / lootItems) : 0,
+    reinforcementAt: reinforcement ? Math.max(1, reinforcement.t) : 0,
   };
 }
 

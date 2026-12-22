@@ -1,3 +1,4 @@
+import { SEARCH } from '../data/containers';
 import { t } from '../i18n/en';
 import { nextFireMode } from '../data/fireModes';
 import type { FormationId } from '../data/formations';
@@ -78,6 +79,35 @@ export function orderSearch(controller: SimController, selection: Selection, c: 
   if (!nearest) return false;
   controller.issue(search(nearest.id, c.id));
   return true;
+}
+
+/**
+ * A known, unsearched container within search range of a selected living soldier (the "Search"
+ * prompt, TASK 8h). Containers inside buildings count once the building was entered.
+ */
+export function nearbyContainer(controller: SimController, selection: Selection): Container | null {
+  const w = controller.world;
+  const units = w.units.filter((u) => isAlive(u) && selection.selected.has(u.id) && !u.search);
+  let best: Container | null = null;
+  let bestD = SEARCH.range + 0.5;
+  for (const c of w.containers) {
+    if (c.state !== 'closed') continue;
+    if (c.buildingId >= 0 && !w.visitedBuildings.includes(c.buildingId)) continue;
+    for (const u of units) {
+      const d = Math.hypot(u.pos.x - c.x - 0.5, u.pos.y - c.y - 0.5);
+      if (d <= bestD) {
+        best = c;
+        bestD = d;
+      }
+    }
+  }
+  return best;
+}
+
+/** "Search" button / R key: search the nearest container next to the selection. */
+export function orderSearchNearby(controller: SimController, selection: Selection): boolean {
+  const c = nearbyContainer(controller, selection);
+  return c ? orderSearch(controller, selection, c) : false;
 }
 
 /**

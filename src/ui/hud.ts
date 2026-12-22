@@ -1,10 +1,11 @@
+import { resourceList } from './resourceText';
 import { nextReinforcementIn } from '../sim/pressure';
 import { formatTime } from './format/time';
 import { DEV_TOOLS } from '../data/dev';
 import { SIM_CONFIG } from '../data/sim';
 import { t } from '../i18n/en';
 import type { DevState } from '../input/devState';
-import { healPair, orderCycleFireMode, orderHeal, orderHold, orderToggleGait, selectAll } from '../input/orders';
+import { healPair, orderCycleFireMode, orderHeal, orderHold, orderToggleGait, nearbyContainer, orderSearchNearby, selectAll } from '../input/orders';
 import type { Selection } from '../input/selection';
 import type { ViewRequests } from '../input/viewRequests';
 import type { SimController } from '../sim/controller';
@@ -91,6 +92,8 @@ export class Hud {
       gait: () => orderToggleGait(controller, selection),
       heal: () => orderHeal(controller, selection),
       canHeal: () => healPair(controller, selection) !== null,
+      search: () => orderSearchNearby(controller, selection),
+      canSearch: () => nearbyContainer(controller, selection) !== null,
     });
     this.bottom.append(this.squad.root, this.commands.root);
     this.minimap = new Minimap(controller, view);
@@ -169,6 +172,11 @@ export class Hud {
     const fresh = w.events.filter((e) => e.seq > this.lastEventSeq);
     if (fresh.length) this.lastEventSeq = fresh[fresh.length - 1].seq;
     if (fresh.some((e) => e.type === 'SoldierDown')) vibrateCasualty();
+    for (const e of fresh) {
+      if (e.type !== 'Looted' || e.containerId === undefined) continue;
+      const found = resourceList(w.containers[e.containerId]?.contents ?? {});
+      if (found !== t.nothingFound) toast(t.hud.lootToast(found));
+    }
     if (w.outcome) return;
     const id = nextHint(
       {

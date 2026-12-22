@@ -1,3 +1,4 @@
+import { stepExploreReport } from './reportExplore';
 import { stepPressure } from './pressure';
 import { addTimeline, stepReport } from './report';
 import { COMBAT } from '../data/combat';
@@ -37,6 +38,7 @@ export function stepWorld(world: World, dt: number): void {
   stepEvents(world);
   const ended = world.outcome;
   world.outcome = checkOutcome(world);
+  stepExploreReport(world);
   stepReport(world);
   if (!ended && world.outcome) addTimeline(world, { kind: OUTCOME_MILESTONE[world.outcome] });
   if (world.outcome === 'extracted' && world.objective.need > 0 && carriedCount(world.objective) >= world.objective.need) world.stats.itemRecovered = true;

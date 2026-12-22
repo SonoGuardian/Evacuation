@@ -55,6 +55,8 @@ export interface MissionResult {
   medkitsLeft: number | null;
   /** Mission stash (TASK 8c): loot not taken into magazines. Added to the reserve on success only. */
   stash?: Partial<Resources>;
+  /** Items found in containers this mission (magazines taken by searchers included), TASK 8h. */
+  foundItems?: number;
   /** Detailed report (TASK 7b). Not kept in the saved run state (see reducer). */
   report?: PublicReport;
 }
@@ -86,6 +88,10 @@ export type RunLogEntry =
       ammoPctAtEnd: number;
       hpPctAtStart: number;
       hpPctAtEnd: number;
+      /** Supplies found in containers and brought home (0 on failure), TASK 8h. Missing in older saves. */
+      found?: number;
+      /** Supplies paid as the node's reward (ammo / medkits). */
+      paid?: number;
     }
   | { type: 'camp'; rest: boolean; medkitsUsed: number }
   | { type: 'cache'; picked: RewardKind }

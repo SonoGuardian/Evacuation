@@ -1,3 +1,4 @@
+import { reportBuildingEntered } from './reportExplore';
 import { NOISE } from '../data/noise';
 import { buildingAt, isDoorClosed, setDoorOpen } from './map';
 import { emitNoise } from './noise';
@@ -25,6 +26,7 @@ export function stepDoors(world: World): void {
     const b = buildingAt(map, tileOf(u.pos));
     if (b < 0 || world.visitedBuildings.includes(b)) continue;
     world.visitedBuildings.push(b);
+    reportBuildingEntered(world);
     world.visitedBuildings.sort((a, c) => a - c);
   }
 }

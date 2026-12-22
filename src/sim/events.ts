@@ -1,3 +1,4 @@
+import { reportContact } from './reportExplore';
 import { addTimeline, type TimelineKind } from './report';
 import { EVENT_LOG, type GameEventType } from '../data/events';
 import { isOutOfAmmo } from './soldierAi';
@@ -37,6 +38,7 @@ export function stepEvents(world: World): void {
   for (const z of world.zombies) {
     if (z.spotted || !isAlive(z) || !squadSees(world, z.pos)) continue;
     z.spotted = true;
+    reportContact(world);
     pushEvent(world, 'Contact', { zombieId: z.id });
   }
   for (const u of world.units) {

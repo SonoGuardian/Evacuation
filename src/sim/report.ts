@@ -1,3 +1,4 @@
+import { createExploreReport, type ExploreReport } from './reportExplore';
 import { REPORT } from '../data/report';
 import { SIM_CONFIG } from '../data/sim';
 import { getWeapon } from '../data/weapons';
@@ -62,7 +63,10 @@ export type TimelineKind =
   | 'Extraction'
   | 'AreaClear'
   | 'SquadLost'
-  | 'WaveSpawned';
+  | 'WaveSpawned'
+  | 'Loot'
+  | 'BuildingEntered'
+  | 'Reinforcements';
 
 export interface TimelineEntry {
   t: number;
@@ -89,6 +93,8 @@ export interface MissionReport {
   /** Starting rounds of the squad (denominator of squadAmmo). */
   startRounds: number;
   startHp: number;
+  /** Exploration, loot and pressure (TASK 8h). */
+  explore: ExploreReport;
   /** Internal: previous positions for distanceMoved, shot ticks for noise bursts. */
   lastPos: Record<number, { x: number; y: number }>;
   recentShotTicks: number[];
@@ -127,6 +133,7 @@ export function createReport(units: readonly Unit[]): MissionReport {
     unitStats, history: [], trace: [], timeline: [], killLog: [],
     startRounds: units.reduce((s, u) => s + roundsOf(u), 0),
     startHp: units.reduce((s, u) => s + u.hp, 0),
+    explore: createExploreReport(0, 0),
     lastPos, recentShotTicks: [], lastBurstTick: null,
   };
 }
