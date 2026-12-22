@@ -1,8 +1,10 @@
 import type Phaser from 'phaser';
+import { INSPECT } from '../data/visuals';
+import { RENDER_DPR } from '../render/dpr';
 import type { InputContext } from './context';
 import { cancelQueuedAt, devPlaceAt, orderAt } from './orders';
 import { unitAt } from './picking';
-import { movedBeyond, pickRadius, screenToTileUnits } from './pointerUtil';
+import { movedBeyond, pickRadius, screenToTile, screenToTileUnits } from './pointerUtil';
 
 interface Point {
   x: number;
@@ -16,13 +18,26 @@ interface Point {
 export class TouchInput {
   private readonly touches = new Map<number, Point>();
   /** The single-finger press that may become a tap; null once it can't be one. */
-  private tap: { id: number; sx: number; sy: number } | null = null;
+  private tap: { id: number; sx: number; sy: number; t0: number; long: boolean } | null = null;
 
   constructor(private readonly ctx: InputContext) {}
 
   down(p: Phaser.Input.Pointer): void {
+    this.ctx.view.inspect = null;
     this.touches.set(p.id, { x: p.x, y: p.y });
-    this.tap = this.touches.size === 1 ? { id: p.id, sx: p.x, sy: p.y } : null;
+    this.tap = this.touches.size === 1 ? { id: p.id, sx: p.x, sy: p.y, t0: performance.now(), long: false } : null;
+  }
+
+  /**
+   * A still press of INSPECT.longPressMs opens the inspect card instead of a tap. Measured in wall
+   * time, not frame deltas, because slow phones clamp frame deltas and the press would feel longer.
+   */
+  update(): void {
+    const tap = this.tap;
+    if (!tap || tap.long) return;
+    if (performance.now() - tap.t0 < INSPECT.longPressMs) return;
+    tap.long = true;
+    this.ctx.view.inspect = { tile: screenToTile(this.ctx, tap.sx, tap.sy), cssX: tap.sx / RENDER_DPR, cssY: tap.sy / RENDER_DPR };
   }
 
   move(p: Phaser.Input.Pointer): void {
@@ -39,7 +54,7 @@ export class TouchInput {
 
   up(p: Phaser.Input.Pointer): void {
     if (!this.touches.has(p.id)) return;
-    if (this.tap && this.tap.id === p.id) this.handleTap(p.x, p.y);
+    if (this.tap && this.tap.id === p.id && !this.tap.long) this.handleTap(p.x, p.y);
     this.touches.delete(p.id);
     this.tap = null;
   }

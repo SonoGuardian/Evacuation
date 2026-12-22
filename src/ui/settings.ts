@@ -34,6 +34,7 @@ export function loadUiSettings(): UiSettings {
     if (!raw) return s;
     const saved = JSON.parse(raw) as Partial<Record<keyof UiSettings, unknown>>;
     if (saved.uiScale === 'S' || saved.uiScale === 'M' || saved.uiScale === 'L') s.uiScale = saved.uiScale;
+    if (saved.visualStyle === 'grim' || saved.visualStyle === 'original') s.visualStyle = saved.visualStyle;
     for (const k of ['reduceMotion', 'confirmAbandon', 'noiseRings', 'vibrateOnCasualty', 'highContrast', 'devTools'] as const) {
       if (typeof saved[k] === 'boolean') s[k] = saved[k] as boolean;
     }
@@ -61,6 +62,7 @@ export function applyUiSettings(s: UiSettings = loadUiSettings()): void {
   root.classList.toggle('high-contrast', s.highContrast);
   DISPLAY_PREFS.noiseRings = s.noiseRings;
   DISPLAY_PREFS.highContrast = s.highContrast;
+  DISPLAY_PREFS.visualStyle = s.visualStyle;
   DISPLAY_PREFS.reduceMotion = s.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
   root.classList.toggle('dev-tools-off', !s.devTools);
 }

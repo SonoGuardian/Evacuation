@@ -1,34 +1,32 @@
 import Phaser from 'phaser';
-import type { ContainerKind } from '../data/containers';
+import { CONTAINER_ART } from '../data/art/props';
+import type { GridMap } from '../sim/map';
+import type { ArtLibrary } from './art/library';
 import type { Container } from '../sim/containers';
 import { isAlive, type Unit } from '../sim/unit';
 import { RENDER_CONFIG } from './config';
 import { PALETTE } from './palette';
+import { LAYER } from './art/layers';
 
 const T = RENDER_CONFIG.tileSize;
 
-const KIND_COLOR: Record<ContainerKind, number> = {
-  crate: PALETTE.containerAmmo,
-  cabinet: PALETTE.container,
-  medcabinet: PALETTE.containerMed,
-  locker: PALETTE.containerAmmo,
-  shelf: PALETTE.container,
-  trunk: PALETTE.container,
-  dumpster: PALETTE.container,
-};
-
 /**
- * Searchable containers (below the roofs, so they show once a building is entered) and the search
- * progress ring over soldiers who are searching. Reads sim state only.
+ * Searchable containers (TASK 9d), below the roofs so they show once a building is entered, and the
+ * search progress ring over soldiers who are searching. Each container is an image with two states:
+ * unsearched (bright rim + warm corner mark) and searched (open, dimmed). Trunks and dumpsters are
+ * overlays on their car / dumpster prop. Reads sim state only.
  */
 export class ContainerView {
-  private readonly g: Phaser.GameObjects.Graphics;
   private readonly progress: Phaser.GameObjects.Graphics;
+  private readonly images = new Map<number, Phaser.GameObjects.Image>();
   private key = '';
 
-  constructor(scene: Phaser.Scene) {
-    this.g = scene.add.graphics().setDepth(11);
-    this.progress = scene.add.graphics().setDepth(31);
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly map: GridMap,
+    private readonly lib: ArtLibrary,
+  ) {
+    this.progress = scene.add.graphics().setDepth(LAYER.overlays);
   }
 
   draw(containers: readonly Container[], units: readonly Unit[], searchSeconds: (c: Container) => number): void {
@@ -57,27 +55,23 @@ export class ContainerView {
   }
 
   private drawContainers(containers: readonly Container[]): void {
-    const g = this.g;
-    g.clear();
     for (const c of containers) {
-      // Trunks and dumpsters are drawn by their prop; mark them with a small tab only.
-      const outdoorProp = c.kind === 'trunk' || c.kind === 'dumpster';
-      const px = c.x * T;
-      const py = c.y * T;
-      const searched = c.state === 'searched';
-      if (outdoorProp) {
-        g.fillStyle(searched ? PALETTE.containerSearched : PALETTE.searchProgress, searched ? 0.6 : 0.9);
-        g.fillRect(px + T / 2 - 3, py + T / 2 - 3, 6, 6);
-        continue;
-      }
-      g.fillStyle(0x000000, 0.35).fillRect(px + 4, py + 6, T - 8, T - 9);
-      g.fillStyle(searched ? PALETTE.containerSearched : KIND_COLOR[c.kind]).fillRect(px + 4, py + 4, T - 8, T - 9);
-      if (searched) {
-        // Open and emptied: a dark gap across the lid.
-        g.fillStyle(0x000000, 0.5).fillRect(px + 6, py + 6, T - 12, 3);
-      } else {
-        g.lineStyle(1, 0x000000, 0.45).lineBetween(px + 4, py + T / 2, px + T - 4, py + T / 2);
-      }
+      const state = c.state === 'searched' ? 'searched' : 'unsearched';
+      const key = this.lib.key(CONTAINER_ART[c.kind], 0, state);
+      let img = this.images.get(c.id);
+      if (!img) {
+        img = this.scene.add.image((c.x + 0.5) * T, (c.y + 0.5) * T, key).setDisplaySize(T, T).setDepth(LAYER.containers);
+        if (c.kind === 'trunk') img.setAngle(trunkAngle(this.map, c.x, c.y));
+        this.images.set(c.id, img);
+      } else img.setTexture(key);
     }
   }
+}
+
+/** The trunk overlay (art: trunk at the bottom) faces the outer end of its car tile (see carRotation). */
+export function trunkAngle(map: GridMap, x: number, y: number): number {
+  const car = map.props.find((p) => p.kind === 'car' && x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h);
+  if (!car || (car.w === 1 && car.h === 1)) return 0;
+  if (car.h > car.w) return y > car.y ? 0 : 180;
+  return x > car.x ? 270 : 90;
 }

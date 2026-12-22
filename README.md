@@ -213,6 +213,19 @@ rush is too safe and too fast (it brings back about 40% of the explore bot's inc
 fewer soldiers and less ammo). The bots never go silent because they switch to Free fire on the
 first chase; human playtests are needed before the next balance pass.
 
+## Art and the art board (TASK 9)
+- All map art is drawn through an `ArtPack`. Right now every kind uses the procedural pack (canvas
+  shapes), so the game needs no image files. How to add a sprite pack, the marker language and the
+  grading are in [`docs/art-style.md`](docs/art-style.md); licence and budget rules are in `CLAUDE.md`
+  ("Asset policy").
+- **Art board:** `?screen=artboard` shows every art kind, variant and state at three sizes, on a ground
+  you pick, with the Grim/Original grade and a grayscale toggle. Each kind is flagged "sprite",
+  "partial" or "procedural". It is a dev preview route, so dev tools must be on.
+- **`?grayscale=1`** shows the whole game in greys, to check that shapes, not colours, carry meaning.
+- **`?dpr=<n>`** overrides the render pixel ratio (default: the device's, capped at 2).
+- In the game, the **Legend** button (next to the minimap) explains every marker and map object.
+  Hover a tile for 0.4 s or press `I` (long-press on touch) for an inspect card.
+
 ## Adding content
 
 - **A building:** see [docs/blueprints.md](docs/blueprints.md) (legend, rules, two annotated

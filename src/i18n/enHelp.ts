@@ -1,5 +1,5 @@
 import type { ControlDef, HelpTab } from '../data/controls';
-import type { UiScale } from '../data/uiSettings';
+import type { UiScale, VisualStyleSetting } from '../data/uiSettings';
 
 /** Menu, settings, How to play, first-time hints and the shortcut overlay (TASK 7e/7g). */
 export const enHelp = {
@@ -19,6 +19,9 @@ export const enHelp = {
     uiScale: 'Interface size',
     uiScaleHint: 'Scales text and buttons.',
     scales: { S: 'Small', M: 'Medium', L: 'Large' } satisfies Record<UiScale, string>,
+    visualStyle: 'Visual style',
+    visualStyles: { grim: 'Grim', original: 'Original colors' } satisfies Record<VisualStyleSetting, string>,
+    visualStyleHint: 'Grim: muted, cold colour grade. Original: the art as drawn.',
     devTools: 'Show dev tools',
     devToolsHint: 'The Dev button in missions: spawn zombies, reveal the map, refill ammo.',
     reduceMotion: 'Reduce motion',
@@ -81,6 +84,8 @@ export const enHelp = {
     shortcuts: { action: 'Keyboard shortcuts', desktop: '?', touch: '-' },
     search: { action: 'Search a container', desktop: 'Right click it, or R next to it', touch: 'Tap it, or the Search button next to it' },
     minimap: { action: 'Minimap', desktop: 'Click to move the view there', touch: 'Map button to show or hide; tap to move the view' },
+    inspect: { action: 'Inspect what is on a tile', desktop: 'Hover it, or I', touch: 'Press and hold' },
+    legend: { action: 'Map legend', desktop: 'Legend button by the minimap, or Help', touch: 'Legend button by the minimap, or Help' },
   } satisfies Record<ControlDef['id'], { action: string; desktop: string; touch: string }>,
   shortcuts: { title: 'Keyboard shortcuts' },
   hints: {

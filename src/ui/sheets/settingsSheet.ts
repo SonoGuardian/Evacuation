@@ -1,6 +1,6 @@
 import { DEV_TOOLS } from '../../data/dev';
 import { AUTOPAUSE_OPTIONS } from '../../data/autopause';
-import type { UiScale } from '../../data/uiSettings';
+import type { UiScale, VisualStyleSetting } from '../../data/uiSettings';
 import { t } from '../../i18n/en';
 import type { SimController } from '../../sim/controller';
 import { sectionTitle } from '../components/card';
@@ -25,28 +25,41 @@ export function toggleRow(label: string, checked: boolean, onChange: (on: boolea
   return row;
 }
 
+/** A labelled group of radio options (segmented control). */
+function segmented<K extends string>(legend: string, name: string, keys: readonly K[], labels: Record<K, string>, current: K, onPick: (k: K) => void): HTMLElement {
+  const box = el('fieldset', 'ui-segmented');
+  box.append(el('legend', '', legend));
+  for (const k of keys) {
+    const lab = el('label', 'ui-segmented__opt');
+    const r = el('input');
+    r.type = 'radio';
+    r.name = name;
+    r.checked = current === k;
+    r.addEventListener('change', () => onPick(k));
+    lab.append(r, el('span', '', labels[k]));
+    box.append(lab);
+  }
+  return box;
+}
+
 /** Settings: UI scale, motion, abandon confirm, noise rings, vibration, contrast, auto-pause. */
 export function openSettings(controller: SimController | null = null): void {
   const S = t.help.settings;
   const s = loadUiSettings();
   const body = el('div', 'ui-settings');
 
-  const scale = el('fieldset', 'ui-segmented');
-  scale.append(el('legend', '', S.uiScale));
-  for (const k of ['S', 'M', 'L'] as UiScale[]) {
-    const lab = el('label', 'ui-segmented__opt');
-    const r = el('input');
-    r.type = 'radio';
-    r.name = 'ui-scale';
-    r.checked = s.uiScale === k;
-    r.addEventListener('change', () => {
-      s.uiScale = k;
-      saveUiSettings(s);
-    });
-    lab.append(r, el('span', '', S.scales[k]));
-    scale.append(lab);
-  }
+  const scale = segmented<UiScale>(S.uiScale, 'ui-scale', ['S', 'M', 'L'], S.scales, s.uiScale, (k) => {
+    s.uiScale = k;
+    saveUiSettings(s);
+  });
   body.append(scale, el('p', 'ui-hint', S.uiScaleHint));
+  body.append(
+    segmented<VisualStyleSetting>(S.visualStyle, 'visual-style', ['grim', 'original'], S.visualStyles, s.visualStyle, (v) => {
+      s.visualStyle = v;
+      saveUiSettings(s);
+    }),
+    el('p', 'ui-hint', S.visualStyleHint),
+  );
 
   const set = <K extends 'reduceMotion' | 'confirmAbandon' | 'noiseRings' | 'vibrateOnCasualty' | 'highContrast' | 'devTools'>(k: K) => (on: boolean) => {
     s[k] = on;

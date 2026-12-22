@@ -1,5 +1,6 @@
 import type { ContainerKind } from '../data/containers';
 import type { ResourceId } from '../data/resources';
+import { enArt } from './enArt';
 import { enHelp } from './enHelp';
 import { enReport } from './enReport';
 import { enRun } from './enRun';
@@ -13,9 +14,11 @@ import type { ZombieTypeId } from '../data/zombies';
 /** Every player-facing string. Add a sibling file (e.g. de.ts) with the same shape to translate. */
 export const en = {
   run: enRun,
+  art: enArt,
   report: enReport,
   help: enHelp,
   title: 'Evacuation',
+  loading: 'Loading…',
   menu: {
     subtitle: 'Squad tactics in a dead city',
     chooseMission: 'Choose mission',

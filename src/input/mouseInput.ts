@@ -1,5 +1,8 @@
 import type Phaser from 'phaser';
 import { RENDER_CONFIG } from '../render/config';
+import { INSPECT } from '../data/visuals';
+import { RENDER_DPR } from '../render/dpr';
+import type { TilePos } from '../sim/types';
 import type { InputContext } from './context';
 import { cancelQueuedAt, devPlaceAt, orderAt } from './orders';
 import { unitAt, unitsInRect } from './picking';
@@ -15,10 +18,29 @@ type Drag =
  */
 export class MouseInput {
   private drag: Drag | null = null;
+  /** Hovered tile, where the pointer is (game px) and for how long (ms), for the inspect card. */
+  private hover: { tile: TilePos; x: number; y: number; ms: number } | null = null;
 
   constructor(private readonly ctx: InputContext) {}
 
+  /** Hover for INSPECT.hoverMs on one tile opens the inspect card (desktop). */
+  update(dtMs: number): void {
+    const h = this.hover;
+    if (!h || this.drag) return;
+    const before = h.ms;
+    h.ms += dtMs;
+    if (before < INSPECT.hoverMs && h.ms >= INSPECT.hoverMs) this.inspect();
+  }
+
+  /** Show the card for the hovered tile now (I key). */
+  inspect(): void {
+    const h = this.hover;
+    if (h) this.ctx.view.inspect = { tile: h.tile, cssX: h.x / RENDER_DPR, cssY: h.y / RENDER_DPR };
+  }
+
   down(p: Phaser.Input.Pointer): void {
+    this.ctx.view.inspect = null;
+    if (this.hover) this.hover.ms = INSPECT.hoverMs; // no card again until the pointer moves to a new tile
     if (p.button === 0) {
       this.drag = { kind: 'select', sx: p.x, sy: p.y, boxing: false };
     } else {
@@ -29,6 +51,11 @@ export class MouseInput {
   move(p: Phaser.Input.Pointer): void {
     const d = this.drag;
     this.ctx.selection.hover = d ? null : screenToTile(this.ctx, p.x, p.y);
+    const tile = screenToTile(this.ctx, p.x, p.y);
+    if (!this.hover || this.hover.tile.x !== tile.x || this.hover.tile.y !== tile.y) {
+      this.hover = { tile, x: p.x, y: p.y, ms: 0 };
+      this.ctx.view.inspect = null;
+    }
     if (!d) return;
     if (d.kind === 'select') {
       if (!d.boxing && movedBeyond(d.sx, d.sy, p.x, p.y)) d.boxing = true;

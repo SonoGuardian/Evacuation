@@ -1,51 +1,57 @@
-import { markerStyle } from './displayPrefs';
 import Phaser from 'phaser';
+import { LOD } from '../data/visuals';
 import { type Zombie, isAlive } from '../sim/unit';
+import { LAYER } from './art/layers';
+import type { ArtLibrary } from './art/library';
+import { PROCEDURAL_UNIT_ART, type UnitArt } from './art/unitArt';
+import { zombieBadge } from './art/zombieBadge';
 import { RENDER_CONFIG } from './config';
 import { tileToWorld } from './coords';
-import { PALETTE, ZOMBIE_STYLES } from './palette';
+import { markerStyle } from './displayPrefs';
+import { ZOMBIE_STYLES } from './palette';
 
 const T = RENDER_CONFIG.tileSize;
 
-/** Zombies the squad can see: dull grey-green bodies (sleepers lie flat). The dead leave a dark stain with a cross. */
+/**
+ * Zombies the squad can see, with a state badge (sleeping, wandering, chasing, investigating) at a
+ * fixed screen size above each body. The dead leave a dark stain with a cross. Bodies come from UnitArt.
+ */
 export class ZombieView {
   private readonly bodies: Phaser.GameObjects.Graphics;
   private readonly corpses: Phaser.GameObjects.Graphics;
+  private readonly badges: Phaser.GameObjects.Image[] = [];
 
-  constructor(scene: Phaser.Scene) {
-    this.corpses = scene.add.graphics().setDepth(5);
-    this.bodies = scene.add.graphics().setDepth(18);
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly lib: ArtLibrary,
+    private readonly art: UnitArt = PROCEDURAL_UNIT_ART,
+  ) {
+    this.corpses = scene.add.graphics().setDepth(LAYER.stains);
+    this.bodies = scene.add.graphics().setDepth(LAYER.units);
   }
 
-  draw(zombies: readonly Zombie[], visible: ReadonlySet<number>): void {
-    const g = this.bodies;
-    const c = this.corpses;
-    g.clear();
-    c.clear();
+  draw(zombies: readonly Zombie[], visible: ReadonlySet<number>, hitFlash: ReadonlySet<number>, cssZoom: number): void {
+    this.bodies.clear();
+    this.corpses.clear();
     const ms = markerStyle();
+    const size = (LOD.poiIconPx * ms.scale) / cssZoom;
+    let b = 0;
     for (const z of zombies) {
       const p = tileToWorld(z.pos);
-      const style = ZOMBIE_STYLES[z.type];
-      const r = style.radius * T * ms.scale;
+      const r = ZOMBIE_STYLES[z.type].radius * T * ms.scale;
+      const spot = { x: p.x, y: p.y, r, outline: ms.outline };
       if (!isAlive(z)) {
-        c.fillStyle(PALETTE.deadMark, 0.75).fillEllipse(p.x, p.y + 2, r * 2.4, r * 1.6);
-        c.lineStyle(2, style.dark, 0.9);
-        c.lineBetween(p.x - r * 0.5, p.y - r * 0.5, p.x + r * 0.5, p.y + r * 0.5);
-        c.lineBetween(p.x - r * 0.5, p.y + r * 0.5, p.x + r * 0.5, p.y - r * 0.5);
+        this.art.zombieDead(this.corpses, z, spot);
         continue;
       }
       if (!visible.has(z.id)) continue;
-      if (z.idle === 'sleeping') {
-        // Lying down: a flat, darker shape (8e). Wakes into the normal round body.
-        g.fillStyle(0x000000, 0.3).fillEllipse(p.x + 1.5, p.y + 2.5, r * 2.3, r * 1.2);
-        g.fillStyle(style.dark).fillEllipse(p.x, p.y, r * 2.3, r * 1.2);
-        g.lineStyle(1.5, style.body, 0.8).strokeEllipse(p.x, p.y, r * 2.3, r * 1.2);
-        continue;
-      }
-      g.fillStyle(0x000000, 0.35).fillCircle(p.x + 1.5, p.y + 2.5, r);
-      g.fillStyle(style.body).fillCircle(p.x, p.y, r);
-      g.lineStyle(ms.outline, ms.outline > 2 ? 0x000000 : style.dark).strokeCircle(p.x, p.y, r);
-      g.fillStyle(style.dark).fillCircle(p.x, p.y, r * 0.35);
+      this.art.zombie(this.bodies, z, spot, hitFlash.has(z.id));
+      const badge = zombieBadge(z);
+      if (!badge) continue;
+      const img = (this.badges[b] ??= this.scene.add.image(0, 0, this.lib.key(badge)).setDepth(LAYER.badges));
+      img.setTexture(this.lib.key(badge)).setDisplaySize(size, size).setPosition(p.x + r * 0.7, p.y - r - size * 0.35).setVisible(true);
+      b++;
     }
+    for (; b < this.badges.length; b++) this.badges[b].setVisible(false);
   }
 }

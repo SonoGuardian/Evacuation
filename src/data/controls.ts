@@ -28,7 +28,9 @@ export interface ControlDef {
     | 'eventLog'
     | 'shortcuts'
     | 'search'
-    | 'minimap';
+    | 'minimap'
+    | 'inspect'
+    | 'legend';
   tab: HelpTab;
   /** Shown in the "?" overlay (has a keyboard shortcut). */
   hotkey: boolean;
@@ -55,5 +57,7 @@ export const CONTROLS: readonly ControlDef[] = [
   { id: 'formation', tab: 'formations', hotkey: true },
   { id: 'search', tab: 'exploring', hotkey: true },
   { id: 'minimap', tab: 'exploring', hotkey: false },
+  { id: 'inspect', tab: 'exploring', hotkey: true },
+  { id: 'legend', tab: 'exploring', hotkey: false },
   { id: 'shortcuts', tab: 'basics', hotkey: true },
 ];

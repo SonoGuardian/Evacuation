@@ -1,0 +1,7 @@
+{
+  "$comment": "Every shipped image under public/assets/ must have an entry here (tests/assets.test.ts). See CLAUDE.md, Asset policy.",
+  "budgetBytes": 3145728,
+  "maxAtlasPage": 2048,
+  "packs": [],
+  "files": []
+}

@@ -18,15 +18,17 @@ import { GhostView } from './ghostView';
 import { GuideView } from './guideView';
 import { HUD } from '../data/hud';
 import { lastHitTicks } from '../sim/events';
-import { drawMap } from './mapView';
+import { createMapLayer, type MapLayer } from './mapLayer';
 import { MarkerView } from './markerView';
 import { ObjectiveView } from './objectiveView';
-import { StructureView } from './structureView';
+import { DoorView } from './doorView';
+import { LodView } from './lodView';
+import { RoofView } from './roofView';
 import { ContainerView } from './containerView';
 import { RENDER_CONFIG } from './config';
 import { FogMemory } from './fogMemory';
 import { CONTAINERS } from '../data/containers';
-import { PALETTE } from './palette';
+import { FOG } from '../data/visuals';
 import { UnitView } from './unitView';
 import { VisibilityCache } from './visibilityCache';
 import { ZombieView } from './zombieView';
@@ -51,11 +53,14 @@ export class GameScene extends Phaser.Scene {
   private ghostView!: GhostView;
   private markers!: MarkerView;
   private guide!: GuideView;
-  private structures!: StructureView;
+  private roofs!: RoofView;
+  private doors!: DoorView;
+  private lod!: LodView;
   private containers!: ContainerView;
   private readonly memory = new FogMemory();
   private router!: InputRouter;
   private camera!: CameraControl;
+  private mapLayer!: MapLayer;
 
   constructor() {
     super('game');
@@ -67,21 +72,23 @@ export class GameScene extends Phaser.Scene {
 
   create(): void {
     const { controller, selection, dev } = this.deps;
-    this.cameras.main.setBackgroundColor(PALETTE.background);
+    this.cameras.main.setBackgroundColor(FOG.outside);
     // The scene instance is reused between missions: reset per-mission state here, not in fields.
     this.visibility = new VisibilityCache();
     this.ghosts = new GhostTracker();
-    drawMap(this, controller.world.map);
-    this.fog = new FogView(this);
-    this.structures = new StructureView(this, controller.world.map);
-    this.containers = new ContainerView(this);
+    this.mapLayer = createMapLayer(this, controller.world);
+    this.fog = new FogView(this, controller.world.map);
+    this.doors = new DoorView(this, controller.world.map, this.mapLayer.lib);
+    this.roofs = new RoofView(this, controller.world.map, this.mapLayer.lib, controller.world.seed);
+    this.containers = new ContainerView(this, controller.world.map, this.mapLayer.lib);
     this.markers = new MarkerView(this);
     this.ghostView = new GhostView(this);
-    this.zombies = new ZombieView(this);
+    this.zombies = new ZombieView(this, this.mapLayer.lib);
     this.units = new UnitView(this);
-    this.effects = new EffectsView(this);
+    this.effects = new EffectsView(this, this.mapLayer.lib);
     this.objective = new ObjectiveView(this);
     this.guide = new GuideView(this);
+    this.lod = new LodView(this, this.mapLayer.lib);
     this.camera = new CameraControl(this.cameras.main, controller.world.map);
     this.camera.fit(tileToWorld(tileCenter(controller.world.map.spawn)));
     const onResize = () => this.camera.clamp();
@@ -95,6 +102,7 @@ export class GameScene extends Phaser.Scene {
   override update(_time: number, delta: number): void {
     const { controller, selection, dev, view } = this.deps;
     controller.advance(delta);
+    this.mapLayer.grading.update();
     if (view.centerOn) {
       this.camera.centerOn(tileToWorld(view.centerOn));
       view.centerOn = null;
@@ -106,23 +114,27 @@ export class GameScene extends Phaser.Scene {
     const seen = this.visibility.zombies;
     this.memory.update(world, this.visibility.tiles);
     view.memory = this.memory;
+    view.visibleZombies = seen;
     const r = this.camera.visibleRect();
     const T = RENDER_CONFIG.tileSize;
     view.cameraTiles = { x: r.x / T, y: r.y / T, w: r.w / T, h: r.h / T };
     this.fog.draw(world.map, this.visibility.tiles, this.memory.seen, this.memory.version);
-    this.structures.draw(world.map, dev.revealMap ? allBuildings(world.map.buildingCount) : world.visitedBuildings, this.memory.doors);
+    this.doors.update(this.memory.doors);
+    this.effects.doorDust(world, this.doors.opened);
+    this.roofs.update(dev.revealMap ? allBuildings(world.map.buildingCount) : world.visitedBuildings);
     this.containers.draw(world.containers, world.units, (c) => CONTAINERS[c.kind].searchSeconds);
     this.ghosts.update(world, seen, this.visibility.tiles, SIM_CONFIG.ticksPerSecond);
-    this.ghostView.draw(world, dev.revealMap ? new Map() : this.ghosts.ghosts);
+    this.ghostView.draw(world, dev.revealMap ? new Map() : this.ghosts.ghosts, this.camera.zoom);
     const hover = selection.hover;
     const preview = hover ? { tile: hover, formation: effectiveFormation(controller) } : null;
-    this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box, seen, preview);
-    this.zombies.draw(world.zombies, seen);
+    this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box, seen, preview, this.camera.zoom);
+    this.zombies.draw(world.zombies, seen, this.effects.hitFlash, this.camera.zoom);
     const flash = HUD.hitFlashSeconds * SIM_CONFIG.ticksPerSecond;
     const hurt = new Set([...lastHitTicks(world.events)].filter(([, tick]) => world.tick - tick <= flash).map(([id]) => id));
-    this.units.draw(world.units, selection.selected, hurt);
+    this.units.draw(world.units, selection.selected, hurt, this.camera.zoom);
     this.effects.draw(world, seen);
-    this.objective.draw(world.objective);
+    this.objective.draw(world.objective, this.camera.zoom);
+    this.lod.draw(world, this.memory.seen, this.roofs.visible, this.camera.zoom, delta);
     this.guide.draw(world, this.camera, view, seen, dev.revealMap ? new Map() : this.ghosts.ghosts);
   }
 }

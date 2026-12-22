@@ -561,3 +561,150 @@ Summary of the main choices (details per step below):
 - Open: rush is still too safe (it loses a soldier on about 10% of district seeds, target 50%) and
   very fast; the explore bot spends more ammo than the rush. Not tuned further here: the next
   balance pass needs human playtests (see README "Playtesting maps").
+
+## TASK 9
+
+### 9a: asset pipeline
+- **No pack yet.** `art-source/` was empty, so nothing was downloaded (asset policy rule 4). Every ArtKind
+  has a procedural drawer (`src/render/art/draw/`) and the game ships zero image files. The pipeline
+  (mapping format, atlas pack, loader, coverage table, manifest tests) is ready for a pack.
+- **ArtPack paints into a Canvas2D context**, not into Phaser objects. Procedural and atlas packs then
+  share one path: `ArtLibrary` makes one Phaser canvas texture per `kind:variant:state`, lazily, asking
+  the loaded pack first and falling back to procedural per kind (so a half-mapped pack works).
+- **Texture resolution:** 64 px per tile (`VISUALS.textureTileSize`), drawn into 32 px world tiles.
+  Crisp at DPR 2 up to 1x zoom; at 2-3x zoom procedural shapes soften slightly. Simplest option that
+  stays inside the texture budget.
+- **Mapping keys** are `kind`, `kind:state` or `kind:variant:state`, most specific first.
+- **`scripts/build-atlas.ts` skipped** (optional in the spec): with no pack there is nothing to pack, and
+  it would need an image dependency. Packs can be added as their own sheets for now.
+- **Coverage:** `artCoverage()` is the data behind the dev console table (logged at boot in dev) and
+  the art board (9i).
+- **Manifest** `public/assets/manifest.json` holds `packs` and `files`, plus the 3 MB budget and the
+  2048 px page limit that `tests/assets.test.ts` checks.
+
+### 9b: rendering foundation
+- **Draw order** lives in `src/render/art/layers.ts`. The static part (ground, decals, floors, shadows,
+  props, walls, wall edges) is resolved by the pure `buildMapArt(map, seed)` and baked by `MapBake`.
+- **Chunks:** 16 x 16 tiles per RenderTexture, baked at min(DPR, 2) px per world px. Pieces that cross a
+  chunk border are stamped into each chunk they touch, so there are no seams. District at DPR 2 is
+  15 chunks, about 57 MB of texture memory; City block about 18 MB (under the 96 MB budget).
+- **DPR:** the canvas is min(devicePixelRatio, 2) x the CSS size (`Scale.NONE` + zoom 1/dpr, resized on
+  window resize). Pointer and camera coordinates are game pixels; `CameraControl.zoom`, zoom limits and
+  every "screen px" constant (drag threshold, pick radius, edge-arrow margins, keyboard pan) stay in CSS
+  px. Checked tap-to-select at DPR 1, 2 and 3 (3 is capped to 2). `?dpr=1` forces a ratio for testing.
+  `roundPixels` stays off: the art is not pixel art.
+- **Grading:** WebGL uses a camera colour matrix (saturation -0.25, contrast +0.08, cool tint
+  0.94/0.98/1.06) plus a 0.28 vignette. It also greys the markers a little; accepted, marker colours
+  were picked to survive it. Canvas has no post effects: textures are graded when made (fixed for the
+  mission, no vignette). Settings: "Visual style: Grim / Original colors", default Grim.
+- Boot and bake times are logged in dev builds (`[boot]`, `[render]`).
+
+### 9c: ground, floors, walls, doors, windows, roofs
+- **Ground is decided in render** (`groundArt.ts`): the sim only has Street / Sidewalk / Interior.
+  Street class Alley = cracked alley asphalt; pavement next to a street = sidewalk with a curb on the
+  street side; other open ground = lot or grass (4 x 4 tile cells with a ragged edge, 40% grass; trees
+  always stand on grass). Lane dashes on main roads at least 3 wide, crosswalks where a road meets a
+  crossing, sparse cracks/stains/manholes/debris (9%).
+- **Floors per building type** (`src/data/art/buildings.ts`); the parking garage uses parking asphalt.
+- **Walls** are one neutral top-face texture multiplied by the building tint (pre-tinted textures, so it
+  also works in Canvas), plus a light top/left edge and a dark bottom/right edge, and a baked shadow on
+  the floor below/right of every wall.
+- **Doors** are images (`DoorView`) that swap texture on open, using the fog-memory state. They now sit
+  **below** the roofs (audit #15). The roof edge carries a light entrance mark at every door instead.
+- **Roofs** (`RoofView`): one baked texture per building (roof kind and tint per type, parapet,
+  entrance marks, type glyph in the centre). They fade out in 350 ms when the building is first
+  entered (instant with reduced motion). Dev "Reveal map" still removes all roofs.
+- **Depths** now all come from `LAYER`. Objective markers stay above the fog (deliberate deviation from
+  the spec order) so the goal is readable in unexplored areas.
+- Ground variants differ in detail and barely in tone: a stronger tone difference read as a checkerboard.
+
+### 9d: props and containers
+- **Vehicles** (sedan, van, pickup; compact for parking-garage bays) in 5 muted colours, 30% wrecked
+  (burnt patches, dark glass, a wheel missing), lying along the street. A car with a searchable trunk
+  is turned so its rear sits on the trunk tile; the trunk overlay faces the same way.
+- **Cover height is visual only** (gameplay is unchanged: every prop can be shot over). Low pieces
+  (jersey barriers, sandbags, rubble, tables) are lighter with a top highlight and a short shadow;
+  bulky ones (vehicles, dumpsters, trees, pumps, shelves) are darker with a longer shadow
+  (`src/data/art/props.ts`).
+- **Interior furniture** comes from the building type's list (beds and desks in a clinic, lockers and
+  cells in a police station...).
+- **Containers** are images per kind with two states. Unsearched: bright rim and a warm corner mark,
+  the one "search me" sign used everywhere (also the legend and the zoomed-out POI icon). Searched:
+  open, dimmed, no mark.
+
+### 9e: markers and effects
+- **One marker language** (`MARKERS` in `src/data/visuals.ts`, drawn by `MarkerPen`): every stroke
+  has a dark outline under the colour, line widths are in screen px, and marker sizes grow when
+  zoomed out up to 1.6x. Orders amber (solid path + chevron; queued = dashed), focus white crosshair
+  brackets (amber while queued; was red, which clashed with threat arrows, audit #18), extraction
+  hatched green-grey with a helipad ring and a slow pulse (none with reduced motion), item a case on a
+  cyan plinth ring, hint a dashed cyan circle with "?", container the warm corner mark, noise a thin
+  red-orange ring (shots only), threats and reinforcements red-orange chevrons.
+- **Hint fill is 12%, not the spec's 35%**: 35% hid the ground under a large hint circle.
+- The spec's "1 px light edge" is left out: on the dark map the dark outline alone already separates
+  markers, and a third stroke made thin lines look fuzzy.
+- **Labels** keep a fixed 12 px screen size with a dark stroke (audit #10).
+- **Effects** run on sim ticks (frozen by the pause): muzzle flash 2 ticks, impacts 4, hit flash 3
+  (light disc over the zombie), door dust 8, death stains fading over 20 s with at most 40 kept. All
+  from capped pools (`FxPool`). No screen shake.
+- **Reinforcement direction:** render notices the new zombies when a Reinforcements event arrives and
+  puts a red-orange chevron for 8 s on the map edge they came from (edge-of-screen arrow when off
+  screen). The sim is not changed for this.
+
+### 9f: fog and lighting
+- **Soft fog:** a 1 px-per-tile alpha mask is upscaled with canvas smoothing to 4 px per tile and drawn
+  with linear filtering, so edges fade over about one tile. Unseen 92%, remembered 55% (40% in high
+  contrast), visible clear. Remembered ground is darkened, not desaturated: a desaturating overlay
+  would need a second post pass; the grim grade already mutes it.
+- **Outside the map** is darker than unseen fog, with a thin grey border on the map edge (audit #12).
+- **Interiors** are darkened 12% in the baked map; **shots** light the ground around the shooter for
+  3 ticks (additive glow, radius 2.2 tiles). Vignette and cool tint come from the grade (9b).
+- `AMBIENT_TINT` has one tier for now; the hook takes the mission tier when tiers get their own light.
+
+### 9g: reading the map
+- **Legend** is generated from the art registry (`legendGroups()`): marker rows from `MARKERS`, kind rows
+  from kinds flagged `legend`. Swatches are painted by the active pack, so a sprite pack updates the
+  legend for free. Opened from a button in the minimap bar and from Help.
+- **Inspect card** is HUD DOM, not a Phaser object, so it stays crisp and readable at any zoom. Hover
+  400 ms or `I` on desktop; long press 500 ms on touch. The long press is timed in wall clock, not frame
+  deltas: slow phones clamp frame deltas, which made the press take far longer than 500 ms. A long
+  press never also moves the squad; a plain tap is still a move order. The card only describes what the
+  squad has seen: unseen tiles read "Unexplored", and a zombie out of sight is not named.
+- **Zoom LOD:** below 20 px per tile, unsearched seen containers, the objective item and the rough
+  location get 18 px icons that crossfade in over `LOD.fadeMs`. Decals stay (they are baked into the
+  map chunks and are cheap); hiding them would mean a second bake.
+- **Roof labels** ("SHOPS", "CLINIC") show under the roof glyph above 26 px per tile, at a fixed screen
+  size. They only show on roofs that are still on, so they disappear when the squad enters.
+- **High contrast** also makes map markers 20% larger with a wider dark outline.
+- **`?grayscale=1`** greys the whole page (CSS filter) to check that shapes, not colours, carry meaning.
+
+### 9h: unit overlays
+- **`UnitArt`** (`src/render/art/unitArt.ts`) draws bodies only: soldier, fallen soldier, zombie, zombie
+  corpse. The default `PROCEDURAL_UNIT_ART` is the old drawing moved, not redrawn, since body art is out
+  of scope. Selection, hold, hit flash, badges, labels and health bars stay in the views, so a sprite set
+  replaces bodies without touching the marker language.
+- **Zombie badges** at a fixed screen size above the body: sleeping, wandering, investigating, chasing.
+  Standing zombies, the default, get no badge to avoid clutter. The state comes from `zombieState()`,
+  shared with the inspect card.
+- **Soldier markers** use `MarkerPen`: the selection ring, hit ring and hold brackets are outlined strokes
+  in screen px, like orders and objectives, so they read at any zoom.
+- **Ghosts** keep the dashed outline and "?", now with a dark outline and a fixed screen size.
+
+### 9i: art board, docs, summary
+- **Art board** is a dev preview route (`?screen=artboard`), not a separate page, so it reuses the
+  preview plumbing and needs no extra build entry. Grading on the board is applied to pixels with the
+  same matrix as the game's post effect; the vignette is left out (it is a screen effect).
+- **Summary of TASK 9:** every map object goes through the `ArtKind` registry and an `ArtPack`; no image
+  file ships yet, so the procedural pack draws all 79 kinds and the manifest is empty. Swapping in a
+  sprite pack is a mapping change, checked on the art board. `src/sim` is unchanged since the start of
+  TASK 9 (`git diff` empty).
+
+### 9i: manual check (done in headless Chromium, desktop 1280x720 and phone 390x844 / 844x390)
+- [x] Map reads at start zoom and fully zoomed out on both missions (before/after screenshots).
+- [x] Closed vs open doors, searched vs unsearched containers differ in greyscale (`?grayscale=1`).
+- [x] Hover card after 0.4 s and with `I`; long press on touch opens the card and does not move the squad.
+- [x] Legend opens from the minimap bar and from Help; every row has a swatch.
+- [x] Zoomed out: container and objective icons at a fixed size; zoomed in: roof labels.
+- [x] Zombie badges, ghost "?", selection and hold markers visible in combat.
+- [x] Grim / Original switch in Settings; art board renders every kind with no console errors.
+- [ ] Real phone check (DPR 3, low-end GPU): not possible here.

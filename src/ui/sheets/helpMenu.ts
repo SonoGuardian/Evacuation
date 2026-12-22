@@ -4,6 +4,7 @@ import { uiButton } from '../components/button';
 import { openSheet } from '../components/sheet';
 import { el } from '../dom';
 import { openHowTo, openShortcuts } from './howToSheet';
+import { openLegend } from './legendSheet';
 import { openSettings } from './settingsSheet';
 
 /** In-mission Help: How to play, shortcuts, Settings, Quit to menu (in a sheet, not over the squad). */
@@ -16,6 +17,7 @@ export function openHelpMenu(controller: SimController, onQuit?: () => void): vo
   };
   body.append(
     uiButton({ label: t.help.menu.howToPlay, icon: 'help', onPress: go(() => openHowTo()) }).el,
+    uiButton({ label: t.art.legend.title, icon: 'legend', onPress: go(openLegend) }).el,
     uiButton({ label: t.help.shortcuts.title, icon: 'more', onPress: go(openShortcuts) }).el,
     uiButton({ label: t.help.menu.settings, icon: 'settings', onPress: go(() => openSettings(controller)) }).el,
   );

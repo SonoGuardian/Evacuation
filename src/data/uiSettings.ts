@@ -1,5 +1,7 @@
 /** UI settings (TASK 7e): defaults and the UI scale steps. Stored in the browser, UI only. */
 export type UiScale = 'S' | 'M' | 'L';
+/** Colour grading of the map (TASK 9b). */
+export type VisualStyleSetting = 'grim' | 'original';
 
 export interface UiSettings {
   uiScale: UiScale;
@@ -12,6 +14,7 @@ export interface UiSettings {
   highContrast: boolean;
   /** Show the Dev button in missions (only when DEV_TOOLS.enabled). */
   devTools: boolean;
+  visualStyle: VisualStyleSetting;
 }
 
 export const UI_SETTINGS_DEFAULTS: UiSettings = {
@@ -22,6 +25,7 @@ export const UI_SETTINGS_DEFAULTS: UiSettings = {
   vibrateOnCasualty: true,
   highContrast: false,
   devTools: true,
+  visualStyle: 'grim',
 };
 
 export const UI_SCALE_FACTORS: Record<UiScale, number> = { S: 0.9, M: 1, L: 1.15 };

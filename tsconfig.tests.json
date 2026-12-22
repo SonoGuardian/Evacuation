@@ -2,7 +2,7 @@
   "//": "Tests run in Node, so they get Node types; the game itself does not.",
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node", "vite/client"]
   },
   "include": ["src", "tests", "scripts"]
 }
