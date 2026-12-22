@@ -964,3 +964,4 @@ Summary of the main choices (details per step below):
 - Dev "Trigger bark" uses the selected soldier (or the first living one) and skips every rule but
   the bubble cap; "Spam bark events" feeds 8 made-up events through the full rules.
 - `src/sim` changed only in 12a (plus the run reducer's new actions, which live in `src/sim/run`).
+- Bubbles are clamped to the screen edge so a soldier at the edge of the view keeps a readable line.

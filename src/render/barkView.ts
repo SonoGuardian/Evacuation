@@ -31,7 +31,7 @@ const STYLE = {
 export class BarkView {
   private readonly pool: { g: Phaser.GameObjects.Graphics; text: Phaser.GameObjects.Text }[] = [];
 
-  constructor(scene: Phaser.Scene) {
+  constructor(private readonly scene: Phaser.Scene) {
     for (let i = 0; i < BARK_RULES.maxBubbles + 1; i++) {
       const g = scene.add.graphics().setDepth(LAYER.overlays + 0.5).setVisible(false);
       const text = scene.add
@@ -57,11 +57,16 @@ export class BarkView {
         slot.text.setVisible(false);
         return;
       }
-      const p = tileToWorld({ x: s.x, y: s.y });
+      const unit = tileToWorld({ x: s.x, y: s.y });
       const scale = px * k;
       slot.text.setText(s.text).setFontSize(font).setScale(scale).setAlpha(s.alpha).setVisible(true);
       const w = slot.text.width * scale + STYLE.padX * 2 * scale;
       const h = slot.text.height * scale + STYLE.padY * 2 * scale;
+      // Keep the whole pill on screen when the soldier stands near the edge of the view.
+      const view = this.scene.cameras.main.worldView;
+      const margin = 4 * scale;
+      const x = Math.min(Math.max(unit.x, view.x + w / 2 + margin), view.right - w / 2 - margin);
+      const p = { x, y: unit.y };
       const baseY = p.y - RENDER_CONFIG.unitRadius * T - 9 - STYLE.lift * scale - s.stack * (h + 4 * scale);
       slot.text.setPosition(p.x, baseY - STYLE.padY * scale);
       const g = slot.g.clear().setVisible(true).setAlpha(s.alpha);
