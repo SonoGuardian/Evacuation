@@ -53,3 +53,5 @@
   .soldier-sheet > .ui-tabs { grid-column: 2; grid-row: 1 / span 2; }
   .sheet-identity { flex-direction: column; align-items: flex-start; }
 }
+.sheet-dev { margin-top: var(--s-3); padding-top: var(--s-2); border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: var(--s-2); }
+.sheet-dev__select { min-height: 44px; background: var(--surface-2, #1c1f22); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: var(--r-2); padding: 0 var(--s-2); }

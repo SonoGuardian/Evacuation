@@ -79,6 +79,7 @@ npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 | Event history | Click the event log (last 20 lines) | Tap the event log |
 | Button descriptions | Hover or focus a command button | Long-press it |
 | Keyboard shortcuts | ? | - |
+| Character sheet | U (selected soldier), or the i button on run screens | Hold a squad card, or the i button |
 | Auto-pause settings | Help → Settings (saved in the browser) | Help → Settings |
 | Jump to auto-pause reason | Jump to in the PAUSED strip | Jump to |
 | Dev tools | Dev button (spawn zombies, reveal map, refill ammo, teleport to extraction or into a building, complete objective, open all doors, give resources, spawn reinforcements now); hide it in Settings | Dev button |
@@ -115,6 +116,7 @@ needed: `?screen=<name>&fixture=<name>`, for example `?screen=missionEnd&fixture
 | `menu` | (none) |
 | `runMap`, `briefing`, `result`, `camp`, `cache` | the screen's own name |
 | `runEnd` | `won` (default), `lost` |
+| `sheet` | `veteran` (rank 3, gear, armory), `memorial`, or none |
 
 ## Run mode
 
@@ -133,11 +135,36 @@ needed: `?screen=<name>&fixture=<name>`, for example `?screen=missionEnd&fixture
   Low / Medium / High. A mission finished with at most 2 shots earns the silent bonus (end reward x1.5).
   Dead soldiers keep their ammo with them (it is lost). Survivors join at 70% HP with an empty belt.
 - **Save / resume:** the run is saved in the browser after every step (`localStorage`,
-  `evacuation.run.v1`, format version 2; an older save is discarded with a notice). Reloading the page resumes the run. A mission in progress is not saved:
+  `evacuation.run.v1`, format version 3; version 2 saves are migrated: soldiers get rolled attributes,
+  rank 0, default gear and an empty record; older saves are discarded with a notice). Reloading the page resumes the run. A mission in progress is not saved:
   after a reload it starts again from the beginning with the same map and squad.
 - **Run log:** the end screen has **Copy run log** (JSON). The last 10 finished runs are kept in
   `evacuation.runlog.v1`.
-- **Dev:** with dev tools on, the run map has Add medkits / Add ammo / Skip to final.
+- **Dev:** with dev tools on, the run map has Add medkits / Add ammo / Skip to final, and the character
+  sheet's Overview has Add XP / Promote / Give item / Set attribute.
+
+## Soldiers: attributes, ranks, gear (TASK 11)
+
+- **Attributes** (1-10, 5 = no change): Aim +3% accuracy per point, Reflex -4% reload time, Toughness
+  +4% max HP, Perception +3% sight, Stealth -5% footstep noise and -4% wake radius. Rolled per soldier
+  from the run seed around a role template. **Traits** (Sharp-eyed, Tough, Steady hands, Light-footed,
+  Quick hands) add small bonuses; stress traits are shown but not active yet.
+- **XP and ranks** (`src/data/xp.ts`, `src/data/ranks.ts`): kills (x run tier), surviving, objective,
+  silent mission, searched containers (capped), carrying the objective out. Ranks 0-5, each +3% HP and
+  +2% accuracy; rank 2 opens a second utility slot, rank 3 the armor slot. The mission end screen shows
+  XP per soldier (tap for the breakdown) and promotions; the run squad panel shows rank chevrons and an
+  XP bar.
+- **Gear and armory:** light / heavy vest, suppressor, scope, extended magazine, quiet boots, field
+  bandage kit (Medic). Gear comes from containers (more in police stations, clinics and warehouses),
+  a "Gear" cache bundle and the camp quartermaster, and lands in the run armory (on success only, for
+  mission finds). Equip it on the character sheet's Gear tab on the run map, briefing or camp; the
+  compare list shows every stat it changes. A fallen soldier's gear is lost.
+- **Character sheet:** Overview (HP, ammo, background, personal fire mode for the next missions),
+  Stats (attributes, combat stats with base -> modifiers -> final, next rank), Gear, Record (service
+  totals, XP history, timeline of notable events). Arrows or a swipe go to the next soldier. In a
+  mission it is read-only and has Pause, Select and Center camera.
+- All numbers come from `computeEffectiveStats` (`src/sim/stats.ts`); a soldier with default values
+  plays exactly as before.
 
 ## Playtesting the run
 

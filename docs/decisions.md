@@ -874,3 +874,15 @@ Summary of the main choices (details per step below):
 - Portrait: a front-facing bust painted on a canvas from SoldierLook (skin, hair, headgear, uniform,
   patch colour), darkened for the fallen.
 - Hotkey U was free (I = inspect, E = heal).
+
+### 11g: bestiary
+- Dropped for now (optional in the spec). Zombie info stays in the inspect card and Help.
+
+### 11h: tuning and dev tools
+- `xpToNext` raised to 26 / 34 / 42 / 52 / 64. Bot playtest (6 runs, `npm run playtest`): about 16 XP
+  per soldier per mission, one promotion per 2.6 soldier-missions; final ranks R0 5, R1 9, R2 13,
+  R3 7. The bots play silent most of the time (75% silent missions), so a human will level a bit slower.
+- Gear rates: containers hold gear about 0.2 times per small map and 0.45 per large map (20 seeds),
+  plus one piece per camp and an optional cache bundle. The run bot does not search or equip, so its
+  results say nothing about how much gear changes outcomes; that needs a human playtest.
+- Dev tools live on the character sheet (Overview, run mode, when "Show dev tools" is on).

@@ -33,6 +33,7 @@ export const enSoldier = {
     fireMode: 'Fire mode at mission start',
     fireModeNow: 'Fire mode now (change it with the Fire button or X)',
     quick: 'Quick actions',
+    dev: { title: 'Dev', addXp: (n: number) => `Add ${n} XP`, promote: 'Promote', giveItem: 'Give item', setAttribute: 'Set attribute', apply: 'Set' },
     select: 'Select',
     center: 'Center camera',
     attributes: 'Attributes',

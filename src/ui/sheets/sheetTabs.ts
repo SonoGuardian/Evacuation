@@ -7,6 +7,7 @@ import { sectionTitle } from '../components/card';
 import { table } from '../components/table';
 import { attachTooltip } from '../components/tooltip';
 import { el } from '../dom';
+import { devSection } from './sheetDev';
 import { icon } from '../theme/icons';
 import type { GearVM } from '../viewmodels/sheetGearVM';
 import type { RecordVM } from '../viewmodels/sheetRecordVM';
@@ -50,6 +51,8 @@ export function overviewTab(vm: OverviewVM, e: SheetEntry, act: Act, quick?: Qui
     modes.append(b.el);
   }
   root.append(modes, sectionTitle(S().background), el('p', 'sheet-background', vm.background));
+  const dev = vm.fireModeEditable && act ? devSection(e.soldier, act) : null;
+  if (dev) root.append(dev);
   return root;
 }
 

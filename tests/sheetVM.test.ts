@@ -75,7 +75,7 @@ describe('character sheet view-models (TASK 11e)', () => {
   });
 
   it('rank lines preview the next rank; cycling wraps', () => {
-    expect(rankLines(soldier({ rank: 1, xp: 10 })).next).toBe('Next: Rank 2 in 12 XP (+3% HP, +2% accuracy, second utility slot)');
+    expect(rankLines(soldier({ rank: 1, xp: 10 })).next).toBe('Next: Rank 2 in 24 XP (+3% HP, +2% accuracy, second utility slot)');
     expect(rankLines(soldier({ rank: 5 })).next).toBe('Max rank reached.');
     expect([cycle(0, -1, 4), cycle(3, 1, 4), cycle(1, 1, 0)]).toEqual([3, 0, 0]);
   });

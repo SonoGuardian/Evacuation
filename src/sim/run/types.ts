@@ -1,4 +1,4 @@
-import type { Attributes } from '../../data/attributes';
+import type { AttributeId, Attributes } from '../../data/attributes';
 import type { BackgroundId } from '../../data/backgrounds';
 import type { GearId, ItemId, ItemSlot } from '../../data/items';
 import type { TraitId } from '../../data/traits';
@@ -172,4 +172,8 @@ export type RunAction =
   | { type: 'SetFireMode'; soldierId: number; mode: FireMode }
   | { type: 'DevAddMedkits' }
   | { type: 'DevAddAmmo' }
-  | { type: 'DevSkipToFinal' };
+  | { type: 'DevSkipToFinal' }
+  | { type: 'DevAddXp'; soldierId: number; amount: number }
+  | { type: 'DevPromote'; soldierId: number }
+  | { type: 'DevGiveItem'; itemId: GearId }
+  | { type: 'DevSetAttribute'; soldierId: number; attribute: AttributeId; value: number };

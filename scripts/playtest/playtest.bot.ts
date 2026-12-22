@@ -28,6 +28,14 @@ it('plays bot runs and prints the playtest table', { timeout: 30 * 60_000 }, () 
   const medkitsLeft = won.map((r) => r.run.reserve.medkit);
   const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
+  // TASK 11: promotion rate (target about one per soldier per 2-3 missions) and gear found.
+  const xpLog = reports.flatMap((r) => r.run.log.filter((e) => e.type === 'xp'));
+  const promotions = xpLog.reduce((n, e) => n + (e.type === 'xp' ? e.rankTo - e.rankFrom : 0), 0);
+  const soldierMissions = xpLog.length;
+  const xpPerMission = avg(xpLog.map((e) => (e.type === 'xp' ? e.gained : 0)));
+  const ranks = reports.flatMap((r) => [...r.run.roster, ...r.run.fallen.map((f) => f.soldier)].map((s) => s.rank));
+  const gear = reports.flatMap((r) => r.run.log.filter((e) => e.type === 'gear'));
+  const gearFrom = (k: string) => gear.filter((e) => e.type === 'gear' && e.from === k).length;
   const out = [
     'seed | bot style | outcome | ended at | missions cleared | fallen | ammo at final start | ammo end | HP end | mission minutes',
     ...rows,
@@ -39,6 +47,9 @@ it('plays bot runs and prints the playtest table', { timeout: 30 * 60_000 }, () 
     `Medkits left at end of won runs: ${medkitsLeft.join(',')}`,
     `Mission length: avg ${(avg(durations) / 60).toFixed(1)} min, min ${(Math.min(...durations) / 60).toFixed(1)}, max ${(Math.max(...durations) / 60).toFixed(1)}`,
     `Node picks: ${[...kinds].map(([k, n]) => `${k} ${n}`).join(', ')}`,
+    `XP: avg ${xpPerMission.toFixed(1)} per soldier per mission; promotions ${promotions} in ${soldierMissions} soldier-missions = one per ${(soldierMissions / Math.max(1, promotions)).toFixed(1)} missions`,
+    `Final ranks (all soldiers incl. fallen): ${[0, 1, 2, 3, 4, 5].map((k) => `R${k} ${ranks.filter((r) => r === k).length}`).join(', ')}`,
+    `Gear gained: ${gear.length} (missions ${gearFrom('mission')}, caches ${gearFrom('cache')}, camps ${gearFrom('camp')}); avg ${(gear.length / reports.length).toFixed(1)} per run`,
   ].join('\n');
   console.log(out);
   writeFileSync('playtest-report.txt', out + '\n');

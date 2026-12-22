@@ -3,6 +3,7 @@ import { addResources, ammoResource, emptyResources } from '../../data/resources
 import { ammoPct, heal, hpPct, startingRoster, topUpAmmo, weaponOf } from './roster';
 import { applyReward, cacheOptions, earnedReward, isSilent, rollGear } from './rewards';
 import { equip, unequip } from './equip';
+import { applyDevAction } from './devRun';
 import { awardMissionXp } from './xp';
 import { updateRecord } from './serviceRecord';
 import { generateRunMap } from './runMap';
@@ -107,6 +108,11 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
       for (const s of run.roster) reserve[ammoResource(weaponOf(s))] += 2;
       return { ...run, reserve };
     }
+    case 'DevAddXp':
+    case 'DevPromote':
+    case 'DevGiveItem':
+    case 'DevSetAttribute':
+      return applyDevAction(run, action);
     case 'DevSkipToFinal':
       if (run.phase !== 'map') return run;
       return { ...run, position: { layer: run.map.length - 1, nodeId: null } };

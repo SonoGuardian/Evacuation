@@ -27,10 +27,10 @@ function mission(run: RunState, stats: (id: number, i: number) => Partial<UnitSt
 describe('service record (TASK 11f)', () => {
   it('adds career totals and notable events from the report', () => {
     const run = mission(createRun('rec'), (_id, i) =>
-      i === 0 ? { kills: 6, carried: 1 } : i === 1 ? { damageTaken: 50, hpAtEnd: 8 } : i === 2 ? { kills: 1, diedAt: 70, killedBy: { type: 'runner', id: 3 } } : {},
+      i === 0 ? { kills: 13, carried: 1 } : i === 1 ? { damageTaken: 50, hpAtEnd: 8 } : i === 2 ? { kills: 1, diedAt: 70, killedBy: { type: 'runner', id: 3 } } : {},
     );
     const [a, b] = run.roster;
-    expect(a.record).toMatchObject({ missions: 1, kills: 6, shots: 10, hits: 6, damageDealt: 120, bestMission: { missionIndex: 1, kills: 6 } });
+    expect(a.record).toMatchObject({ missions: 1, kills: 13, shots: 10, hits: 6, damageDealt: 120, bestMission: { missionIndex: 1, kills: 13 } });
     expect(a.record.events.map((e) => e.type)).toEqual(['joined', 'firstKill', 'killStreak', 'carriedItem', 'promoted']);
     expect(b.record.timesWounded).toBe(1);
     expect(b.record.events.map((e) => e.type)).toEqual(['joined', 'wounded', 'closeCall']);

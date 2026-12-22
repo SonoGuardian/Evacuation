@@ -60,7 +60,7 @@ describe('XP and promotion (TASK 11d)', () => {
       run = applyRunAction(run, { type: 'StartMission' });
       const [a, b] = run.roster;
       const stats: Record<number, UnitStats> = {};
-      for (const s of run.roster) stats[s.id] = us({ kills: s.id === a.id ? 6 : 0, diedAt: s.id === b.id ? 30 : null });
+      for (const s of run.roster) stats[s.id] = us({ kills: s.id === a.id ? 16 : 0, diedAt: s.id === b.id ? 30 : null });
       return applyRunAction(run, { type: 'CompleteMission', result: fixture(stats) });
     };
     const done = play();

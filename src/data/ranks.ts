@@ -12,14 +12,15 @@ export interface RankDef {
   unlocks: { utilitySlots: number; armor: boolean };
 }
 
+// xpToNext tuned with `npm run playtest` (TASK 11h): about one promotion per soldier per 2 missions.
 const per = (n: number): StatModifiers => (n === 0 ? {} : { maxHpPct: 0.03 * n, accuracyPct: 0.02 * n });
 
 export const RANKS: readonly RankDef[] = [
-  { xpToNext: 14, bonuses: per(0), unlocks: { utilitySlots: 1, armor: false } },
-  { xpToNext: 22, bonuses: per(1), unlocks: { utilitySlots: 1, armor: false } },
-  { xpToNext: 32, bonuses: per(2), unlocks: { utilitySlots: 2, armor: false } },
-  { xpToNext: 44, bonuses: per(3), unlocks: { utilitySlots: 2, armor: true } },
-  { xpToNext: 58, bonuses: per(4), unlocks: { utilitySlots: 2, armor: true } },
+  { xpToNext: 26, bonuses: per(0), unlocks: { utilitySlots: 1, armor: false } },
+  { xpToNext: 34, bonuses: per(1), unlocks: { utilitySlots: 1, armor: false } },
+  { xpToNext: 42, bonuses: per(2), unlocks: { utilitySlots: 2, armor: false } },
+  { xpToNext: 52, bonuses: per(3), unlocks: { utilitySlots: 2, armor: true } },
+  { xpToNext: 64, bonuses: per(4), unlocks: { utilitySlots: 2, armor: true } },
   { xpToNext: null, bonuses: per(5), unlocks: { utilitySlots: 2, armor: true } },
 ];
 

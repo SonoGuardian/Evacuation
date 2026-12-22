@@ -123,3 +123,21 @@ describe('equipment (TASK 11c)', () => {
     expect(count('house')).toBeGreaterThan(0);
   });
 });
+
+describe('dev run actions (TASK 11h)', () => {
+  it('add XP, promote, give item and set attribute', () => {
+    let run = createRun('dev');
+    const id = run.roster[0].id;
+    run = applyRunAction(run, { type: 'DevAddXp', soldierId: id, amount: 5 });
+    expect(run.roster[0].xp).toBe(5);
+    run = applyRunAction(run, { type: 'DevPromote', soldierId: id });
+    expect(run.roster[0]).toMatchObject({ rank: 1, xp: 0 });
+    run = applyRunAction(run, { type: 'DevGiveItem', itemId: 'scope' });
+    expect(run.armory).toEqual(['scope']);
+    const hp = run.roster[0].maxHp;
+    run = applyRunAction(run, { type: 'DevSetAttribute', soldierId: id, attribute: 'toughness', value: 99 });
+    expect(run.roster[0].attributes.toughness).toBe(10);
+    expect(run.roster[0].maxHp).toBeGreaterThan(hp);
+    expect(applyRunAction(run, { type: 'DevPromote', soldierId: 999 })).toBe(run);
+  });
+});
