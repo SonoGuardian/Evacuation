@@ -1,3 +1,4 @@
+import type { GearId } from '../data/items';
 import { createExploreReport } from './reportExplore';
 import { type PressureState, createPressure } from './pressure';
 import { DEFAULT_FIRE_MODE } from '../data/fireModes';
@@ -90,6 +91,8 @@ export interface World {
   stash: Resources;
   /** Everything found this mission (stash + magazines taken by searchers), for the report. */
   found: Resources;
+  /** Gear picked up this mission (TASK 11c). Goes to the run armory on success only. */
+  foundGear: GearId[];
   /** Tiles the squad has ever seen (1) or not (0), row-major; sampled (TASK 8d). */
   explored: number[];
   /** Walkable tiles in `explored`. */
@@ -193,6 +196,7 @@ export function createWorld(
     containers: createContainers(map, rng, units.map((u) => u.weaponId), mission.lootFill),
     stash: emptyResources(),
     found: emptyResources(),
+    foundGear: [],
     explored: new Array<number>(map.width * map.height).fill(0),
     exploredCount: 0,
     reveals: [],

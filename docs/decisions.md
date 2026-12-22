@@ -817,3 +817,19 @@ Summary of the main choices (details per step below):
   soldiers already see every zombie in sight range, idle or not, so there is no separate spotting reach
   to scale. Perception therefore improves sight (+3% per point) for now.
 - Clamp ranges are in `STAT_LIMITS`; zombie damage is rounded after the armour multiplier.
+
+### 11c: items and equipment
+- Items are separate from the resource registry: stackables (ammo, medkits) stay resources, gear is
+  `run.armory: ItemId[]` plus each soldier's `equipment`. No durability.
+- Weapons are listed as items but the weapon slot is not swappable yet (Equip on it is rejected).
+- Gear sources: a new `item` loot entry in container tables (low weight, about 1-2% of house containers,
+  higher in police, clinic and warehouse with their own pools); a fourth cache bundle "Gear" naming the
+  piece; and a camp quartermaster who hands out one piece on arrival (no choice, to keep camps simple).
+  Picks derive from the run seed (caches, camps) or the map RNG (containers), so they are deterministic.
+- Found gear joins the armory on success only, like the stash. A fallen soldier's equipment stays on the
+  memorial entry and is lost.
+- Equip/Unequip are allowed in map, briefing and camp phases (not on the cache or result screens; the
+  next map screen is one tap away). Swapping returns the old piece to the armory. Max HP is recomputed
+  with `refreshMaxHp` (damage taken is kept). Every change is logged (`equip` / `gear` run-log entries).
+- Adding the item entry changes which containers roll what for a given map seed (same seed still gives
+  the same loot).

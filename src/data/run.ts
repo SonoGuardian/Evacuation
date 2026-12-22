@@ -1,8 +1,10 @@
+import type { GearId } from './items';
 import type { ObjectiveType } from './objectives';
 
 /** Run layer (roguelike loop) tuning. Initial values from the TASK 6 spec; tune with playtest numbers. */
 export type RunNodeKind = 'mission' | 'cache' | 'camp' | 'final';
-export type RewardKind = 'ammo' | 'medkits' | 'survivor';
+/** `item` (TASK 11c): one piece of gear into the armory; offered by caches, not by missions. */
+export type RewardKind = 'ammo' | 'medkits' | 'survivor' | 'item';
 
 export interface LayerConfig {
   tier: number;
@@ -26,6 +28,7 @@ export interface TierConfig {
   /** Map template weights: chance of the small `block` map (else `district`). */
   blockChance: number;
   reward: { ammo: number; medkits: number; survivor: number };
+  // (No `item` amount: caches give one piece of gear, missions none.)
 }
 
 /** Index = tier - 1 (tiers 1-4; the final has its own config). */
@@ -62,6 +65,10 @@ export const RUN = {
   survivorHpPct: 0.7,
   /** If the roster is full when a survivor reward is paid, it becomes this many medkits. */
   survivorFallbackMedkits: 1,
+  /** Gear a cache's `item` bundle and a camp's quartermaster can hand out (TASK 11c). */
+  cacheGear: ['vest-light', 'vest-heavy', 'suppressor', 'scope', 'ext-mag', 'boots-quiet', 'field-bandage'] as readonly GearId[],
+  /** A camp hands out one piece of gear when the squad arrives. */
+  campGivesItem: true,
   /**
    * Mission end rewards are the tier amounts x this (min 1), rounded; survivors are not scaled. Loot found
    * in containers makes up the rest (TASK 8c).

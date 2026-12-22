@@ -1,3 +1,4 @@
+import { rewardText } from '../run/rewardText';
 import { shownResources } from './runVM';
 import { RUN } from '../../data/run';
 import { t } from '../../i18n/en';
@@ -35,7 +36,7 @@ export function buildRewards(before: RunState, after: RunState): RewardsVM {
   const joined = after.roster.find((s) => !before.roster.some((b) => b.id === s.id));
   const survivorAsMedkit = last?.reward?.kind === 'survivor' && !joined;
   return {
-    reward: last?.reward ? t.run.rewards[last.reward.kind](last.reward.amount) : null,
+    reward: last?.reward ? rewardText(last.reward) : null,
     bonuses,
     rows,
     newSoldier: joined ? R.newSoldier(joined.callsign, t.roles[joined.role].name) : null,

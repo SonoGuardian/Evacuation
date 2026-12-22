@@ -1,7 +1,8 @@
 import { RUN } from '../../data/run';
 import { addResources, ammoResource, emptyResources } from '../../data/resources';
 import { ammoPct, heal, hpPct, startingRoster, topUpAmmo, weaponOf } from './roster';
-import { applyReward, cacheOptions, earnedReward, isSilent } from './rewards';
+import { applyReward, cacheOptions, earnedReward, isSilent, rollGear } from './rewards';
+import { equip, unequip } from './equip';
 import { generateRunMap } from './runMap';
 import type { MissionResult, RunAction, RunLogEntry, RunNode, RunState, SoldierState } from './types';
 
@@ -72,7 +73,8 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
       const option = node && cacheOptions(run, node.tier).find((o) => o.kind === action.option);
       if (run.phase !== 'cache' || !node || !option) return run;
       const paid = applyReward(run, option, 'cache', run.position.layer);
-      return advance(addLog(paid, { type: 'cache', picked: option.kind }));
+      const logged = addLog(paid, { type: 'cache', picked: option.kind });
+      return advance(option.itemId ? addLog(logged, { type: 'gear', itemId: option.itemId, from: 'cache' }) : logged);
     }
     case 'Continue':
       if (run.phase === 'result') return advance(run);
@@ -82,6 +84,16 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
       return run;
     case 'Abandon':
       return over ? run : end(run, 'abandoned');
+    case 'Equip': {
+      const next = equip(run, action.soldierId, action.slot, action.index ?? 0, action.itemId);
+      return next === run ? run : addLog(next, { type: 'equip', soldierId: action.soldierId, itemId: action.itemId, slot: action.slot, on: true });
+    }
+    case 'Unequip': {
+      const before = run.roster.find((s) => s.id === action.soldierId)?.equipment;
+      const itemId = action.slot === 'armor' ? before?.armor : before?.utility[action.index ?? 0];
+      const next = unequip(run, action.soldierId, action.slot, action.index ?? 0);
+      return next === run || !itemId ? run : addLog(next, { type: 'equip', soldierId: action.soldierId, itemId, slot: action.slot, on: false });
+    }
     case 'DevAddMedkits':
       return over ? run : { ...run, reserve: { ...run.reserve, medkit: run.reserve.medkit + 3 } };
     case 'DevAddAmmo': {
@@ -103,7 +115,12 @@ function chooseNode(run: RunState, nodeId: string): RunState {
   const position = { layer: run.position.layer, nodeId };
   if (node.kind === 'mission' || node.kind === 'final') return { ...run, position, phase: 'briefing' };
   const chosen = addLog({ ...run, position }, nodeLog(run, node));
-  if (node.kind === 'camp') return { ...chosen, phase: 'camp', camp: { rested: false, medkitsUsed: 0 } };
+  if (node.kind === 'camp') {
+    // The quartermaster hands out one piece of gear on arrival (TASK 11c).
+    const item = RUN.campGivesItem ? rollGear(run, 'camp', run.position.layer) : null;
+    const camp = { ...chosen, phase: 'camp' as const, camp: { rested: false, medkitsUsed: 0, item } };
+    return item ? addLog({ ...camp, armory: [...camp.armory, item] }, { type: 'gear', itemId: item, from: 'camp' }) : camp;
+  }
   return { ...chosen, phase: 'cache' };
 }
 
@@ -146,7 +163,10 @@ function completeMission(run: RunState, result: MissionResult): RunState {
   let reserve = { ...run.reserve, medkit };
   // The stash is only brought home on success (TASK 8c).
   if (result.outcome === 'success' && result.stash) reserve = addResources(reserve, result.stash);
-  let next: RunState = { ...run, roster, fallen, reserve };
+  // Gear found comes home on success too; a fallen soldier's equipment is lost with them (TASK 11c).
+  const gear = result.outcome === 'success' ? (result.gear ?? []) : [];
+  let next: RunState = { ...run, roster, fallen, reserve, armory: [...run.armory, ...gear] };
+  for (const itemId of gear) next = addLog(next, { type: 'gear', itemId, from: 'mission' });
   const reward = earnedReward(node, result);
   if (reward) next = applyReward(next, reward, node.id);
   const silent = isSilent(result);

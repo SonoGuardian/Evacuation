@@ -1,6 +1,6 @@
 import type { Attributes } from '../../data/attributes';
 import type { BackgroundId } from '../../data/backgrounds';
-import type { ItemId } from '../../data/items';
+import type { GearId, ItemId, ItemSlot } from '../../data/items';
 import type { TraitId } from '../../data/traits';
 import type { ServiceRecord } from './record';
 import type { PublicReport } from '../report';
@@ -43,6 +43,8 @@ export interface Equipment {
 
 export interface Reward {
   kind: RewardKind;
+  /** `item` rewards: which piece of gear. */
+  itemId?: GearId;
   amount: number;
 }
 
@@ -80,6 +82,8 @@ export interface MissionResult {
   stash?: Partial<Resources>;
   /** Items found in containers this mission (magazines taken by searchers included), TASK 8h. */
   foundItems?: number;
+  /** Gear found this mission (TASK 11c). Added to the armory on success only. */
+  gear?: GearId[];
   /** Detailed report (TASK 7b). Not kept in the saved run state (see reducer). */
   report?: PublicReport;
 }
@@ -117,6 +121,8 @@ export type RunLogEntry =
       paid?: number;
     }
   | { type: 'camp'; rest: boolean; medkitsUsed: number }
+  | { type: 'equip'; soldierId: number; itemId: ItemId; slot: ItemSlot; on: boolean }
+  | { type: 'gear'; itemId: GearId; from: 'mission' | 'cache' | 'camp' }
   | { type: 'cache'; picked: RewardKind }
   | { type: 'end'; outcome: 'won' | 'lost' | 'abandoned'; missionsCleared: number; fallenCount: number; seed: string };
 
@@ -140,7 +146,7 @@ export interface RunState {
   /** Last mission's result and earned reward, for the result screen (null otherwise). */
   lastResult: { result: MissionResult; reward: Reward | null; silent: boolean; fallen: number[] } | null;
   /** Camp: rest already taken at this camp; medkits used here (for the log). */
-  camp: { rested: boolean; medkitsUsed: number } | null;
+  camp: { rested: boolean; medkitsUsed: number; item?: GearId | null } | null;
   /** Roster snapshot taken at StartMission (for the log's start percentages and resume). */
   missionStart: { ammoPct: number; hpPct: number } | null;
 }
@@ -156,6 +162,8 @@ export type RunAction =
   | { type: 'CachePick'; option: RewardKind }
   | { type: 'Continue' }
   | { type: 'Abandon' }
+  | { type: 'Equip'; soldierId: number; slot: ItemSlot; index?: number; itemId: ItemId }
+  | { type: 'Unequip'; soldierId: number; slot: ItemSlot; index?: number }
   | { type: 'DevAddMedkits' }
   | { type: 'DevAddAmmo' }
   | { type: 'DevSkipToFinal' };

@@ -120,6 +120,7 @@ export function openContainer(world: World, unit: Unit, c: Container): void {
     }
     world.stash[id as ResourceId] += n;
   }
+  if (c.item) world.foundGear.push(c.item);
   reportLoot(world, c);
   pushEvent(world, 'Looted', { unitId: unit.id, containerId: c.id });
   if (c.intel) applyIntel(world, unit.id);

@@ -27,8 +27,9 @@ export const enRun = {
     ammo: (n: number) => `+${n} mags`,
     medkits: (n: number) => `+${n} medkit${n === 1 ? '' : 's'}`,
     survivor: (n: number) => `+${n} survivor${n === 1 ? '' : 's'}`,
+    item: (n: number) => `+${n} gear`,
   } satisfies Record<RewardKind, (n: number) => string>,
-  rewardNames: { ammo: 'Ammunition', medkits: 'Medkits', survivor: 'Survivor' } satisfies Record<RewardKind, string>,
+  rewardNames: { ammo: 'Ammunition', medkits: 'Medkits', survivor: 'Survivor', item: 'Gear' } satisfies Record<RewardKind, string>,
   map: {
     title: 'Route to evacuation',
     layer: (n: number) => `Layer ${n}`,
@@ -88,6 +89,7 @@ export const enRun = {
     rested: 'Rested',
     heal: (n: number) => `Medkit (${n})`,
     continue: 'Move on',
+    gear: (item: string) => `Quartermaster: ${item} added to the armory.`,
   },
   cache: {
     title: 'Supply cache',
@@ -154,7 +156,7 @@ export const enRun = {
       medkitsLeft: (n: number) => `${n} medkit${n === 1 ? '' : 's'} in reserve`,
     },
     cache: {
-      contents: { ammo: (n: number) => `${n} magazines, split by weapon`, medkits: (n: number) => `${n} medkit${n === 1 ? '' : 's'}`, survivor: () => 'A survivor joins at 70% HP' } as Record<string, (n: number) => string>,
+      contents: { ammo: (n: number) => `${n} magazines, split by weapon`, medkits: (n: number) => `${n} medkit${n === 1 ? '' : 's'}`, survivor: () => 'A survivor joins at 70% HP', item: () => 'One piece of gear for the armory' } as Record<string, (n: number) => string>,
       rosterFull: (max: number) => `No survivor bundle: the squad is at its limit of ${max}.`,
     },
   },
