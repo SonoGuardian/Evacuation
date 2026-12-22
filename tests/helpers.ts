@@ -1,3 +1,4 @@
+import { baseStats } from '../src/sim/stats';
 import { emptyResources } from '../src/data/resources';
 import { createReport } from '../src/sim/report';
 import { EMPTY_MISSION, FIRST_MISSION, type MissionConfig } from '../src/data/missions';
@@ -80,6 +81,7 @@ export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Un
     lastHitTick: null,
     lastShotTick: null,
     look: STARTING_SQUAD[0].look,
+    stats: baseStats(over.roleId ?? 'assault'),
     ...over,
   };
 }

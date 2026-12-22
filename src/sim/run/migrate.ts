@@ -2,6 +2,7 @@ import { RUN } from '../../data/run';
 import { MAX_UTILITY_SLOTS } from '../../data/ranks';
 import { generateLook } from '../look';
 import { emptyRecord } from './record';
+import { refreshMaxHp } from './roster';
 import { defaultEquipment, rollAttributes, rollBackground } from './soldierGen';
 import type { RunState, SoldierState } from './types';
 
@@ -32,7 +33,7 @@ function migrateSoldier(s: Partial<SoldierState> & Pick<SoldierState, 'id' | 'ro
   const equipment = s.equipment ?? defaultEquipment(s.role);
   const utility = [...equipment.utility];
   while (utility.length < MAX_UTILITY_SLOTS) utility.push(null);
-  return {
+  const out: SoldierState = {
     ...(s as SoldierState),
     look: s.look ?? generateLook(seed, s.id),
     attributes: s.attributes ?? rollAttributes(seed, s.id, s.role),
@@ -43,4 +44,5 @@ function migrateSoldier(s: Partial<SoldierState> & Pick<SoldierState, 'id' | 'ro
     record: s.record ?? { ...emptyRecord(), missions: s.missions ?? 0, kills: s.kills ?? 0 },
     background: s.background ?? rollBackground(seed, s.id, s.role),
   };
+  return s.attributes ? out : refreshMaxHp(out);
 }

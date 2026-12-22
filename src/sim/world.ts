@@ -9,6 +9,7 @@ import type { MissionConfig } from '../data/missions';
 import type { ObjectiveType } from '../data/objectives';
 import { getRole } from '../data/roles';
 import type { SoldierDef } from '../data/soldiers';
+import { baseStats, computeEffectiveStats } from './stats';
 import type { SoldierState } from './run/types';
 import { getWeapon } from '../data/weapons';
 import { type GridMap, nearestWalkableTiles } from './map';
@@ -126,20 +127,21 @@ export function createWorld(
   const units: Unit[] = squad.map((soldier, i) => {
     const role = getRole(soldier.roleId);
     const state = roster?.[i];
+    const stats = state ? computeEffectiveStats(state).stats : baseStats(soldier.roleId);
     return {
       id: state ? state.id : i + 1,
       soldierId: soldier.id,
       roleId: soldier.roleId,
-      hp: state ? state.hp : role.maxHp,
-      maxHp: state ? state.maxHp : role.maxHp,
+      hp: state ? Math.min(state.hp, stats.maxHp) : stats.maxHp,
+      maxHp: stats.maxHp,
       diedAt: null,
-      moveSpeed: role.moveSpeed,
+      moveSpeed: stats.moveSpeed,
       pos: tileCenter(spots[i] ?? map.spawn),
       path: [],
       moveTarget: null,
       stance: 'normal',
       weaponId: role.weaponId,
-      ammo: state ? state.ammo.loaded : getWeapon(role.weaponId).magazine,
+      ammo: state ? Math.min(state.ammo.loaded, stats.magazine) : stats.magazine,
       spareMags: state ? state.ammo.spare : getWeapon(role.weaponId).spareMagazines,
       kills: 0,
       reloadLeft: 0,
@@ -157,6 +159,7 @@ export function createWorld(
       lastHitTick: null,
       lastShotTick: null,
       look: soldier.look,
+      stats,
     };
   });
   const world: World = {

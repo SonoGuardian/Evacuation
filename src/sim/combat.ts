@@ -16,6 +16,10 @@ export interface HitContext {
   distance: number;
   targetInCover: boolean;
   shooterMoving: boolean;
+  /** Shooter's accuracy multiplier (TASK 11b; 1 = base). */
+  accuracyMul?: number;
+  /** Extra multiplier beyond the weapon's optimal range (scope). */
+  longRangeAccuracyMul?: number;
 }
 
 /** Accuracy multiplier from distance alone (the weapon's accuracy curve, see data/weapons.ts). */
@@ -31,7 +35,8 @@ export function rangeAccuracyFactor(weapon: WeaponDef, distance: number): number
 
 /** Chance (0..1) that one shot hits. */
 export function hitChance(weapon: WeaponDef, ctx: HitContext): number {
-  let chance = weapon.accuracy * rangeAccuracyFactor(weapon, ctx.distance);
+  let chance = weapon.accuracy * rangeAccuracyFactor(weapon, ctx.distance) * (ctx.accuracyMul ?? 1);
+  if (ctx.distance > weapon.optimalRange[1]) chance *= ctx.longRangeAccuracyMul ?? 1;
   if (ctx.targetInCover) chance *= COMBAT.coverHitMultiplier;
   if (ctx.shooterMoving) chance *= COMBAT.movingAccuracyMultiplier;
   return Math.min(COMBAT.maxHitChance, Math.max(COMBAT.minHitChance, chance));

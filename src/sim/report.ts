@@ -1,7 +1,6 @@
 import { createExploreReport, type ExploreReport } from './reportExplore';
 import { REPORT } from '../data/report';
 import { SIM_CONFIG } from '../data/sim';
-import { getWeapon } from '../data/weapons';
 import type { ZombieTypeId } from '../data/zombies';
 import type { Unit, Zombie } from './unit';
 import { isAlive } from './unit';
@@ -116,7 +115,7 @@ function structuredCloneJson<T>(v: T): T {
 const seconds = (tick: number) => Math.round((tick / SIM_CONFIG.ticksPerSecond) * 10) / 10;
 
 export function roundsOf(u: Unit): number {
-  return u.ammo + u.spareMags * getWeapon(u.weaponId).magazine;
+  return u.ammo + u.spareMags * u.stats.magazine;
 }
 
 export function createReport(units: readonly Unit[]): MissionReport {

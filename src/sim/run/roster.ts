@@ -4,6 +4,7 @@ import { STARTING_SQUAD } from '../../data/soldiers';
 import { type Resources, ammoResource } from '../../data/resources';
 import { WEAPONS, type WeaponId, getWeapon } from '../../data/weapons';
 import { generateLook } from '../look';
+import { computeEffectiveStats } from '../stats';
 import { pick } from './seed';
 import { newSoldierFields } from './soldierGen';
 import type { RunState, SoldierState } from './types';
@@ -20,7 +21,7 @@ export function startingRoster(runSeed = 'start'): SoldierState[] {
   return STARTING_SQUAD.map((def, i) => {
     const role = getRole(def.roleId);
     const weapon = getWeapon(role.weaponId);
-    return {
+    return fullHealth({
       id: i + 1,
       name: `${def.firstName} ${def.lastName}`,
       callsign: def.callsign,
@@ -32,8 +33,24 @@ export function startingRoster(runSeed = 'start'): SoldierState[] {
       missions: 0,
       look: def.look,
       ...newSoldierFields(runSeed, i + 1, def.roleId),
-    };
+    });
   });
+}
+
+/** Max HP from effective stats (attributes, rank, traits, gear); HP to full. */
+function fullHealth(s: SoldierState): SoldierState {
+  const maxHp = computeEffectiveStats(s).stats.maxHp;
+  return { ...s, maxHp, hp: maxHp };
+}
+
+/**
+ * Recompute max HP after something changed it (promotion, armour, TASK 11). Damage taken is kept:
+ * HP moves by the same amount as max HP, never below 1 or above the new max.
+ */
+export function refreshMaxHp(s: SoldierState): SoldierState {
+  const maxHp = computeEffectiveStats(s).stats.maxHp;
+  if (maxHp === s.maxHp) return s;
+  return { ...s, maxHp, hp: Math.max(1, Math.min(maxHp, s.hp + maxHp - s.maxHp)) };
 }
 
 
@@ -43,21 +60,22 @@ export function makeSurvivor(run: RunState, ...seedParts: readonly (string | num
   const role = pick(roles, run.seed, 'survivor-role', ...seedParts);
   const taken = new Set([...run.roster, ...run.fallen.map((f) => f.soldier)].map((s) => s.callsign));
   const free = SURVIVOR_NAMES.callsigns.filter((c) => !taken.has(c));
-  const maxHp = getRole(role).maxHp;
   const id = nextSoldierId(run);
-  return {
+  const base: SoldierState = {
     id,
     name: `${pick(SURVIVOR_NAMES.first, run.seed, 'survivor-first', ...seedParts)} ${pick(SURVIVOR_NAMES.last, run.seed, 'survivor-last', ...seedParts)}`,
     callsign: pick(free.length > 0 ? free : SURVIVOR_NAMES.callsigns, run.seed, 'survivor-callsign', ...seedParts),
     role,
-    hp: Math.round(maxHp * RUN.survivorHpPct),
-    maxHp,
+    hp: 0,
+    maxHp: 0,
     ammo: { loaded: 0, spare: 0 },
     kills: 0,
     missions: 0,
     look: generateLook(run.seed, id, true),
     ...newSoldierFields(run.seed, id, role),
   };
+  const maxHp = computeEffectiveStats(base).stats.maxHp;
+  return { ...base, maxHp, hp: Math.round(maxHp * RUN.survivorHpPct) };
 }
 
 export function nextSoldierId(run: RunState): number {

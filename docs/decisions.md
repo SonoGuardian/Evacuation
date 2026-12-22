@@ -804,3 +804,16 @@ Summary of the main choices (details per step below):
 - `equipment.utility` always has the maximum number of slots (2), with null for empty or locked slots;
   rank gates decide which can be filled (11c). Backgrounds are flavour only, and recruits prefer one that
   fits their role.
+
+### 11b: stats pipeline
+- `computeEffectiveStats` (`src/sim/stats.ts`) returns the stats and the list of modifier sources (for
+  the sheet). The world stores them on each unit (`unit.stats`), and every sim path that used role or
+  weapon numbers now reads them: sight, engage range, accuracy, reload, magazine, damage, damage taken,
+  footstep noise, wake radius, shot noise, medkit time. With default inputs every multiplier is exactly
+  1 and every addition 0, so single missions and default soldiers replay identically (tested).
+- `SoldierState.maxHp` is the effective max HP. It is set when a soldier joins and recomputed with
+  `refreshMaxHp` when rank or gear changes; damage taken is kept.
+- **Perception's "idle-zombie detection" part** is computed (`detectMul`) but not used by the sim:
+  soldiers already see every zombie in sight range, idle or not, so there is no separate spotting reach
+  to scale. Perception therefore improves sight (+3% per point) for now.
+- Clamp ranges are in `STAT_LIMITS`; zombie damage is rounded after the armour multiplier.

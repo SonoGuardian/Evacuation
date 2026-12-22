@@ -22,7 +22,7 @@ export function stepSoldierMovement(world: World, unit: Unit, dt: number): void 
   }
   unit.stepTimer = tickDown(unit.stepTimer, dt);
   if (unit.stepTimer === 0) {
-    emitNoise(world, unit.pos, getGait(unit.gait).stepNoiseRadius, 'step');
+    emitNoise(world, unit.pos, getGait(unit.gait).stepNoiseRadius * unit.stats.stepNoiseMul, 'step');
     unit.stepTimer = NOISE.stepNoiseIntervalSeconds;
   }
   stepMovement(unit, dt, unitSpeed(unit));
