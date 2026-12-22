@@ -151,7 +151,7 @@ export function createWorld(
       cooldown: 0,
       targetId: null,
       focusTargetId: null,
-      fireMode: DEFAULT_FIRE_MODE,
+      fireMode: state?.fireMode ?? DEFAULT_FIRE_MODE,
       gait: 'walk',
       stepTimer: 0,
       orderSpeedFactor: 1,

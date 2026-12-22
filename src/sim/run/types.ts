@@ -3,6 +3,7 @@ import type { BackgroundId } from '../../data/backgrounds';
 import type { GearId, ItemId, ItemSlot } from '../../data/items';
 import type { TraitId } from '../../data/traits';
 import type { ServiceRecord } from './record';
+import type { FireMode } from '../../data/fireModes';
 import type { XpAward } from './xp';
 import type { PublicReport } from '../report';
 import type { SoldierLook } from '../../data/units/looks';
@@ -33,6 +34,8 @@ export interface SoldierState {
   equipment: Equipment;
   record: ServiceRecord;
   background: BackgroundId;
+  /** Personal fire mode at mission start (TASK 11e); absent = the game default. */
+  fireMode?: FireMode;
 }
 
 /** What a soldier carries (TASK 11c). `utility` always has RANKS' max utility slots, null = empty. */
@@ -166,6 +169,7 @@ export type RunAction =
   | { type: 'Abandon' }
   | { type: 'Equip'; soldierId: number; slot: ItemSlot; index?: number; itemId: ItemId }
   | { type: 'Unequip'; soldierId: number; slot: ItemSlot; index?: number }
+  | { type: 'SetFireMode'; soldierId: number; mode: FireMode }
   | { type: 'DevAddMedkits' }
   | { type: 'DevAddAmmo' }
   | { type: 'DevSkipToFinal' };

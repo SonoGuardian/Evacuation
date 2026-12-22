@@ -1,4 +1,5 @@
 import { applyRunAction, createRun } from '../../sim/run/reducer';
+import { refreshMaxHp } from '../../sim/run/roster';
 import type { RunNodeKind } from '../../data/run';
 import type { MissionResult, RunState } from '../../sim/run/types';
 
@@ -88,3 +89,11 @@ export const RUN_FIXTURES = {
 } satisfies Record<string, () => RunState>;
 
 export type RunFixture = keyof typeof RUN_FIXTURES;
+
+/** A run whose first soldier is rank 3 with armour and a suppressor, and an armory to equip from (sheet preview). */
+export function veteranRun(run: RunState): RunState {
+  const roster = run.roster.map((s, i) =>
+    i === 0 ? refreshMaxHp({ ...s, rank: 3, xp: 20, traits: ['steadyHands' as const], equipment: { ...s.equipment, armor: 'vest-light' as const, utility: ['suppressor' as const, null] } }) : s,
+  );
+  return { ...run, roster, armory: ['scope', 'ext-mag', 'field-bandage', 'vest-heavy', 'scope'] };
+}

@@ -41,6 +41,8 @@ const PATHS = {
   reload: `<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" ${P}/>`,
   noise: `<path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" ${P}/>`,
   zombie: `<circle cx="12" cy="7" r="4" ${P}/><path d="M5 21l3-7h8l3 7M8 14l-4-2" ${P}/>`,
+  lock: `<rect x="5" y="11" width="14" height="10" rx="2" ${P}/><path d="M8 11V8a4 4 0 0 1 8 0v3" ${P}/>`,
+  info: `<circle cx="12" cy="12" r="9" ${P}/><path d="M12 11v6M12 7.5v.5" ${P}/>`,
   chevron: `<path d="M9 5l7 7-7 7" ${P}/>`,
   more: `<circle cx="5" cy="12" r="2" ${F}/><circle cx="12" cy="12" r="2" ${F}/><circle cx="19" cy="12" r="2" ${F}/>`,
   map: `<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" ${P}/><path d="M9 3v15M15 6v15" ${P}/>`,

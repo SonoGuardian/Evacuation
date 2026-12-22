@@ -1,0 +1,55 @@
+/* Character sheet (TASK 11e). Phone: one column bottom sheet. Desktop: side panel, two columns. */
+.soldier-sheet { display: flex; flex-direction: column; gap: var(--s-3); }
+.sheet-nav { display: flex; gap: var(--s-2); align-items: center; }
+.sheet-nav .ui-btn--icon { min-width: 44px; min-height: 44px; }
+.sheet-header { display: flex; flex-direction: column; gap: var(--s-2); }
+.sheet-identity { display: flex; gap: var(--s-3); align-items: center; }
+.sheet-portrait { border-radius: var(--r-2); border: 1px solid var(--border-strong); flex: none; }
+.sheet-names { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sheet-callsign { font-size: var(--fs-title); }
+.sheet-rank { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); }
+.sheet-rank .xp-bar { flex-basis: 100%; height: 4px; }
+.sheet-chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.sheet-chips .ui-chip { min-height: 32px; }
+.sheet-tab { display: flex; flex-direction: column; gap: var(--s-2); }
+.sheet-tab p { margin: 0; }
+.sheet-segment { display: flex; gap: var(--s-1); flex-wrap: wrap; }
+.sheet-background { line-height: 1.45; color: var(--text-secondary); }
+.sheet-attrs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.sheet-attr__line { font-size: var(--fs-small); }
+.sheet-attr__bar { height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; margin-top: 3px; }
+.sheet-attr__fill { height: 100%; background: var(--text-secondary); }
+.sheet-derived { font-size: var(--fs-small); }
+.sheet-final--better { color: #9fbf86; }
+.sheet-final--worse { color: #d08a6a; }
+.sheet-sign { font-size: 0.8em; }
+.sheet-next-rank { color: var(--accent); }
+.sheet-slots { display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.sheet-slot { display: flex; flex-direction: column; gap: 2px; padding: var(--s-2); border: 1px solid var(--border); border-radius: var(--r-2); font-size: var(--fs-small); }
+.sheet-slot--locked { opacity: 0.7; border-style: dashed; }
+.sheet-slot__label { font-size: var(--fs-caption); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+.sheet-slot__lock { display: inline-flex; gap: 4px; align-items: center; color: var(--text-secondary); font-size: var(--fs-small); }
+.sheet-slot__lock .icon { width: 14px; height: 14px; }
+.sheet-weapon-line { color: var(--text-secondary); }
+.sheet-armory-item { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-2) 0; border-top: 1px solid var(--border); font-size: var(--fs-small); }
+.sheet-armory-item .ui-btn { align-self: flex-start; }
+.sheet-compare { margin: 0; padding: 0; list-style: none; }
+.sheet-timeline { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--fs-small); }
+.sheet-event { display: grid; grid-template-columns: 3.5em 1fr; gap: var(--s-2); }
+.sheet-event__when { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.sheet-event--promoted { color: var(--accent); }
+.sheet-event--fell { color: #d08a6a; }
+.sheet-link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+.sheet-link:focus-visible { outline: 2px solid var(--accent-strong); }
+.sheet-link strong, .me-soldier.sheet-link b { text-decoration: underline dotted; text-underline-offset: 3px; }
+.run-soldier-info-btn { min-width: 44px; min-height: 44px; align-self: center; }
+.fallen-name { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; min-height: 44px; }
+@media (min-width: 900px) and (min-height: 480px) {
+  .ui-sheet-backdrop:has(.ui-sheet--soldier) { justify-content: flex-end; align-items: stretch; }
+  .ui-sheet.ui-sheet--soldier { width: min(860px, 70vw); max-height: none; height: 100dvh; border-radius: 0; border-right: 0; }
+  .soldier-sheet { display: grid; grid-template-columns: 240px 1fr; grid-template-rows: auto 1fr; column-gap: var(--s-4); }
+  .soldier-sheet > .sheet-nav { grid-column: 1; }
+  .soldier-sheet > .sheet-header { grid-column: 1; grid-row: 2; align-self: start; }
+  .soldier-sheet > .ui-tabs { grid-column: 2; grid-row: 1 / span 2; }
+  .sheet-identity { flex-direction: column; align-items: flex-start; }
+}

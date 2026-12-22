@@ -85,6 +85,7 @@ export const enHelp = {
     search: { action: 'Search a container', desktop: 'Right click it, or R next to it', touch: 'Tap it, or the Search button next to it' },
     minimap: { action: 'Minimap', desktop: 'Click to move the view there', touch: 'Map button to show or hide; tap to move the view' },
     inspect: { action: 'Inspect what is on a tile', desktop: 'Hover it, or I', touch: 'Press and hold' },
+    sheet: { action: 'Character sheet', desktop: 'U (selected soldier), or the i button on the run screens', touch: 'Hold a squad card, or the i button on the run screens' },
     legend: { action: 'Map legend', desktop: 'Legend button by the minimap, or Help', touch: 'Legend button by the minimap, or Help' },
   } satisfies Record<ControlDef['id'], { action: string; desktop: string; touch: string }>,
   shortcuts: { title: 'Keyboard shortcuts' },

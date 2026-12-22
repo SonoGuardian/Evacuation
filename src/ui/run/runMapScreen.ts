@@ -18,7 +18,7 @@ import { Hints } from '../hints';
  */
 export function runMapScreen(run: RunState, prev: RunState | null, dispatch: RunDispatch, onMenu: () => void): HTMLElement {
   const U = t.run.ui;
-  const layout = runLayout(run, prev);
+  const layout = runLayout(run, prev, undefined, dispatch);
   const chosen = new Set(run.log.flatMap((e) => (e.type === 'node' ? [e.nodeId] : [])));
   const outcomes = new Map<string, 'success' | 'failed'>();
   let lastNode = '';

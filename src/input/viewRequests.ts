@@ -4,6 +4,8 @@ import type { TilePos, Vec2 } from '../sim/types';
 export class ViewRequests {
   /** Center the camera on this tile-unit point on the next frame, then clear. */
   centerOn: Vec2 | null = null;
+  /** Open the character sheet for this unit (U key, long-press on a squad card), then clear. */
+  sheetFor: number | null = null;
   /** A short notice for the UI to show (e.g. "Order cancelled"), then clear. */
   notice: string | null = null;
   /** A move order was just given to this tile: the renderer shows a ping there, then clears. */

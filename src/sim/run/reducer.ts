@@ -96,6 +96,9 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
       const next = unequip(run, action.soldierId, action.slot, action.index ?? 0);
       return next === run || !itemId ? run : addLog(next, { type: 'equip', soldierId: action.soldierId, itemId, slot: action.slot, on: false });
     }
+    case 'SetFireMode':
+      if (over || !run.roster.some((s) => s.id === action.soldierId)) return run;
+      return { ...run, roster: run.roster.map((s) => (s.id === action.soldierId ? { ...s, fireMode: action.mode } : s)) };
     case 'DevAddMedkits':
       return over ? run : { ...run, reserve: { ...run.reserve, medkit: run.reserve.medkit + 3 } };
     case 'DevAddAmmo': {

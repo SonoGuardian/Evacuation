@@ -7,17 +7,18 @@ import { chip } from '../components/card';
 import { rankChevrons, xpBar } from '../components/rank';
 import { cssColor, el } from '../dom';
 import { icon } from '../theme/icons';
+import { type SheetDispatch, openRunSheet } from './runSheet';
 import { nodeName, shownResources, squadChanges } from '../viewmodels/runVM';
 
 export type SoldierExtra = (s: SoldierState) => HTMLElement | null;
 
 /** Full squad panel: soldiers (HP, ammo, kills), reserve, and the fallen. Changes since `prev` flash briefly. */
-export function squadPanel(run: RunState, prev: RunState | null = null, extra?: SoldierExtra): HTMLElement {
+export function squadPanel(run: RunState, prev: RunState | null = null, extra?: SoldierExtra, dispatch?: SheetDispatch): HTMLElement {
   const changes = squadChanges(prev, run);
   const panel = el('section', 'run-squad');
   panel.setAttribute('aria-label', t.run.squad.title);
   panel.append(el('h3', 'ui-section-title', t.run.squad.title));
-  for (const s of run.roster) panel.append(soldierRow(s, changes.soldiers[s.id] ?? [], extra?.(s) ?? null));
+  for (const s of run.roster) panel.append(soldierRow(s, changes.soldiers[s.id] ?? [], extra?.(s) ?? null, () => openRunSheet(run, dispatch ?? null, s.id)));
   const reserve = el('div', 'run-reserve');
   reserve.append(el('strong', '', t.run.squad.reserve));
   for (const r of shownResources(run)) reserve.append(chip(t.run.squad.resource(t.resources[r.id].short, run.reserve[r.id]), r.icon));
@@ -27,8 +28,10 @@ export function squadPanel(run: RunState, prev: RunState | null = null, extra?: 
     const fallen = el('div', 'run-fallen');
     fallen.append(el('strong', '', t.run.squad.fallen));
     for (const f of run.fallen) {
-      const line = el('span', 'fallen-name');
+      const line = el('button', 'fallen-name');
+      line.type = 'button';
       line.append(icon('kia'), document.createTextNode(`${f.soldier.callsign}, ${nodeName(run, f.nodeId)}`));
+      line.addEventListener('click', () => openRunSheet(run, null, f.soldier.id, true));
       fallen.append(line);
     }
     panel.append(fallen);
@@ -36,7 +39,7 @@ export function squadPanel(run: RunState, prev: RunState | null = null, extra?: 
   return panel;
 }
 
-function soldierRow(s: SoldierState, changes: readonly string[], extra: HTMLElement | null): HTMLElement {
+function soldierRow(s: SoldierState, changes: readonly string[], extra: HTMLElement | null, open: () => void): HTMLElement {
   const row = el('div', 'run-soldier');
   row.style.setProperty('--role', cssColor(roleColor(s.role)));
   const badge = el('span', 'squad-badge', t.roles[s.role].letter);
@@ -49,7 +52,12 @@ function soldierRow(s: SoldierState, changes: readonly string[], extra: HTMLElem
   const stats = el('div', 'run-soldier-stats');
   stats.append(el('span', 'num', t.run.squad.ammo(s.ammo.loaded, s.ammo.spare)), el('span', 'muted num', t.run.squad.kills(s.kills)));
   info.append(head, bar('hp', s.hp, s.maxHp), xpBar(s), stats);
-  row.append(badge, info);
+  const info2 = el('button', 'ui-btn ui-btn--icon run-soldier-info-btn');
+  info2.type = 'button';
+  info2.setAttribute('aria-label', t.soldier.sheet.openSheet(s.callsign));
+  info2.append(icon('info'));
+  info2.addEventListener('click', open);
+  row.append(badge, info, info2);
   if (extra) row.append(extra);
   return row;
 }

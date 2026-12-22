@@ -4,6 +4,8 @@ import { toast } from '../components/toast';
 import { campScreen, cacheScreen, resultScreen } from '../run/phaseScreens';
 import { runEndScreen } from '../run/runEndScreen';
 import { runMapScreen } from '../run/runMapScreen';
+import { openRunSheet } from '../run/runSheet';
+import { veteranRun } from './runFixtures';
 import { RUN_FIXTURES } from './runFixtures';
 import { MISSION_FIXTURES, type MissionFixture } from './missionFixtures';
 import { missionEndScreen } from '../missionEnd/missionEndScreen';
@@ -65,6 +67,15 @@ export const PREVIEW_SCREENS: Record<string, Render> = {
   result: runScreen((run) => resultScreen(run, null, dispatch), 'result'),
   camp: runScreen((run) => campScreen(run, null, dispatch), 'camp'),
   cache: runScreen((run) => cacheScreen(run, null, dispatch), 'cache'),
+  /** Character sheet over the run map: `fixture=veteran` (rank 3, gear, armory) or `memorial`. */
+  sheet: (root, fixture) => {
+    const base = fixture === 'memorial' ? RUN_FIXTURES['runEnd-won']() : RUN_FIXTURES.runMap();
+    const run = fixture === 'veteran' ? veteranRun(base) : base;
+    root.replaceChildren(runMapScreen(run, null, dispatch, noop('menu')));
+    const id = fixture === 'memorial' ? run.fallen[0]?.soldier.id : run.roster[0].id;
+    if (id !== undefined) openRunSheet(run, (a) => dispatch(a), id, fixture === 'memorial');
+    return true;
+  },
   runEnd: (root, fixture) => {
     const run = fixture === 'lost' ? RUN_FIXTURES['runEnd-lost']() : RUN_FIXTURES['runEnd-won']();
     root.replaceChildren(runEndScreen(run, { newRun: noop('new run'), sameSeed: noop('same seed'), menu: noop('menu') }));

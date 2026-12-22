@@ -43,13 +43,18 @@ export function awards(vm: MissionEndVM): HTMLElement | null {
   return row;
 }
 
-export function squad(rows: readonly SquadRowVM[]): HTMLElement {
+export function squad(rows: readonly SquadRowVM[], onOpen?: (id: number) => void): HTMLElement {
   const sec = document.createElement('section');
   sec.className = 'me-squad';
   sec.append(sectionTitle(R.squad.title));
   const name = (s: SquadRowVM) => {
-    const d = document.createElement('span');
-    d.className = `me-soldier${s.alive ? '' : ' me-soldier--kia'}`;
+    const d = document.createElement(onOpen ? 'button' : 'span');
+    d.className = `me-soldier${s.alive ? '' : ' me-soldier--kia'}${onOpen ? ' sheet-link' : ''}`;
+    if (d instanceof HTMLButtonElement) {
+      d.type = 'button';
+      d.setAttribute('aria-label', t.soldier.sheet.openSheet(s.callsign));
+      d.addEventListener('click', () => onOpen?.(s.id));
+    }
     if (!s.alive) d.append(icon('kia'));
     const b = document.createElement('b');
     b.textContent = s.callsign;

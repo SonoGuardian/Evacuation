@@ -854,3 +854,23 @@ Summary of the main choices (details per step below):
   streak (5+ in a mission), wounded (25%+ of max HP taken), close call (alive at <= 10% HP), carried the
   objective item out, silent mission, promoted, fell (cause and mission second from the report).
 - At most 30 events; when full, the oldest go but the joined/recruited line stays.
+
+### 11e: character sheet
+- One sheet component (`src/ui/sheets/soldierSheet.ts`) for all entry points: the i button on run-screen
+  squad rows (map, briefing, camp, cache, result), the fallen list, mission end squad names (run mode),
+  the run end roster and memorial, and in a mission U (selected soldier, else the first alive) or
+  holding a squad card for 0.5 s. Single missions have no run, so the in-mission sheet shows a default
+  soldier (rank 0, base attributes) built from the unit.
+- Mission end squad names open the sheet only in run mode (single-mission end screens have no soldier
+  records to show).
+- The sheet keeps its own copy of the run and advances it with the same pure reducer as the screen
+  behind, so Equip / Unequip / fire mode update both.
+- In a mission the sheet is a snapshot taken when it opens (it does not live-update HP). It never pauses
+  on its own; it has a Pause button and Select / Center camera quick actions. Fire mode is changed with
+  the HUD's Fire button there; the sheet's fire mode buttons set the soldier's personal default for the
+  next missions (new `SetFireMode` run action, used at mission start).
+- Desktop (900 px+): a right-side panel, identity left and tabs right. Phones: the usual bottom sheet,
+  one column. Better/worse uses ▲/▼ plus the words, not colour alone.
+- Portrait: a front-facing bust painted on a canvas from SoldierLook (skin, hair, headgear, uniform,
+  patch colour), darkened for the fallen.
+- Hotkey U was free (I = inspect, E = heal).

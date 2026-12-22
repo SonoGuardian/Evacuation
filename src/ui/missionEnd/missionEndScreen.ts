@@ -3,6 +3,7 @@ import { disclosure } from '../components/card';
 import { uiButton } from '../components/button';
 import { toast } from '../components/toast';
 import { copyText } from '../run/runStore';
+import { openRunSheet } from '../run/runSheet';
 import { buildMissionEnd, summaryText } from '../viewmodels/missionReport';
 import type { MissionEndInput } from '../viewmodels/missionInput';
 import { mapRecap } from './mapRecap';
@@ -43,7 +44,8 @@ export function missionEndScreen(input: MissionEndInput, actions: MissionEndActi
   left.append(verdict(vm), tiles(vm.tiles));
   const aw = awards(vm);
   if (aw) left.append(aw);
-  left.append(squad(vm.squad));
+  const run = input.run?.after;
+  left.append(squad(vm.squad, run ? (id) => openRunSheet(run, null, id, run.fallen.some((f) => f.soldier.id === id)) : undefined));
 
   const ins = insights(vm.insights);
   if (vm.tone === 'failed' && ins) right.append(ins);

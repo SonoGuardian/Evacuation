@@ -38,6 +38,9 @@ const ICONS: Record<CardIcon, IconName> = {
  * selected outline + check, KIA greyed with a cross. Tap = select (Shift adds); a second tap on
  * an already selected card centers the camera on that soldier.
  */
+/** Hold a squad card this long to open the character sheet. */
+const LONG_PRESS_MS = 500;
+
 export class SquadList {
   readonly root = el('div', 'squad-list');
   private readonly cards = new Map<number, Card>();
@@ -89,7 +92,24 @@ export class SquadList {
       status,
     );
     root.addEventListener('pointerdown', (e) => e.preventDefault());
+    // Long-press opens the character sheet (TASK 11e) and swallows the click that follows.
+    let pressTimer = 0;
+    let longPressed = false;
+    root.addEventListener('pointerdown', () => {
+      longPressed = false;
+      window.clearTimeout(pressTimer);
+      pressTimer = window.setTimeout(() => {
+        longPressed = true;
+        this.view.sheetFor = u.id;
+      }, LONG_PRESS_MS);
+    });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel'] as const) root.addEventListener(ev, () => window.clearTimeout(pressTimer));
+    root.setAttribute('aria-description', t.soldier.sheet.hint);
     root.addEventListener('click', (e) => {
+      if (longPressed) {
+        longPressed = false;
+        return;
+      }
       if (e.shiftKey) this.selection.toggle(u.id);
       else if (this.selection.has(u.id) && this.selection.selected.size === 1) this.view.centerOn = { ...u.pos };
       else this.selection.set([u.id]);

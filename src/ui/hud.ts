@@ -1,3 +1,4 @@
+import { openMissionSheet } from './sheets/missionSheet';
 import { resourceList } from './resourceText';
 import { nextReinforcementIn } from '../sim/pressure';
 import { formatTime } from './format/time';
@@ -141,6 +142,18 @@ export class Hud {
     this.commands.update();
     this.devMenu.update();
     this.watchEvents();
+    if (this.view.sheetFor !== null) {
+      if (!sheetOpen()) {
+        openMissionSheet(c, this.actions.run, this.view.sheetFor, {
+          select: (id) => this.selection.set([id]),
+          center: (id) => {
+            const u = c.world.units.find((x) => x.id === id);
+            if (u) this.view.centerOn = { ...u.pos };
+          },
+        });
+      }
+      this.view.sheetFor = null;
+    }
     if (this.view.notice) {
       toast(this.view.notice);
       this.view.notice = null;

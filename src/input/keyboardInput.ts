@@ -62,6 +62,11 @@ export class KeyboardInput {
       case 'KeyI':
         this.inspect();
         return;
+      case 'KeyU': {
+        const id = [...selection.selected][0] ?? controller.world.units.find(isAlive)?.id ?? null;
+        this.ctx.view.sheetFor = id;
+        return;
+      }
       case 'Escape':
         this.ctx.view.inspect = null;
         selection.clear();

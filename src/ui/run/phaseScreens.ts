@@ -16,7 +16,7 @@ import { REWARD_ICONS, rewardContents, rewardName, rewardText } from './rewardTe
 
 /** Short result screen: only shown when a saved run is resumed right after a mission. */
 export function resultScreen(run: RunState, prev: RunState | null, dispatch: RunDispatch): HTMLElement {
-  const layout = runLayout(run, prev);
+  const layout = runLayout(run, prev, undefined, dispatch);
   layout.main.append(el('h2', 'run-title', t.run.result.title));
   const last = run.lastResult;
   if (last) {
@@ -51,7 +51,7 @@ export function campScreen(run: RunState, prev: RunState | null, dispatch: RunDi
     });
     return b.el;
   };
-  const layout = runLayout(run, prev);
+  const layout = runLayout(run, prev, undefined, dispatch);
   layout.main.append(el('h2', 'run-title', t.run.camp.title), el('p', 'run-note', t.run.map.campText));
   const rest = el('div', 'run-card');
   const rested = !!run.camp?.rested;
@@ -77,7 +77,7 @@ export function campScreen(run: RunState, prev: RunState | null, dispatch: RunDi
 
 /** Cache: pick one bundle; the survivor bundle is missing (and explained) when the squad is full. */
 export function cacheScreen(run: RunState, prev: RunState | null, dispatch: RunDispatch): HTMLElement {
-  const layout = runLayout(run, prev);
+  const layout = runLayout(run, prev, undefined, dispatch);
   const node = currentNode(run);
   layout.main.append(el('h2', 'run-title', t.run.cache.title), el('p', 'run-note', t.run.map.cacheText));
   const cards = el('div', 'run-cache');
