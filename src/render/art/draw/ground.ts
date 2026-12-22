@@ -16,7 +16,7 @@ export const GROUND_COLORS = {
 
 function asphalt(c: Ctx, p: PaintParams, base: number): void {
   const next = rng(p.seed);
-  rect(c, 0, 0, U, U, shade(base, (p.variant - 1.5) * 0.025));
+  rect(c, 0, 0, U, U, shade(base, (p.variant - 1.5) * 0.008)); // variants differ in detail, barely in tone (no checkerboard)
   speckle(c, U, U, next, shade(base, 0.18), 26, 0.5);
   speckle(c, U, U, next, shade(base, -0.3), 22, 0.5);
 }
@@ -30,7 +30,7 @@ const alley: Drawer = (c, p) => {
 };
 
 const sidewalk: Drawer = (c, p) => {
-  const base = shade(GROUND_COLORS.sidewalk, (p.variant - 1.5) * 0.02);
+  const base = shade(GROUND_COLORS.sidewalk, (p.variant - 1.5) * 0.01);
   rect(c, 0, 0, U, U, base);
   // Paving slabs: 2 x 2 per tile with dark joints and a light upper-left edge.
   for (const [x, y] of [[0, 0], [16, 0], [0, 16], [16, 16]]) {
@@ -51,7 +51,7 @@ const lot: Drawer = (c, p) => {
 
 const grass: Drawer = (c, p) => {
   const next = rng(p.seed);
-  rect(c, 0, 0, U, U, shade(GROUND_COLORS.grass, (p.variant - 1) * 0.04));
+  rect(c, 0, 0, U, U, shade(GROUND_COLORS.grass, (p.variant - 1) * 0.015));
   for (let i = 0; i < 46; i++) {
     const x = next() * U;
     const y = next() * U;

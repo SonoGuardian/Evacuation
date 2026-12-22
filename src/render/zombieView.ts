@@ -4,6 +4,7 @@ import { type Zombie, isAlive } from '../sim/unit';
 import { RENDER_CONFIG } from './config';
 import { tileToWorld } from './coords';
 import { PALETTE, ZOMBIE_STYLES } from './palette';
+import { LAYER } from './art/layers';
 
 const T = RENDER_CONFIG.tileSize;
 
@@ -13,8 +14,8 @@ export class ZombieView {
   private readonly corpses: Phaser.GameObjects.Graphics;
 
   constructor(scene: Phaser.Scene) {
-    this.corpses = scene.add.graphics().setDepth(5);
-    this.bodies = scene.add.graphics().setDepth(18);
+    this.corpses = scene.add.graphics().setDepth(LAYER.stains);
+    this.bodies = scene.add.graphics().setDepth(LAYER.units);
   }
 
   draw(zombies: readonly Zombie[], visible: ReadonlySet<number>): void {

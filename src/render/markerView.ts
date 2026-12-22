@@ -8,6 +8,7 @@ import { type World, findZombie } from '../sim/world';
 import { RENDER_CONFIG } from './config';
 import { tileToWorld } from './coords';
 import { PALETTE } from './palette';
+import { LAYER } from './art/layers';
 
 const T = RENDER_CONFIG.tileSize;
 
@@ -23,7 +24,7 @@ export class MarkerView {
   private readonly g: Phaser.GameObjects.Graphics;
 
   constructor(scene: Phaser.Scene) {
-    this.g = scene.add.graphics().setDepth(10);
+    this.g = scene.add.graphics().setDepth(LAYER.overlays);
   }
 
   draw(

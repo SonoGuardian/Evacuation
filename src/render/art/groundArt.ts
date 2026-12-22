@@ -70,7 +70,8 @@ export function groundArt(map: GridMap, seed: number): { ground: Stamp[]; decals
         for (const side of SIDES) if (street(x + side.dx, y + side.dy)) decals.push(stamp('decal.curb', x, y, { rot: side.rot }));
         continue;
       }
-      const grass = treeTiles.has(i) || unit(x >> 2, y >> 2, seed, 5) < VISUALS.grassShare;
+      // Low-frequency cells with a ragged edge (per-tile jitter), so lawns are patches, not squares.
+      const grass = treeTiles.has(i) || unit(x >> 2, y >> 2, seed, 5) + (unit(x, y, seed, 6) - 0.5) * 0.4 < VISUALS.grassShare;
       ground.push(stamp(grass ? 'ground.grass' : 'ground.lot', x, y, { variant: v(3, 1) }));
       if (!grass && unit(x, y, seed, 13) < VISUALS.decalChance) decals.push(stamp(v(2, 14) ? 'decal.debris' : 'decal.crack', x, y, { variant: v(2, 15) }));
     }

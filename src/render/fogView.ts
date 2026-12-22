@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { GridMap } from '../sim/map';
 import { RENDER_CONFIG } from './config';
 import { PALETTE } from './palette';
+import { LAYER } from './art/layers';
 
 const T = RENDER_CONFIG.tileSize;
 
@@ -16,8 +17,8 @@ export class FogView {
   private lastMemory = -1;
 
   constructor(scene: Phaser.Scene) {
-    this.dim = scene.add.graphics().setDepth(12);
-    this.black = scene.add.graphics().setDepth(16);
+    this.dim = scene.add.graphics().setDepth(LAYER.fogDim);
+    this.black = scene.add.graphics().setDepth(LAYER.fog);
   }
 
   draw(map: GridMap, visible: Uint8Array, seen: Uint8Array, memoryVersion: number): void {

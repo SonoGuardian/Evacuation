@@ -4,6 +4,7 @@ import type { Container } from '../sim/containers';
 import { isAlive, type Unit } from '../sim/unit';
 import { RENDER_CONFIG } from './config';
 import { PALETTE } from './palette';
+import { LAYER } from './art/layers';
 
 const T = RENDER_CONFIG.tileSize;
 
@@ -27,8 +28,8 @@ export class ContainerView {
   private key = '';
 
   constructor(scene: Phaser.Scene) {
-    this.g = scene.add.graphics().setDepth(11);
-    this.progress = scene.add.graphics().setDepth(31);
+    this.g = scene.add.graphics().setDepth(LAYER.containers);
+    this.progress = scene.add.graphics().setDepth(LAYER.overlays);
   }
 
   draw(containers: readonly Container[], units: readonly Unit[], searchSeconds: (c: Container) => number): void {

@@ -11,6 +11,7 @@ import { DISPLAY_PREFS } from './displayPrefs';
 import { edgeArrow } from './edgeMath';
 import type { Ghost } from './ghosts';
 import { PALETTE } from './palette';
+import { LAYER } from './art/layers';
 
 /** Screen-pixel sizes (divided by zoom when drawn in world space). */
 const MARGIN = 22;
@@ -32,7 +33,7 @@ export class GuideView {
   private readonly pings: Ping[] = [];
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.g = scene.add.graphics().setDepth(40);
+    this.g = scene.add.graphics().setDepth(LAYER.guide);
   }
 
   draw(world: World, camera: CameraControl, view: ViewRequests, seen: ReadonlySet<number>, ghosts: ReadonlyMap<number, Ghost>): void {

@@ -5,6 +5,7 @@ import type { World } from '../sim/world';
 import { RENDER_CONFIG } from './config';
 import { tileToWorld } from './coords';
 import { PALETTE, ZOMBIE_STYLES } from './palette';
+import { LAYER } from './art/layers';
 
 const T = RENDER_CONFIG.tileSize;
 
@@ -14,8 +15,8 @@ export class EffectsView {
   private readonly bars: Phaser.GameObjects.Graphics;
 
   constructor(scene: Phaser.Scene) {
-    this.tracers = scene.add.graphics().setDepth(15);
-    this.bars = scene.add.graphics().setDepth(30);
+    this.tracers = scene.add.graphics().setDepth(LAYER.effects);
+    this.bars = scene.add.graphics().setDepth(LAYER.overlays);
   }
 
   draw(world: World, visibleZombies: ReadonlySet<number>): void {

@@ -1,29 +1,27 @@
 /**
  * Draw order (TASK 9b), bottom to top. Every view takes its depth from here so the stacking is
- * defined in one place: ground -> decals -> floors -> shadows -> props/cover -> containers ->
- * walls/windows/doors -> units -> roofs -> objective markers -> fog -> effects -> overlays.
+ * defined in one place: ground -> decals -> floors -> shadows -> props/cover (all baked into the map
+ * chunks, with walls and windows) -> containers -> doors -> units -> roofs -> fog -> effects ->
+ * objective markers -> overlays. Objective markers sit above the fog on purpose (decisions.md, 9b):
+ * the goal must stay readable in unexplored areas.
  */
 export const LAYER = {
   ground: 0,
-  decals: 1,
-  floors: 2,
-  shadows: 3,
-  props: 4,
   containers: 5,
-  walls: 6,
-  doors: 7,
-  stains: 8,
+  doors: 6,
+  stains: 7,
   units: 9,
   roofs: 10,
-  objectives: 11,
-  markers: 12,
-  fogDim: 13,
-  fog: 14,
+  fogDim: 12,
+  fog: 13,
+  ghosts: 14,
   effects: 15,
+  objectives: 16,
   overlays: 20,
   badges: 21,
   lod: 22,
   labels: 23,
+  guide: 40,
 } as const;
 
 export type LayerName = keyof typeof LAYER;

@@ -598,3 +598,22 @@ Summary of the main choices (details per step below):
   were picked to survive it. Canvas has no post effects: textures are graded when made (fixed for the
   mission, no vignette). Settings: "Visual style: Grim / Original colors", default Grim.
 - Boot and bake times are logged in dev builds (`[boot]`, `[render]`).
+
+### 9c: ground, floors, walls, doors, windows, roofs
+- **Ground is decided in render** (`groundArt.ts`): the sim only has Street / Sidewalk / Interior.
+  Street class Alley = cracked alley asphalt; pavement next to a street = sidewalk with a curb on the
+  street side; other open ground = lot or grass (4 x 4 tile cells with a ragged edge, 40% grass; trees
+  always stand on grass). Lane dashes on main roads at least 3 wide, crosswalks where a road meets a
+  crossing, sparse cracks/stains/manholes/debris (9%).
+- **Floors per building type** (`src/data/art/buildings.ts`); the parking garage uses parking asphalt.
+- **Walls** are one neutral top-face texture multiplied by the building tint (pre-tinted textures, so it
+  also works in Canvas), plus a light top/left edge and a dark bottom/right edge, and a baked shadow on
+  the floor below/right of every wall.
+- **Doors** are images (`DoorView`) that swap texture on open, using the fog-memory state. They now sit
+  **below** the roofs (audit #15). The roof edge carries a light entrance mark at every door instead.
+- **Roofs** (`RoofView`): one baked texture per building (roof kind and tint per type, parapet,
+  entrance marks, type glyph in the centre). They fade out in 350 ms when the building is first
+  entered (instant with reduced motion). Dev "Reveal map" still removes all roofs.
+- **Depths** now all come from `LAYER`. Objective markers stay above the fog (deliberate deviation from
+  the spec order) so the goal is readable in unexplored areas.
+- Ground variants differ in detail and barely in tone: a stronger tone difference read as a checkerboard.

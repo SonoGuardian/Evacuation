@@ -5,6 +5,7 @@ import { RENDER_CONFIG } from './config';
 import { tileToWorld } from './coords';
 import type { Ghost } from './ghosts';
 import { PALETTE, ZOMBIE_STYLES } from './palette';
+import { LAYER } from './art/layers';
 
 const T = RENDER_CONFIG.tileSize;
 
@@ -14,7 +15,7 @@ export class GhostView {
   private readonly marks: Phaser.GameObjects.Text[] = [];
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.g = scene.add.graphics().setDepth(17);
+    this.g = scene.add.graphics().setDepth(LAYER.ghosts);
   }
 
   draw(world: World, ghosts: ReadonlyMap<number, Ghost>): void {
@@ -45,7 +46,7 @@ export class GhostView {
         .text(0, 0, t.intel.ghostMark, { fontFamily: 'system-ui, sans-serif', fontSize: '13px', color: PALETTE.ghostText })
         .setOrigin(0.5)
         .setResolution(3)
-        .setDepth(17);
+        .setDepth(LAYER.ghosts);
       this.marks[i] = m;
     }
     return m;

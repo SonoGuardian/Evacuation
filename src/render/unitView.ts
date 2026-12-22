@@ -5,6 +5,7 @@ import { type Unit, isAlive } from '../sim/unit';
 import { RENDER_CONFIG } from './config';
 import { tileToWorld } from './coords';
 import { PALETTE, roleColor } from './palette';
+import { LAYER } from './art/layers';
 
 const T = RENDER_CONFIG.tileSize;
 
@@ -14,7 +15,7 @@ export class UnitView {
   private readonly labels = new Map<number, Phaser.GameObjects.Text>();
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.g = scene.add.graphics().setDepth(20);
+    this.g = scene.add.graphics().setDepth(LAYER.units);
   }
 
   /** `hurt` = soldiers hit within the last HUD.hitFlashSeconds (flash ring). */
@@ -67,7 +68,7 @@ export class UnitView {
         })
         .setOrigin(0.5)
         .setResolution(3)
-        .setDepth(21);
+        .setDepth(LAYER.units + 0.1);
       this.labels.set(u.id, text);
     }
     return text;

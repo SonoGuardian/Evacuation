@@ -4,6 +4,7 @@ import { type ObjectiveState, hintCenter } from '../sim/objective';
 import { RENDER_CONFIG } from './config';
 import { tileToWorld } from './coords';
 import { PALETTE } from './palette';
+import { LAYER } from './art/layers';
 
 const T = RENDER_CONFIG.tileSize;
 
@@ -18,8 +19,8 @@ export class ObjectiveView {
   private readonly style = { fontFamily: 'system-ui, sans-serif', fontSize: '11px', fontStyle: 'bold', color: '#c8cfa8' };
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.g = scene.add.graphics().setDepth(22);
-    this.zoneLabel = scene.add.text(0, 0, t.objective.zoneLabel, this.style).setOrigin(0.5, 1).setResolution(3).setDepth(23);
+    this.g = scene.add.graphics().setDepth(LAYER.objectives);
+    this.zoneLabel = scene.add.text(0, 0, t.objective.zoneLabel, this.style).setOrigin(0.5, 1).setResolution(3).setDepth(LAYER.labels);
   }
 
   draw(o: ObjectiveState): void {
@@ -65,7 +66,7 @@ export class ObjectiveView {
 
   private label(i: number): Phaser.GameObjects.Text {
     while (this.itemLabels.length <= i) {
-      this.itemLabels.push(this.scene.add.text(0, 0, '', this.style).setOrigin(0.5, 1).setResolution(3).setDepth(23));
+      this.itemLabels.push(this.scene.add.text(0, 0, '', this.style).setOrigin(0.5, 1).setResolution(3).setDepth(LAYER.labels));
     }
     return this.itemLabels[i];
   }
