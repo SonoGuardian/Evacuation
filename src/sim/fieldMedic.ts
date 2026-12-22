@@ -9,6 +9,11 @@ import { tileOf } from './types';
 import { type Unit, isAlive } from './unit';
 import { type World, findUnit } from './world';
 
+/** Medkits available: the reserve brought along, then any found this mission (stash). */
+export function hasMedkit(world: World): boolean {
+  return world.medkits === null || world.medkits > 0 || world.stash.medkit > 0;
+}
+
 /** Can this medic treat this ally right now (ignoring distance)? */
 export function canTreat(world: World, medic: Unit, target: Unit): boolean {
   return (
@@ -17,7 +22,7 @@ export function canTreat(world: World, medic: Unit, target: Unit): boolean {
     isAlive(target) &&
     medic.id !== target.id &&
     target.hp < target.maxHp &&
-    (world.medkits === null || world.medkits > 0)
+    hasMedkit(world)
   );
 }
 
@@ -61,7 +66,8 @@ export function stepFieldMedic(world: World, medic: Unit, dt: number): void {
   h.left = tickDown(h.left, dt);
   if (h.left > 0) return;
   target.hp = Math.min(target.maxHp, target.hp + Math.round(target.maxHp * MEDKIT.healPct));
-  if (world.medkits !== null) world.medkits--;
+  if (world.medkits !== null && world.medkits > 0) world.medkits--;
+  else if (world.medkits !== null) world.stash.medkit--;
   medic.heal = null;
   pushEvent(world, 'Healed', { unitId: target.id });
 }

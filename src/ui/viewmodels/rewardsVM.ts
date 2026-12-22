@@ -1,9 +1,8 @@
+import { shownResources } from './runVM';
 import { RUN } from '../../data/run';
-import type { WeaponId } from '../../data/weapons';
 import { t } from '../../i18n/en';
 import type { RunState } from '../../sim/run/types';
 import { currentNode } from '../../sim/run/reducer';
-import { weaponOf } from '../../sim/run/roster';
 
 export interface RewardRow {
   label: string;
@@ -32,11 +31,7 @@ export function buildRewards(before: RunState, after: RunState): RewardsVM {
     if (last?.silent) bonuses.push(R.silentBonus(result.stats.shots, RUN.silentShotsThreshold, RUN.silentMultiplier));
   }
   const rows: RewardRow[] = [];
-  const weapons = (Object.keys(before.reserve.mags) as WeaponId[]).filter(
-    (w) => (before.reserve.mags[w] ?? 0) > 0 || (after.reserve.mags[w] ?? 0) > 0 || after.roster.some((s) => weaponOf(s) === w),
-  );
-  for (const w of weapons) rows.push({ label: R.mags(t.weapons[w]), before: before.reserve.mags[w] ?? 0, after: after.reserve.mags[w] ?? 0 });
-  rows.push({ label: R.medkits, before: before.reserve.medkits, after: after.reserve.medkits });
+  for (const r of shownResources(after, before)) rows.push({ label: t.resources[r.id].short, before: before.reserve[r.id], after: after.reserve[r.id] });
   const joined = after.roster.find((s) => !before.roster.some((b) => b.id === s.id));
   const survivorAsMedkit = last?.reward?.kind === 'survivor' && !joined;
   return {

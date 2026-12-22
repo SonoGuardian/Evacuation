@@ -1,4 +1,3 @@
-import { WEAPONS, type WeaponId } from '../../data/weapons';
 import { t } from '../../i18n/en';
 import { roleColor } from '../../render/palette';
 import { weaponOf } from '../../sim/run/roster';
@@ -7,7 +6,7 @@ import { bar } from '../components/bar';
 import { chip } from '../components/card';
 import { cssColor, el } from '../dom';
 import { icon } from '../theme/icons';
-import { nodeName, squadChanges } from '../viewmodels/runVM';
+import { nodeName, shownResources, squadChanges } from '../viewmodels/runVM';
 
 export type SoldierExtra = (s: SoldierState) => HTMLElement | null;
 
@@ -20,11 +19,7 @@ export function squadPanel(run: RunState, prev: RunState | null = null, extra?: 
   for (const s of run.roster) panel.append(soldierRow(s, changes.soldiers[s.id] ?? [], extra?.(s) ?? null));
   const reserve = el('div', 'run-reserve');
   reserve.append(el('strong', '', t.run.squad.reserve));
-  const used = new Set(run.roster.map(weaponOf));
-  for (const w of Object.keys(WEAPONS) as WeaponId[]) {
-    if (used.has(w) || run.reserve.mags[w] > 0) reserve.append(chip(t.run.squad.mags(t.weapons[w], run.reserve.mags[w]), 'ammo'));
-  }
-  reserve.append(chip(t.run.squad.medkits(run.reserve.medkits), 'medkit'));
+  for (const r of shownResources(run)) reserve.append(chip(t.run.squad.resource(t.resources[r.id].short, run.reserve[r.id]), r.icon));
   for (const c of changes.reserve) reserve.append(el('span', 'run-change', c));
   panel.append(reserve);
   if (run.fallen.length > 0) {

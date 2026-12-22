@@ -1,5 +1,6 @@
 import { RUN } from '../../data/run';
-import { emptyMags, ammoPct, heal, hpPct, startingRoster, topUpAmmo, weaponOf } from './roster';
+import { addResources, ammoResource, emptyResources } from '../../data/resources';
+import { ammoPct, heal, hpPct, startingRoster, topUpAmmo, weaponOf } from './roster';
 import { applyReward, cacheOptions, earnedReward, isSilent } from './rewards';
 import { generateRunMap } from './runMap';
 import type { MissionResult, RunAction, RunLogEntry, RunNode, RunState, SoldierState } from './types';
@@ -7,14 +8,15 @@ import type { MissionResult, RunAction, RunLogEntry, RunNode, RunState, SoldierS
 /** A fresh run: the starting four, 2 medkits, 2 reserve magazines per weapon class in the squad. */
 export function createRun(seed: string): RunState {
   const roster = startingRoster();
-  const mags = emptyMags();
-  for (const s of roster) mags[weaponOf(s)] = RUN.startReserveMagsPerClass;
+  const reserve = emptyResources();
+  for (const s of roster) reserve[ammoResource(weaponOf(s))] = RUN.startReserveMagsPerClass;
+  reserve.medkit = RUN.startMedkits;
   return {
-    version: 1,
+    version: 2,
     seed,
     roster,
     fallen: [],
-    reserve: { mags, medkits: RUN.startMedkits },
+    reserve,
     map: generateRunMap(seed),
     position: { layer: 0, nodeId: null },
     phase: 'map',
@@ -56,11 +58,11 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
       return { ...run, roster: run.roster.map((s) => heal(s, RUN.campRestHealPct)), camp: { ...run.camp, rested: true } };
     case 'CampHeal': {
       const target = run.roster.find((s) => s.id === action.soldierId);
-      if (run.phase !== 'camp' || !run.camp || !target || run.reserve.medkits <= 0 || target.hp >= target.maxHp) return run;
+      if (run.phase !== 'camp' || !run.camp || !target || run.reserve.medkit <= 0 || target.hp >= target.maxHp) return run;
       return {
         ...run,
         roster: run.roster.map((s) => (s.id === target.id ? heal(s, RUN.campMedkitHealPct) : s)),
-        reserve: { ...run.reserve, medkits: run.reserve.medkits - 1 },
+        reserve: { ...run.reserve, medkit: run.reserve.medkit - 1 },
         camp: { ...run.camp, medkitsUsed: run.camp.medkitsUsed + 1 },
       };
     }
@@ -80,12 +82,12 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
     case 'Abandon':
       return over ? run : end(run, 'abandoned');
     case 'DevAddMedkits':
-      return over ? run : { ...run, reserve: { ...run.reserve, medkits: run.reserve.medkits + 3 } };
+      return over ? run : { ...run, reserve: { ...run.reserve, medkit: run.reserve.medkit + 3 } };
     case 'DevAddAmmo': {
       if (over) return run;
-      const mags = { ...run.reserve.mags };
-      for (const s of run.roster) mags[weaponOf(s)] += 2;
-      return { ...run, reserve: { ...run.reserve, mags } };
+      const reserve = { ...run.reserve };
+      for (const s of run.roster) reserve[ammoResource(weaponOf(s))] += 2;
+      return { ...run, reserve };
     }
     case 'DevSkipToFinal':
       if (run.phase !== 'map') return run;
@@ -107,12 +109,12 @@ function chooseNode(run: RunState, nodeId: string): RunState {
 function startMission(run: RunState): RunState {
   const node = currentNode(run);
   if (!node || !node.mission) return run;
-  const { roster, mags } = topUpAmmo(run.roster, run.reserve.mags);
+  const { roster, reserve } = topUpAmmo(run.roster, run.reserve);
   return addLog(
     {
       ...run,
       roster,
-      reserve: { ...run.reserve, mags },
+      reserve,
       phase: 'mission',
       missionStart: { ammoPct: ammoPct(roster), hpPct: hpPct(roster) },
     },
@@ -139,8 +141,11 @@ function completeMission(run: RunState, result: MissionResult): RunState {
     ...run.fallen,
     ...run.roster.filter((s) => fallenIds.includes(s.id)).map((s) => ({ soldier: { ...s, hp: 0 }, nodeId: node.id })),
   ];
-  const medkits = result.medkitsLeft ?? run.reserve.medkits;
-  let next: RunState = { ...run, roster, fallen, reserve: { ...run.reserve, medkits } };
+  const medkit = result.medkitsLeft ?? run.reserve.medkit;
+  let reserve = { ...run.reserve, medkit };
+  // The stash is only brought home on success (TASK 8c).
+  if (result.outcome === 'success' && result.stash) reserve = addResources(reserve, result.stash);
+  let next: RunState = { ...run, roster, fallen, reserve };
   const reward = earnedReward(node, result);
   if (reward) next = applyReward(next, reward, node.id);
   const silent = isSilent(result);

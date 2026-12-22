@@ -416,3 +416,26 @@ Simplest-option choices made where the spec left room. Revisit when a later task
 - Route length: the extraction zone is at least 0.7 of the map diagonal away **on foot** (one
   Dijkstra pass, `pathDistances`); items use 0.4 (otherwise they would always sit next to the zone).
 - The final mission's central spawn is picked on a main road (main roads never become lots).
+
+### 8c resources, containers and loot
+- Resources are a registry (`src/data/resources.ts`); the run reserve is `Record<ResourceId, number>`.
+  Run save `version` 2; a v1 save is discarded with the existing one-time "old save" notice.
+  UI lists (squad panel, rewards table, change chips) iterate the registry: ammo of a class is shown
+  while someone carries that weapon or the reserve holds it; other resources always.
+- Containers come from blueprint `L` slots (kind picked from the building's loot table), trunks on 35%
+  of outdoor wrecked cars, and dumpsters (new 1-tile cover prop against building walls). Contents roll
+  at generation. Loot tables roll **one** entry per container; the generic `ammo` entry becomes a
+  weapon class the squad carries, weighted by squad composition, so found ammo is always usable.
+- A container is searched from its tile or any of the 8 neighbours (trunks and dumpsters block
+  movement). The searcher is the selected soldier nearest to it; Search is one soldier's order.
+  Containers inside a building can be targeted once the building has been entered (roof off).
+- Search interrupts: a hit, a new move, Hold or a medkit order. The timer restarts on the next try.
+- Field medkits use the brought reserve first, then medkits found in this mission (the stash).
+- Rewards: end reward = tier amount x `endRewardFactor` 0.4, min 1, rounded (survivor rewards are not
+  scaled). Tier base amounts were raised (ammo 3/4/6/7, medkits 2/2/3/4) so paid rewards are
+  ammo 1/2/2/3 and medkits 1/1/1/2. Silent bonus multiplies the end reward only, never loot.
+- Loot amount per map is set by `MissionConfig.lootFill` (chance a rolled container really holds
+  it): block 0.55, district 0.35. On 40 seeds a full sweep finds about 3.8 items on the block map
+  and 8 on the district, about 2.5-3x the end reward of the tiers they appear in.
+- The briefing loot band generates the node's map and buckets the **expected** loot (not the rolled
+  one): below 4 items Low, 4-8 Medium, 8+ High. Exact contents are never shown before searching.

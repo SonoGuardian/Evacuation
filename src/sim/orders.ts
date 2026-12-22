@@ -4,6 +4,7 @@ import { planGroupMove } from './formation';
 import { applyDevCommand } from './devCommands';
 import { applyUseMedkit } from './fieldMedic';
 import { findPath } from './pathfinding';
+import { applySearch } from './search';
 import { unitSpeed } from './soldierMove';
 import { type TilePos, type Vec2, tileCenter, tileOf } from './types';
 import { type Unit, isAlive } from './unit';
@@ -28,7 +29,11 @@ export function applyCommand(world: World, cmd: Command): void {
       for (const unit of commandedUnits(world, cmd.unitIds)) unit.gait = cmd.gait;
       break;
     case 'UseMedkit':
+      for (const unit of commandedUnits(world, [cmd.medicId])) unit.search = null;
       applyUseMedkit(world, cmd);
+      break;
+    case 'Search':
+      applySearch(world, cmd);
       break;
     case 'SetFormation':
       world.formation = cmd.formation;
@@ -67,7 +72,8 @@ function applyMoveTo(world: World, cmd: MoveToCommand): void {
     unit.moveTarget = spot;
     unit.stance = 'normal';
     unit.orderSpeedFactor = 1;
-    unit.heal = null; // a new move order cancels a heal
+    unit.heal = null; // a new move order cancels a heal or a search
+    unit.search = null;
     moved.push({ unit, length: pathLength(unit.pos, path) });
   }
   const formation = world.formation !== 'free' && moved.length >= 2;
@@ -102,6 +108,7 @@ function applyHold(world: World, cmd: HoldPositionCommand): void {
     unit.path = unit.path.slice(0, 1);
     unit.moveTarget = unit.path[0] ?? null;
     unit.stance = 'hold';
+    unit.search = null;
   }
 }
 

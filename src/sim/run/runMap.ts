@@ -1,3 +1,4 @@
+import { endRewardAmount } from './rewards';
 import { DISTRICT_MISSION, FINAL_MISSION, FIRST_MISSION, type MissionConfig } from '../../data/missions';
 import { CLEAR, REACH, RETRIEVE, type ObjectiveConfig, type ObjectiveType } from '../../data/objectives';
 import { RUN_LAYOUT, RUN_OBJECTIVES, RUN_TIERS, type RewardKind, type TierConfig } from '../../data/run';
@@ -27,7 +28,7 @@ export function generateRunMap(seed: string): RunNode[][] {
         rewardKind = REWARD_KINDS[(start + k + 1) % REWARD_KINDS.length];
       }
       used.push(rewardKind);
-      const reward: Reward = { kind: rewardKind, amount: tierConfig(layer.tier).reward[rewardKind] };
+      const reward: Reward = { kind: rewardKind, amount: endRewardAmount(rewardKind, layer.tier) };
       return { id, kind, tier: layer.tier, risk: riskOf(layer.tier, mission), mission, reward };
     });
   });

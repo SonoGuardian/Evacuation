@@ -12,6 +12,7 @@ export const AUTOPAUSE_DEFAULTS: AutoPauseSettings = {
   ItemPickedUp: false,
   ObjectiveReady: false,
   Healed: false,
+  Looted: false,
 };
 
 /** Events the player can toggle in the Help panel. Contact is left out for now. */

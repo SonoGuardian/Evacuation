@@ -1,3 +1,4 @@
+import { emptyResources } from '../src/data/resources';
 import { createReport } from '../src/sim/report';
 import { EMPTY_MISSION, FIRST_MISSION, type MissionConfig } from '../src/data/missions';
 import { SIM_CONFIG } from '../src/data/sim';
@@ -74,6 +75,7 @@ export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Un
     outOfAmmoReported: false,
     kills: 0,
     heal: null,
+    search: null,
     ...over,
   };
 }
@@ -111,11 +113,14 @@ export function testWorld(rows: string[], units: Unit[], zombies: Zombie[] = [],
     shots: [],
     noises: [],
     report: createReport(units),
-    stats: { shotsFired: 0, hits: 0, kills: 0, damageTaken: 0, roundsSpent: 0, objective: 'clear', itemRecovered: false, doorsOpened: 0 },
+    stats: { shotsFired: 0, hits: 0, kills: 0, damageTaken: 0, roundsSpent: 0, objective: 'clear', itemRecovered: false, doorsOpened: 0, containersSearched: 0 },
     squad: [],
     medkits: null,
     objective: createObjectiveState(CLEAR),
     formation: 'free',
+    containers: [],
+    stash: emptyResources(),
+    found: emptyResources(),
     visitedBuildings: [],
     events: [],
     eventSeq: 0,

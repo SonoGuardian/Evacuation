@@ -1,3 +1,5 @@
+import type { ContainerKind } from '../data/containers';
+import type { ResourceId } from '../data/resources';
 import { enHelp } from './enHelp';
 import { enReport } from './enReport';
 import { enRun } from './enRun';
@@ -43,6 +45,24 @@ export const en = {
     dmr: 'M14 EBR',
     pdw: 'MP7',
   } satisfies Record<WeaponId, string>,
+  /** Run resources (src/data/resources.ts): singular / plural names. */
+  resources: {
+    'ammo.rifle': { one: 'M4 magazine', many: 'M4 magazines', short: 'M4 mags' },
+    'ammo.dmr': { one: 'M14 magazine', many: 'M14 magazines', short: 'M14 mags' },
+    'ammo.pdw': { one: 'MP7 magazine', many: 'MP7 magazines', short: 'MP7 mags' },
+    medkit: { one: 'medkit', many: 'medkits', short: 'Medkits' },
+  } satisfies Record<ResourceId, { one: string; many: string; short: string }>,
+  nothingFound: 'nothing',
+  /** Containers (src/data/containers.ts), as in "searched a crate". */
+  containers: {
+    crate: 'a crate',
+    cabinet: 'a cabinet',
+    medcabinet: 'a medicine cabinet',
+    locker: 'a locker',
+    shelf: 'a shelf',
+    trunk: 'a car trunk',
+    dumpster: 'a dumpster',
+  } satisfies Record<ContainerKind, string>,
   fireMode: {
     caption: 'Fire',
     label: (mode: string) => `Fire: ${mode}`,
@@ -86,6 +106,7 @@ export const en = {
     ItemPickedUp: (name: string) => `${name} has the case`,
     ObjectiveReady: 'Squad in the zone. Extracting',
     Healed: (name: string) => `${name} was patched up`,
+    Looted: (name: string, container: string, what: string) => `${name} searched ${container}: ${what}`,
   },
   autoPause: {
     banner: (reason: string) => `Auto-paused: ${reason}`,
@@ -99,6 +120,7 @@ export const en = {
       ItemPickedUp: 'Case picked up',
       ObjectiveReady: 'Squad in extraction zone',
       Healed: 'Soldier healed',
+      Looted: 'Container searched',
     } satisfies Record<GameEventType, string>,
   },
   objective: {

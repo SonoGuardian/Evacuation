@@ -2,6 +2,7 @@ import { BLUEPRINTS } from '../data/buildings';
 import type { CityMapConfig } from '../data/maps';
 import { type GridMap, STREET, SURFACE, createMap, isWalkable } from './map';
 import { placeOpenLotProps, placeStreetCover } from './mapCover';
+import { placeDumpsters } from './mapDumpsters';
 import { ensureThroughBuildings, planLots } from './lots';
 import type { Rng } from './rng';
 import { placeBuilding } from './stamp';
@@ -52,6 +53,7 @@ export function generateCityMap(rng: Rng, cfg: CityMapConfig): GridMap {
   }
   ensureThroughBuildings(map, cfg.minThroughBuildings);
   placeStreetCover(map, rng, cfg);
+  placeDumpsters(map, rng, cfg);
   return map;
 }
 

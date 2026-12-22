@@ -8,7 +8,15 @@ import type { TilePos } from './types';
  * Every player action is a Command. Input code builds these and hands them to the
  * SimController; only the sim applies them. Future: UseAbility, Retreat.
  */
-export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand | SetFireModeCommand | SetGaitCommand | SetFormationCommand | UseMedkitCommand | DevCommand;
+export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand | SetFireModeCommand | SetGaitCommand | SetFormationCommand | UseMedkitCommand | SearchCommand | DevCommand;
+
+/** A soldier searches a container (walks next to it first). Silent; interrupted by a hit or a new order. */
+export interface SearchCommand {
+  type: 'Search';
+  unitIds: number[];
+  unitId: number;
+  containerId: number;
+}
 
 /** Medic heals an ally with a field medkit (walks next to them first if needed). */
 export interface UseMedkitCommand {
@@ -129,4 +137,8 @@ export function devCompleteObjective(): DevCompleteObjectiveCommand {
 
 export function useMedkit(medicId: number, targetId: number): UseMedkitCommand {
   return { type: 'UseMedkit', unitIds: [medicId], medicId, targetId };
+}
+
+export function search(unitId: number, containerId: number): SearchCommand {
+  return { type: 'Search', unitIds: [unitId], unitId, containerId };
 }

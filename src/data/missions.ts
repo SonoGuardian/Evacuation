@@ -16,6 +16,11 @@ export interface MissionConfig {
   minSpawnDistance: number;
   /** How the mission is won (squad dead is always a loss). */
   objective: ObjectiveConfig;
+  /**
+   * Chance that a container's rolled loot is really there (TASK 8c). Bigger maps have more containers,
+   * so a lower fill keeps a full sweep near `RUN` tuning (about 2.5x the end reward).
+   */
+  lootFill: number;
 }
 
 export const FIRST_MISSION: MissionConfig = {
@@ -26,6 +31,7 @@ export const FIRST_MISSION: MissionConfig = {
     { type: 'runner', count: [2, 2] },
   ],
   minSpawnDistance: 11,
+  lootFill: 0.55,
   objective: REACH,
 };
 
@@ -40,6 +46,7 @@ export const DISTRICT_MISSION: MissionConfig = {
     { type: 'runner', count: [4, 5] },
   ],
   minSpawnDistance: 13,
+  lootFill: 0.35,
   objective: RETRIEVE,
 };
 
@@ -52,6 +59,7 @@ export const FINAL_MISSION: MissionConfig = {
     { type: 'runner', count: [FINAL.sleepers.runner, FINAL.sleepers.runner] },
   ],
   minSpawnDistance: FINAL.sleeperMinDistance,
+  lootFill: 0.3,
   objective: HOLD,
 };
 

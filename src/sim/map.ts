@@ -26,7 +26,7 @@ export type StreetClass = (typeof STREET)[keyof typeof STREET];
 
 /** Cosmetic grouping of cover tiles into objects, so the renderer can draw a car as one shape. */
 export interface MapProp {
-  kind: 'car' | 'barrier' | 'furniture' | 'pump' | 'tree' | 'rubble';
+  kind: 'car' | 'barrier' | 'furniture' | 'pump' | 'tree' | 'rubble' | 'dumpster';
   x: number;
   y: number;
   w: number;

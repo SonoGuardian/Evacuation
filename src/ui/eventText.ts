@@ -1,5 +1,6 @@
 import { t } from '../i18n/en';
 import type { GameEvent } from '../sim/events';
+import { resourceList } from './resourceText';
 import { type World, findUnit, findZombie, soldierOf } from '../sim/world';
 
 /** One log line for a sim event, e.g. "Rook is hit". */
@@ -13,6 +14,10 @@ export function eventText(world: World, e: GameEvent): string {
     }
     case 'ObjectiveReady':
       return t.events.ObjectiveReady;
+    case 'Looted': {
+      const c = e.containerId !== undefined ? world.containers[e.containerId] : undefined;
+      return t.events.Looted(name, c ? t.containers[c.kind] : '', resourceList(c?.contents ?? {}));
+    }
     default:
       return t.events[e.type](name);
   }

@@ -25,7 +25,7 @@ it('plays bot runs and prints the playtest table', { timeout: 30 * 60_000 }, () 
   const kinds = new Map<string, number>();
   for (const r of reports) for (const e of r.run.log) if (e.type === 'node') kinds.set(`${e.kind}${e.reward ? ':' + e.reward.kind : ''}`, (kinds.get(`${e.kind}${e.reward ? ':' + e.reward.kind : ''}`) ?? 0) + 1);
   const finals = reports.filter((r) => r.ammoAtFinalStart !== null).map((r) => r.ammoAtFinalStart as number);
-  const medkitsLeft = won.map((r) => r.run.reserve.medkits);
+  const medkitsLeft = won.map((r) => r.run.reserve.medkit);
   const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
   const out = [

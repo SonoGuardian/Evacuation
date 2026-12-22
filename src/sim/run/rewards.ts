@@ -1,4 +1,5 @@
 import { RUN, type RewardKind } from '../../data/run';
+import { ammoResource } from '../../data/resources';
 import type { WeaponId } from '../../data/weapons';
 import { makeSurvivor, weaponOf } from './roster';
 import { tierConfig } from './runMap';
@@ -39,12 +40,12 @@ export function splitAmmo(roster: readonly SoldierState[], count: number): Parti
 export function applyReward(run: RunState, reward: Reward, ...seedParts: readonly (string | number)[]): RunState {
   switch (reward.kind) {
     case 'ammo': {
-      const mags = { ...run.reserve.mags };
-      for (const [w, n] of Object.entries(splitAmmo(run.roster, reward.amount)) as [WeaponId, number][]) mags[w] += n;
-      return { ...run, reserve: { ...run.reserve, mags } };
+      const reserve = { ...run.reserve };
+      for (const [w, n] of Object.entries(splitAmmo(run.roster, reward.amount)) as [WeaponId, number][]) reserve[ammoResource(w)] += n;
+      return { ...run, reserve };
     }
     case 'medkits':
-      return { ...run, reserve: { ...run.reserve, medkits: run.reserve.medkits + reward.amount } };
+      return { ...run, reserve: { ...run.reserve, medkit: run.reserve.medkit + reward.amount } };
     case 'survivor': {
       let next = run;
       let extraMedkits = 0;
@@ -55,9 +56,15 @@ export function applyReward(run: RunState, reward: Reward, ...seedParts: readonl
         }
         next = { ...next, roster: [...next.roster, makeSurvivor(next, ...seedParts, i)] };
       }
-      return { ...next, reserve: { ...next.reserve, medkits: next.reserve.medkits + extraMedkits } };
+      return { ...next, reserve: { ...next.reserve, medkit: next.reserve.medkit + extraMedkits } };
     }
   }
+}
+
+/** A mission node's advertised end reward: tier amount x endRewardFactor (min 1); survivors unscaled. */
+export function endRewardAmount(kind: RewardKind, tier: number): number {
+  const base = tierConfig(tier).reward[kind];
+  return kind === 'survivor' ? base : Math.max(1, Math.round(base * RUN.endRewardFactor));
 }
 
 /** Cache bundles for a node of this tier: ammo, medkits, and a survivor while the roster has room. */

@@ -22,6 +22,8 @@ import { drawMap } from './mapView';
 import { MarkerView } from './markerView';
 import { ObjectiveView } from './objectiveView';
 import { StructureView } from './structureView';
+import { ContainerView } from './containerView';
+import { CONTAINERS } from '../data/containers';
 import { PALETTE } from './palette';
 import { UnitView } from './unitView';
 import { VisibilityCache } from './visibilityCache';
@@ -48,6 +50,7 @@ export class GameScene extends Phaser.Scene {
   private markers!: MarkerView;
   private guide!: GuideView;
   private structures!: StructureView;
+  private containers!: ContainerView;
   private router!: InputRouter;
   private camera!: CameraControl;
 
@@ -68,6 +71,7 @@ export class GameScene extends Phaser.Scene {
     drawMap(this, controller.world.map);
     this.fog = new FogView(this);
     this.structures = new StructureView(this, controller.world.map);
+    this.containers = new ContainerView(this);
     this.markers = new MarkerView(this);
     this.ghostView = new GhostView(this);
     this.zombies = new ZombieView(this);
@@ -99,6 +103,7 @@ export class GameScene extends Phaser.Scene {
     const seen = this.visibility.zombies;
     this.fog.draw(world.map, this.visibility.tiles);
     this.structures.draw(world.map, dev.revealMap ? allBuildings(world.map.buildingCount) : world.visitedBuildings);
+    this.containers.draw(world.containers, world.units, (c) => CONTAINERS[c.kind].searchSeconds);
     this.ghosts.update(world, seen, this.visibility.tiles, SIM_CONFIG.ticksPerSecond);
     this.ghostView.draw(world, dev.revealMap ? new Map() : this.ghosts.ghosts);
     const hover = selection.hover;

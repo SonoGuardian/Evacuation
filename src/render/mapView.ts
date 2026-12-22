@@ -23,6 +23,7 @@ export function drawMap(scene: Phaser.Scene, map: GridMap): Phaser.GameObjects.G
     else if (p.kind === 'furniture') drawFurniture(g, x, y);
     else if (p.kind === 'tree') drawTree(g, x, y);
     else if (p.kind === 'rubble') drawRubble(g, x, y, p.x * 7 + p.y * 13);
+    else if (p.kind === 'dumpster') drawDumpster(g, x, y);
     else drawBarrier(g, x, y);
   }
   return g;
@@ -97,6 +98,11 @@ function drawCar(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number
 function drawBarrier(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
   g.fillStyle(PALETTE.barrierShade).fillRect(x + 5, y + 8, T - 10, T - 12);
   g.fillStyle(PALETTE.barrier).fillRect(x + 5, y + 5, T - 10, T - 12);
+}
+
+function drawDumpster(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
+  g.fillStyle(PALETTE.dumpsterLid).fillRect(x + 2, y + 6, T - 4, T - 8);
+  g.fillStyle(PALETTE.dumpster).fillRect(x + 2, y + 3, T - 4, T - 9);
 }
 
 function drawFurniture(g: Phaser.GameObjects.Graphics, x: number, y: number): void {

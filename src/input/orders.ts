@@ -3,7 +3,8 @@ import { nextFireMode } from '../data/fireModes';
 import type { FormationId } from '../data/formations';
 import { getRole } from '../data/roles';
 import { effectiveFireMode, effectiveFormation, effectiveGait } from '../sim/pending';
-import { devSpawnZombie, focusFire, holdPosition, moveTo, setFireMode, setFormation, setGait, useMedkit } from '../sim/commands';
+import { devSpawnZombie, focusFire, holdPosition, moveTo, search, setFireMode, setFormation, setGait, useMedkit } from '../sim/commands';
+import type { Container } from '../sim/containers';
 import type { SimController } from '../sim/controller';
 import type { TilePos } from '../sim/types';
 import { isAlive } from '../sim/unit';
@@ -36,17 +37,47 @@ export function orderFocus(controller: SimController, selection: Selection, targ
 
 /**
  * The context action at a screen point (right click / tap on the map with soldiers selected):
- * on a zombie = focus fire, anywhere else = move there.
+ * on a zombie = focus fire, on a known unsearched container = the nearest selected soldier searches it,
+ * anywhere else = move there.
  */
 export function orderAt(ctx: InputContext, sx: number, sy: number, minPickTiles: number): boolean {
   const { controller, selection } = ctx;
   const visible = controller.world.zombies.filter((z) => ctx.visibility.zombies.has(z.id));
   const zombie = unitAt(visible, screenToTileUnits(ctx, sx, sy), pickRadius(ctx, minPickTiles));
   if (zombie) return orderFocus(controller, selection, zombie.id);
+  const container = containerAt(ctx, screenToTileUnits(ctx, sx, sy), Math.max(0.6, pickRadius(ctx, minPickTiles)));
+  if (container && orderSearch(controller, selection, container)) return true;
   const tile = screenToTile(ctx, sx, sy);
   const ok = orderMove(controller, selection, tile);
   if (ok) ctx.view.ping = tile;
   return ok;
+}
+
+/** A closed container the player knows about (outdoors, or in an entered building) near point p. */
+export function containerAt(ctx: InputContext, p: { x: number; y: number }, radius: number): Container | null {
+  const w = ctx.controller.world;
+  let best: Container | null = null;
+  let bestD = radius;
+  for (const c of w.containers) {
+    if (c.state !== 'closed') continue;
+    if (c.buildingId >= 0 && !ctx.dev.revealMap && !w.visitedBuildings.includes(c.buildingId)) continue;
+    const d = Math.hypot(c.x + 0.5 - p.x, c.y + 0.5 - p.y);
+    if (d <= bestD) {
+      best = c;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+/** The selected soldier closest to the container searches it (the others keep their orders). */
+export function orderSearch(controller: SimController, selection: Selection, c: Container): boolean {
+  const units = controller.world.units.filter((u) => isAlive(u) && selection.selected.has(u.id));
+  const d = (u: (typeof units)[number]) => Math.hypot(u.pos.x - c.x - 0.5, u.pos.y - c.y - 0.5);
+  const nearest = units.sort((a, b) => d(a) - d(b) || a.id - b.id)[0];
+  if (!nearest) return false;
+  controller.issue(search(nearest.id, c.id));
+  return true;
 }
 
 /**

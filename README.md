@@ -54,6 +54,7 @@ npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 | Select all | A, or the All button | All button |
 | Move | Right click on the ground | Tap the ground |
 | Focus fire | Right click on a zombie | Tap a zombie |
+| Search a container (crate, cabinet, car trunk...) | Right click on it: the nearest selected soldier searches | Tap it |
 | Fire mode (Free / Return / Hold) | X, or the Fire button | Fire button |
 | Walk / Sneak | C, or the Move button | Move button |
 | Formation (Free / Column / Line / Wedge) | G or the Formation button opens the list (preview on hover) | Formation button |
@@ -109,10 +110,14 @@ needed: `?screen=<name>&fixture=<name>`, for example `?screen=missionEnd&fixture
   bundles. Camp = rest (everyone +30% HP) and/or spend medkits (+50% HP each). The last layer is the
   final: hold the evacuation point for 2:30 against waves.
 - **Economy:** before each mission spare magazines from the reserve are handed out round-robin up to
-  each soldier's loadout. A mission finished with at most 2 shots earns the silent bonus (reward x1.5).
+  each soldier's loadout. The mission end reward is small (tier amount x0.4); most supplies come from
+  **searching containers** (3 s, silent, interrupted by a hit or a new order). Found ammo for the
+  searcher's own weapon goes straight into their spare magazines; the rest goes to the mission stash,
+  which joins the reserve only if the mission succeeds. The briefing shows the expected loot as
+  Low / Medium / High. A mission finished with at most 2 shots earns the silent bonus (end reward x1.5).
   Dead soldiers keep their ammo with them (it is lost). Survivors join at 70% HP with an empty belt.
 - **Save / resume:** the run is saved in the browser after every step (`localStorage`,
-  `evacuation.run.v1`). Reloading the page resumes the run. A mission in progress is not saved:
+  `evacuation.run.v1`, format version 2; an older save is discarded with a notice). Reloading the page resumes the run. A mission in progress is not saved:
   after a reload it starts again from the beginning with the same map and squad.
 - **Run log:** the end screen has **Copy run log** (JSON). The last 10 finished runs are kept in
   `evacuation.runlog.v1`.

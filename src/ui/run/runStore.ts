@@ -12,7 +12,7 @@ export function loadRun(): LoadResult {
     const raw = localStorage.getItem(RUN.saveKey);
     if (!raw) return { run: null, discarded: false };
     const run = JSON.parse(raw) as RunState;
-    if (run?.version === 1 && Array.isArray(run.roster) && Array.isArray(run.map)) return { run };
+    if (run?.version === RUN.saveVersion && Array.isArray(run.roster) && Array.isArray(run.map)) return { run };
     localStorage.removeItem(RUN.saveKey);
     return { run: null, discarded: true };
   } catch {

@@ -37,7 +37,7 @@ function fakeResult(run: RunState, index: number, s: Script): MissionResult {
     stats: { shots: s.shots, hits: Math.round(s.shots * 0.6), kills, damageTaken: s.damage * run.roster.length, roundsSpent: s.shots },
     survivors,
     itemRecovered: !wipe,
-    medkitsLeft: run.reserve.medkits,
+    medkitsLeft: run.reserve.medkit,
   };
 }
 

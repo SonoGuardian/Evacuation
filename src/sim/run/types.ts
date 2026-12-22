@@ -1,7 +1,7 @@
 import type { PublicReport } from '../report';
 import type { RoleId } from '../../data/roles';
 import type { RunNodeKind, RewardKind } from '../../data/run';
-import type { WeaponId } from '../../data/weapons';
+import type { Resources } from '../../data/resources';
 import type { ObjectiveType } from '../../data/objectives';
 
 /** A soldier between missions. Plain JSON data. */
@@ -53,6 +53,8 @@ export interface MissionResult {
   itemRecovered: boolean;
   /** Field medkits left after the mission (6f); null = the mission did not track them. */
   medkitsLeft: number | null;
+  /** Mission stash (TASK 8c): loot not taken into magazines. Added to the reserve on success only. */
+  stash?: Partial<Resources>;
   /** Detailed report (TASK 7b). Not kept in the saved run state (see reducer). */
   report?: PublicReport;
 }
@@ -92,12 +94,13 @@ export type RunLogEntry =
 export type RunPhase = 'map' | 'briefing' | 'mission' | 'result' | 'camp' | 'cache' | 'won' | 'lost';
 
 export interface RunState {
-  version: 1;
+  version: 2;
   seed: string;
   /** Living soldiers only. */
   roster: SoldierState[];
   fallen: { soldier: SoldierState; nodeId: string }[];
-  reserve: { mags: Record<WeaponId, number>; medkits: number };
+  /** Run resources by id (src/data/resources.ts): magazines per weapon class, medkits... */
+  reserve: Resources;
   map: RunNode[][];
   /** nodeId = chosen node of the current layer (null while choosing). */
   position: { layer: number; nodeId: string | null };

@@ -1,0 +1,85 @@
+import { CONTAINERS, type ContainerKind, SEARCH } from '../data/containers';
+import { type LootEntry, getLootTable } from '../data/loot';
+import { type ResourceId, type Resources, ammoResource, getResource } from '../data/resources';
+import type { WeaponId } from '../data/weapons';
+import type { GridMap } from './map';
+import type { Rng } from './rng';
+
+/**
+ * A searchable container (TASK 8c). Contents are rolled when the map is generated, so the same seed
+ * always hides the same loot; `searched` containers are empty.
+ */
+export interface Container {
+  id: number;
+  x: number;
+  y: number;
+  kind: ContainerKind;
+  /** Loot table it rolled on (src/data/loot.ts). */
+  table: string;
+  /** Building it stands in, or -1 outdoors. */
+  buildingId: number;
+  state: 'closed' | 'searched';
+  /** What it holds (kept after the search, as a record of what was found). */
+  contents: Partial<Resources>;
+}
+
+/**
+ * Containers for a generated map: every blueprint loot slot (kind from its building's loot table),
+ * trunks on a share of the wrecked cars, and every dumpster. `squadWeapons` decides which ammo the
+ * generic `ammo` entries become (one weapon per soldier, so common classes come up more often).
+ */
+export function createContainers(map: GridMap, rng: Rng, squadWeapons: readonly WeaponId[], fill = 1): Container[] {
+  const out: Container[] = [];
+  const add = (x: number, y: number, buildingId: number, tableId: string) => {
+    const table = getLootTable(tableId);
+    const kind = rng.pick(table.containers);
+    const rolled = rollContents(rng, tableId, kind, squadWeapons);
+    const contents = rng.chance(fill) ? rolled : {};
+    out.push({ id: out.length, x, y, kind, table: tableId, buildingId, state: 'closed', contents });
+  };
+  for (const m of map.markers) {
+    if (m.kind !== 'loot') continue;
+    const building = m.buildingId >= 0 ? map.buildings[m.buildingId] : undefined;
+    add(m.x, m.y, m.buildingId, building?.lootTable ?? 'outdoor');
+  }
+  for (const p of map.props) {
+    if (p.kind === 'car' && map.buildingId[p.y * map.width + p.x] < 0 && rng.chance(SEARCH.carTrunkShare)) add(p.x, p.y, -1, 'outdoor');
+    else if (p.kind === 'dumpster') add(p.x, p.y, -1, 'dumpster');
+  }
+  return out;
+}
+
+/** One weighted roll on the table, biased by the container kind. */
+export function rollContents(rng: Rng, tableId: string, kind: ContainerKind, squadWeapons: readonly WeaponId[]): Partial<Resources> {
+  const table = getLootTable(tableId);
+  const bias = CONTAINERS[kind].bias;
+  const weightOf = (e: LootEntry) => e.weight * (e.resource === 'ammo' || getResource(e.resource).kind === 'ammo' ? bias.ammo : bias.medical);
+  const total = table.emptyWeight + table.entries.reduce((s, e) => s + weightOf(e), 0);
+  let roll = rng.next() * total;
+  for (const e of table.entries) {
+    roll -= weightOf(e);
+    if (roll >= 0) continue;
+    if (e.resource === 'ammo' && squadWeapons.length === 0) return {};
+    const id: ResourceId = e.resource === 'ammo' ? ammoResource(rng.pick(squadWeapons)) : e.resource;
+    return { [id]: rng.int(e.min, e.max) };
+  }
+  return {};
+}
+
+/** Expected number of items (magazines + medkits) in a container before fill (for loot estimates). */
+export function expectedItems(tableId: string, kind: ContainerKind): number {
+  const table = getLootTable(tableId);
+  const bias = CONTAINERS[kind].bias;
+  const weightOf = (e: LootEntry) => e.weight * (e.resource === 'ammo' || getResource(e.resource).kind === 'ammo' ? bias.ammo : bias.medical);
+  const total = table.emptyWeight + table.entries.reduce((s, e) => s + weightOf(e), 0);
+  return table.entries.reduce((s, e) => s + (weightOf(e) / total) * ((e.min + e.max) / 2), 0);
+}
+
+/** Expected loot of a whole map (sum over containers x fill): what the briefing's loot band is based on. */
+export function expectedLoot(containers: readonly Container[], fill: number): number {
+  return containers.reduce((s, c) => s + expectedItems(c.table, c.kind) * fill, 0);
+}
+
+export function containerAt(containers: readonly Container[], id: number): Container | undefined {
+  return containers[id]?.id === id ? containers[id] : containers.find((c) => c.id === id);
+}
