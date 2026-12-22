@@ -67,7 +67,7 @@ export class UnitBodyView {
       img
         .setPosition((c.pos.x + off.dx) * T, (c.pos.y + off.dy) * T)
         .setRotation(pick.rotation)
-        .setScale(f.scale * off.scale * (sneak ? RENDER_CONFIG.sneakScale : 1) * ms.scale)
+        .setScale(f.scale * off.scale * (app.scale ?? 1) * (sneak ? RENDER_CONFIG.sneakScale : 1) * ms.scale)
         .setAlpha(isAlive(c) ? off.alpha : Math.min(off.alpha, UNIT_ART.corpseAlpha))
         .setDepth(isAlive(c) ? LAYER.units + (c.pos.y / mapH) * 0.05 : LAYER.stains + 0.5)
         .setVisible(true);

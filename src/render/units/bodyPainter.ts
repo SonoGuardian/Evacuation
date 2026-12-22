@@ -154,6 +154,8 @@ export function paintZombie(c: CanvasRenderingContext2D, b: ZombieBody, k: UnitK
     line(c, lean, sh * 0.85, lean + 0.05, sh * 1.05, 0.07, arm);
   }
   ellipse(c, lean, 0, 0.17, sh, css(col.uniform));
+  // Outfit detail (badge, cross, hi-vis stripe): a small accent mark on the chest.
+  ellipse(c, lean + 0.04, -sh * 0.5, 0.045, 0.045, css(col.accent));
   if (b.torn) {
     c.fillStyle = css(shade(col.skin, 0.75));
     c.fillRect(lean - 0.08, sh * 0.15, 0.1, sh * 0.5);

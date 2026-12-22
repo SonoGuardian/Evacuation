@@ -27,7 +27,7 @@ export function createLooks(mapSeed: number): BodyLookup {
     soldier: soldierLookAppearance,
     zombie: (z) => {
       const v = zombieVariant(z, mapSeed);
-      return zombieAppearance(z, v.colors, v.torn, v.key);
+      return zombieAppearance(z, v.colors, v.torn, v.key, v.scale);
     },
   };
 }

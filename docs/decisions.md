@@ -768,3 +768,14 @@ Summary of the main choices (details per step below):
 - **Recolour by mask** (`recolor.ts`) is implemented for sprite packs and unit-tested on pixel arrays;
   procedural bodies are painted in the look's colours directly, one texture per look and pose.
 - Tracers and muzzle flashes start at the weapon tip (`MUZZLE` per weapon) instead of the body centre.
+
+### 10e: zombie variants
+- Variant = `hash(zombieId, mapSeed) % perType` (6 Walker, 4 Runner). The variant index, the type and
+  the outfit set seed the skin tone, the outfit from the set, torn clothes (40%) and a +-4% size jitter.
+  Cosmetic only: a hash, never `Math.random`.
+- **Context outfits** (`src/data/units/outfits.ts`): clinic -> medical, police -> police, warehouse and
+  gas station -> workwear, school -> casual, everything else and the street -> civilian. Each outfit has
+  a chest accent (badge, cross, stripe) so sets differ in shape detail too, not only colour.
+- **Silhouettes** without a pack: Runner is smaller (0.9), narrower shoulders and leans forward with
+  longer reaching arms; Brute (placeholder) is 1.4x with wide shoulders; Screamer (placeholder) leans
+  back with arms down. Sleeping zombies are a curled oval; awake ones reach forward when moving.

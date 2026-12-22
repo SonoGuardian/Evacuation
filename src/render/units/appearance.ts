@@ -8,8 +8,8 @@ import type { BodyColors, Headgear, RoleGear, SoldierBody, WeaponShape, ZombieBo
 
 /** Everything that decides how one unit looks except its pose. `key` is unique per distinct look. */
 export type UnitAppearance =
-  | { kind: UnitKind; key: string; soldier: Omit<SoldierBody, 'pose'>; zombie?: undefined }
-  | { kind: UnitKind; key: string; zombie: Omit<ZombieBody, 'pose'>; soldier?: undefined };
+  | { kind: UnitKind; key: string; soldier: Omit<SoldierBody, 'pose'>; zombie?: undefined; scale?: number }
+  | { kind: UnitKind; key: string; zombie: Omit<ZombieBody, 'pose'>; soldier?: undefined; scale?: number };
 
 export const ROLE_GEAR: Record<RoleId, RoleGear> = { assault: 'vest', marksman: 'scope', medic: 'pack' };
 const WEAPON_SHAPE: Record<WeaponId, WeaponShape> = { rifle: 'rifle', dmr: 'dmr', pdw: 'pdw' };
@@ -32,6 +32,6 @@ export function defaultZombieColors(z: Zombie): BodyColors {
   return { skin: 0x8c937c, hair: 0x2b2a24, uniform: s.body, accent: s.dark, gear: s.dark };
 }
 
-export function zombieAppearance(z: Zombie, colors: BodyColors = defaultZombieColors(z), torn = false, variantKey = 'default'): UnitAppearance {
-  return { kind: zombieKind(z.type in ZOMBIES ? z.type : 'walker'), key: `${variantKey}:${z.type}`, zombie: { colors, torn } };
+export function zombieAppearance(z: Zombie, colors: BodyColors = defaultZombieColors(z), torn = false, variantKey = 'default', scale = 1): UnitAppearance {
+  return { kind: zombieKind(z.type in ZOMBIES ? z.type : 'walker'), key: `${variantKey}:${z.type}`, zombie: { colors, torn }, scale };
 }
