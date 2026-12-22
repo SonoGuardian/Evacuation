@@ -1,6 +1,6 @@
 import { t } from '../i18n/en';
 import type { IconName } from './theme/icons';
-import { livingInZone } from '../sim/objective';
+import { carriedCount, livingInZone, searchProgress } from '../sim/objective';
 import { isAlive } from '../sim/unit';
 import type { World } from '../sim/world';
 
@@ -22,9 +22,16 @@ export function objectiveText(world: World): string {
     case 'reach':
       return extract;
     case 'retrieve': {
-      if (o.item && o.item.carriedBy !== null) return `${t.objective.retrieve(1)} · ${extract}`;
-      if (o.searchTimer > 0) return t.objective.searching(Math.round((100 * o.searchTimer) / o.searchSeconds));
+      if (carriedCount(o) >= o.need) return `${t.objective.retrieve(1)} · ${extract}`;
+      const p = searchProgress(o);
+      if (p > 0) return t.objective.searching(Math.round(100 * p));
       return t.objective.retrieve(0);
+    }
+    case 'collect': {
+      const line = t.objective.collect(carriedCount(o), o.need, o.items.length);
+      if (carriedCount(o) >= o.need) return `${line} · ${extract}`;
+      const p = searchProgress(o);
+      return p > 0 ? `${line} · ${t.objective.searchingSite(Math.round(100 * p))}` : line;
     }
   }
 }
@@ -50,9 +57,9 @@ export function objectiveTracker(world: World): ObjectiveTracker {
     }
     case 'reach':
       return { icon: 'flag', text, progress: o.holdTimer > 0 ? share(o.holdTimer, o.holdSeconds) : null };
-    case 'retrieve': {
-      const carried = !!o.item && o.item.carriedBy !== null;
-      if (!carried) return { icon: 'case', text, progress: o.searchTimer > 0 ? share(o.searchTimer, o.searchSeconds) : null };
+    case 'retrieve':
+    case 'collect': {
+      if (carriedCount(o) < o.need) return { icon: 'case', text, progress: searchProgress(o) > 0 ? searchProgress(o) : share(carriedCount(o), o.need) || null };
       return { icon: 'flag', text, progress: o.holdTimer > 0 ? share(o.holdTimer, o.holdSeconds) : null };
     }
   }

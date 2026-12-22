@@ -1,3 +1,4 @@
+import { carriedCount, hintCenter } from '../sim/objective';
 import Phaser from 'phaser';
 import { HUD } from '../data/hud';
 import type { ViewRequests } from '../input/viewRequests';
@@ -96,9 +97,17 @@ export class GuideView {
   }
 }
 
-/** Where the squad should head: the case until it is picked up, then the zone. Null for clear. */
+/**
+ * Where the squad should head: an item still needed (its hint circle while only hinted), then the
+ * zone (its hint while hinted). Null for clear.
+ */
 export function objectiveTarget(world: World): Vec2 | null {
   const o = world.objective;
-  if (o.item && o.item.carriedBy === null) return o.item.pos;
-  return o.zone ? tileCenter(o.zone) : null;
+  if (carriedCount(o) < o.need) {
+    const next = o.items.find((i) => i.carriedBy === null);
+    if (next) return next.hint ? hintCenter(next.pos, next.hint) : next.pos;
+  }
+  if (!o.zone) return null;
+  const c = tileCenter(o.zone);
+  return o.zoneHint ? hintCenter(c, o.zoneHint) : c;
 }

@@ -5,7 +5,7 @@ import { PALETTE } from './palette';
 
 const T = RENDER_CONFIG.tileSize;
 
-/** Draws the static map once. Re-create it if the map ever changes (doors, barricades later). */
+/** Draws the static map once. Doors and windows (state, above roofs) are DoorView's job. */
 export function drawMap(scene: Phaser.Scene, map: GridMap): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics();
   g.setDepth(0);
@@ -17,8 +17,14 @@ export function drawMap(scene: Phaser.Scene, map: GridMap): Phaser.GameObjects.G
     for (let x = 0; x < map.width; x++) drawStructure(g, map, x, y);
   }
   for (const p of map.props) {
-    if (p.kind === 'car') drawCar(g, p.x * T, p.y * T, p.w * T, p.h * T);
-    else drawBarrier(g, p.x * T, p.y * T);
+    const x = p.x * T;
+    const y = p.y * T;
+    if (p.kind === 'car') drawCar(g, x, y, p.w * T, p.h * T);
+    else if (p.kind === 'furniture') drawFurniture(g, x, y);
+    else if (p.kind === 'tree') drawTree(g, x, y);
+    else if (p.kind === 'rubble') drawRubble(g, x, y, p.x * 7 + p.y * 13);
+    else if (p.kind === 'dumpster') drawDumpster(g, x, y);
+    else drawBarrier(g, x, y);
   }
   return g;
 }
@@ -69,8 +75,8 @@ function drawStructure(g: Phaser.GameObjects.Graphics, map: GridMap, x: number, 
     if (getTile(map, x - 1, y) !== TILE.Wall) g.fillRect(px, py, e, T);
     if (getTile(map, x + 1, y) !== TILE.Wall) g.fillRect(px + T - e, py, e, T);
   } else if (t === TILE.Door) {
+    // Threshold only; the door leaf (open/closed) is drawn by DoorView, above the roofs.
     g.fillStyle(PALETTE.doorFrame).fillRect(px, py, T, T);
-    g.fillStyle(PALETTE.door).fillRect(px + 4, py + 4, T - 8, T - 8);
   }
 }
 
@@ -92,4 +98,26 @@ function drawCar(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number
 function drawBarrier(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
   g.fillStyle(PALETTE.barrierShade).fillRect(x + 5, y + 8, T - 10, T - 12);
   g.fillStyle(PALETTE.barrier).fillRect(x + 5, y + 5, T - 10, T - 12);
+}
+
+function drawDumpster(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
+  g.fillStyle(PALETTE.dumpsterLid).fillRect(x + 2, y + 6, T - 4, T - 8);
+  g.fillStyle(PALETTE.dumpster).fillRect(x + 2, y + 3, T - 4, T - 9);
+}
+
+function drawFurniture(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
+  g.fillStyle(PALETTE.furnitureShade).fillRect(x + 3, y + 5, T - 6, T - 7);
+  g.fillStyle(PALETTE.furniture).fillRect(x + 3, y + 3, T - 6, T - 8);
+}
+
+function drawTree(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
+  g.fillStyle(PALETTE.treeShade).fillCircle(x + T / 2 + 1, y + T / 2 + 2, T * 0.42);
+  g.fillStyle(PALETTE.tree).fillCircle(x + T / 2, y + T / 2, T * 0.4);
+}
+
+/** Broken concrete: two or three slabs, varied by position so rubble fields don't repeat. */
+function drawRubble(g: Phaser.GameObjects.Graphics, x: number, y: number, v: number): void {
+  g.fillStyle(PALETTE.barrierShade).fillRect(x + 3 + (v % 4), y + 6, T / 2, T / 3);
+  g.fillStyle(PALETTE.barrier).fillRect(x + T / 3, y + 3 + (v % 5), T / 2, T / 3);
+  if (v % 2 === 0) g.fillStyle(PALETTE.barrierShade).fillRect(x + 5, y + T / 2 + 3, T / 3, T / 4);
 }

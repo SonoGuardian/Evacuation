@@ -5,31 +5,45 @@ import { PALETTE } from './palette';
 
 const T = RENDER_CONFIG.tileSize;
 
-/** Darkens tiles the squad can't currently see. Redrawn only when visibility changes. */
+/**
+ * Fog with memory (TASK 8d): never-seen tiles are black (above roofs and doors), remembered tiles
+ * are dimmed, visible tiles are clear. Redrawn only when visibility or memory changes.
+ */
 export class FogView {
-  private readonly g: Phaser.GameObjects.Graphics;
-  private last: Uint8Array | null = null;
+  private readonly dim: Phaser.GameObjects.Graphics;
+  private readonly black: Phaser.GameObjects.Graphics;
+  private lastVisible: Uint8Array | null = null;
+  private lastMemory = -1;
 
   constructor(scene: Phaser.Scene) {
-    this.g = scene.add.graphics().setDepth(12);
+    this.dim = scene.add.graphics().setDepth(12);
+    this.black = scene.add.graphics().setDepth(16);
   }
 
-  draw(map: GridMap, visible: Uint8Array): void {
-    if (this.last === visible) return;
-    this.last = visible;
-    const g = this.g;
-    g.clear();
-    g.fillStyle(PALETTE.fog, PALETTE.fogAlpha);
-    for (let y = 0; y < map.height; y++) {
-      // Merge runs of hidden tiles into one rectangle per row.
-      let runStart = -1;
-      for (let x = 0; x <= map.width; x++) {
-        const hidden = x < map.width && visible[y * map.width + x] === 0;
-        if (hidden && runStart < 0) runStart = x;
-        if (!hidden && runStart >= 0) {
-          g.fillRect(runStart * T, y * T, (x - runStart) * T, T);
-          runStart = -1;
-        }
+  draw(map: GridMap, visible: Uint8Array, seen: Uint8Array, memoryVersion: number): void {
+    if (this.lastVisible !== visible) {
+      this.lastVisible = visible;
+      this.dim.clear().fillStyle(PALETTE.fog, PALETTE.fogAlpha);
+      fillRuns(this.dim, map, (i) => visible[i] === 0 && seen[i] === 1);
+    }
+    if (this.lastMemory !== memoryVersion) {
+      this.lastMemory = memoryVersion;
+      this.black.clear().fillStyle(PALETTE.unseen, 1);
+      fillRuns(this.black, map, (i) => seen[i] === 0);
+    }
+  }
+}
+
+/** Merge runs of matching tiles into one rectangle per row. */
+function fillRuns(g: Phaser.GameObjects.Graphics, map: GridMap, match: (i: number) => boolean): void {
+  for (let y = 0; y < map.height; y++) {
+    let runStart = -1;
+    for (let x = 0; x <= map.width; x++) {
+      const hit = x < map.width && match(y * map.width + x);
+      if (hit && runStart < 0) runStart = x;
+      if (!hit && runStart >= 0) {
+        g.fillRect(runStart * T, y * T, (x - runStart) * T, T);
+        runStart = -1;
       }
     }
   }

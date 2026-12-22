@@ -1,3 +1,4 @@
+import { reportContact } from './reportExplore';
 import { addTimeline, type TimelineKind } from './report';
 import { EVENT_LOG, type GameEventType } from '../data/events';
 import { isOutOfAmmo } from './soldierAi';
@@ -12,10 +13,11 @@ export interface GameEvent {
   type: GameEventType;
   unitId?: number;
   zombieId?: number;
+  containerId?: number;
 }
 
 /** Record an event; the buffer keeps only the last EVENT_LOG.bufferSize. */
-export function pushEvent(world: World, type: GameEventType, ids: { unitId?: number; zombieId?: number } = {}): void {
+export function pushEvent(world: World, type: GameEventType, ids: { unitId?: number; zombieId?: number; containerId?: number } = {}): void {
   world.events.push({ seq: world.eventSeq++, tick: world.tick, type, ...ids });
   const extra = world.events.length - EVENT_LOG.bufferSize;
   if (extra > 0) world.events.splice(0, extra);
@@ -36,6 +38,7 @@ export function stepEvents(world: World): void {
   for (const z of world.zombies) {
     if (z.spotted || !isAlive(z) || !squadSees(world, z.pos)) continue;
     z.spotted = true;
+    reportContact(world);
     pushEvent(world, 'Contact', { zombieId: z.id });
   }
   for (const u of world.units) {

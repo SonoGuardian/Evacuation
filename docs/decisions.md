@@ -370,3 +370,194 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   fire at long range and the noise pulled in more zombies. X still cycles Free / Return / Hold.
 - **Formations are shown as icons** (button and list); the name and description are in the tooltip and
   the accessible label.
+
+## TASK 8 (maps worth exploring)
+
+Summary of the main choices (details per step below):
+- Doors are generated closed, open when stepped on and **never close again** (Engineer later).
+- Windows block movement but not sight or shots; they are **not breakable**.
+- Loot is **rolled at map generation** (seeded), so the same seed always has the same contents.
+- The silent bonus (x1.5) applies to the **end reward only**, never to what was found.
+- Found supplies go home only if the mission succeeds; a failed mission loses its stash.
+- Run saves moved to version 2 (reserve by ammo type); **v1 saves are discarded** with the existing
+  one-time notice.
+- Blueprints support a `floors` array, but only the **layers format** with one floor is used now.
+- Playtest bots know the real objective positions (a player has hint circles), so their numbers are
+  a best case.
+
+### 8a doors, windows, roofs
+- Door state is `map.doorOpen` (one number per tile, 1 = open) inside the sim world, so it is part of
+  the snapshot and determinism. Generated doors start **closed**. Walking onto a closed door opens it
+  (no extra time) and makes a footstep-kind noise (`NOISE.doorNoiseRadius`, 3 tiles, no ring).
+  Zombies open doors too. **Doors never close again** in this task (Engineer later).
+- Closed doors block sight like walls; open doors, windows and cover do not.
+- **Windows** block movement but never sight or shooting, and count as cover for the hit roll
+  (the shooter fires through a frame). Not breakable.
+- `map.buildingId` marks every footprint tile (walls included); `buildingAt(map, tile)` queries it.
+  `world.visitedBuildings` (ascending ids) is updated in the sim when a living soldier stands inside.
+- **Roofs** are render-only: a building's roof hides it until it is in `visitedBuildings`, then stays
+  off; the fog dims it when nobody sees it. Doors and windows are drawn above roofs so entrances read.
+  Visible zombies are drawn above roofs (seen through a window or an open door).
+- **Known limitation:** walls and closed doors do not muffle noise (unchanged).
+- Test fixtures: `asciiMap` `D` = open door (old behaviour), `d` = closed door, `W` = window.
+- Fixed on the way: the quiet-route rule could move a zombie closer to the squad spawn than the
+  mission's `minSpawnDistance`; it now respects it.
+
+### 8b blueprints and the generator
+- Blueprints live in `src/data/buildings/` (one file each, `BLUEPRINTS` in `index.ts`). Added fields
+  beyond the spec: `sizeClass` (small/medium/large, drives composition), `roof` (parking has none) and
+  a legend flag `outside` for props on the lot that are not part of the building (fuel pumps).
+- An **entrance** is a door, or an open floor tile of the building, that touches outside ground; the
+  `entrances` count is validated in every rotation/mirror. Parking structures count their open sides.
+- Sizes were tuned so the large buildings fit one big block: supermarket 16x11, warehouse 16x11,
+  school 18x9, police 13x10. Where no single block fits, two blocks merge across an alley (2x1).
+- **Mission sizes moved to 8f values now** (block 40x28, district 72x48, final 56x40) because the
+  generator is built around blocks big enough for blueprints; 8f adds the rest (minimap etc.).
+- Lots: specials first (whole block, or two merged across an alley; never within 14 tiles of spawn,
+  distinct types preferred), then medium buildings take a whole block (20% of blocks), other blocks
+  split by 1-tile walkways (alley class) into lots: building 70%, parking lot, park, rubble, empty.
+  A building lot is filled along its long side with up to three small buildings.
+- Composition on 50 district seeds: about 64% small, 12% medium, 24% large (2-3 specials per map).
+  Small maps (block) have no medium buildings: none fit its blocks.
+- Interior cover (`c`) becomes furniture props; in parking structures it becomes cars.
+- Through-routes: buildings whose blueprint has opposite entrances count; if a map has fewer than
+  `minThroughBuildings`, a door is cut in the opposite wall of other buildings.
+- Streets: the entry street (left edge) and `innerMainStreets` are main roads (4 wide), the rest
+  alleys (2 wide); `map.streetClass` stores it per tile. Wrecked cars: per 100 street tiles by class;
+  on main roads they stand across the road with an optional barrier, never closing the full width.
+- Route length: the extraction zone is at least 0.7 of the map diagonal away **on foot** (one
+  Dijkstra pass, `pathDistances`); items use 0.4 (otherwise they would always sit next to the zone).
+- The final mission's central spawn is picked on a main road (main roads never become lots).
+
+### 8c resources, containers and loot
+- Resources are a registry (`src/data/resources.ts`); the run reserve is `Record<ResourceId, number>`.
+  Run save `version` 2; a v1 save is discarded with the existing one-time "old save" notice.
+  UI lists (squad panel, rewards table, change chips) iterate the registry: ammo of a class is shown
+  while someone carries that weapon or the reserve holds it; other resources always.
+- Containers come from blueprint `L` slots (kind picked from the building's loot table), trunks on 35%
+  of outdoor wrecked cars, and dumpsters (new 1-tile cover prop against building walls). Contents roll
+  at generation. Loot tables roll **one** entry per container; the generic `ammo` entry becomes a
+  weapon class the squad carries, weighted by squad composition, so found ammo is always usable.
+- A container is searched from its tile or any of the 8 neighbours (trunks and dumpsters block
+  movement). The searcher is the selected soldier nearest to it; Search is one soldier's order.
+  Containers inside a building can be targeted once the building has been entered (roof off).
+- Search interrupts: a hit, a new move, Hold or a medkit order. The timer restarts on the next try.
+- Field medkits use the brought reserve first, then medkits found in this mission (the stash).
+- Rewards: end reward = tier amount x `endRewardFactor` 0.4, min 1, rounded (survivor rewards are not
+  scaled). Tier base amounts were raised (ammo 3/4/6/7, medkits 2/2/3/4) so paid rewards are
+  ammo 1/2/2/3 and medkits 1/1/1/2. Silent bonus multiplies the end reward only, never loot.
+- Loot amount per map is set by `MissionConfig.lootFill` (chance a rolled container really holds
+  it): block 0.55, district 0.35. On 40 seeds a full sweep finds about 3.8 items on the block map
+  and 8 on the district, about 2.5-3x the end reward of the tiers they appear in.
+- The briefing loot band generates the node's map and buckets the **expected** loot (not the rolled
+  one): below 4 items Low, 4-8 Medium, 8+ High. Exact contents are never shown before searching.
+
+### 8d exploration memory, hints, intel, collect
+- Fog memory lives in the renderer (`render/fogMemory.ts`): never-seen tiles are black and drawn above
+  roofs and doors (depth 16); remembered tiles are dimmed as before. Doors are drawn as last seen.
+  Containers are drawn under the fog (their state is the squad's own doing, so no extra memory).
+  Dev "Reveal map" marks everything as seen for the rest of the mission.
+- The sim keeps its own `explored` grid, sampled every 10 ticks from squad vision (deterministic,
+  for the 8h report); intel reveals are added to it and to `world.reveals` for the renderer.
+- Hints: items (retrieve, collect) and the reach zone get a circle of radius 7 whose centre is
+  25-60% of the radius away from the target (seeded at placement). A hint clears when a living
+  soldier sees the target. Retrieve/collect missions show the zone exactly (only reach hints it).
+- Intel: one loot entry (police, school, clinic). Searching it reveals radius 12 around the first
+  active hint (items first, then the reach zone) and halves that hint's radius and offset. With no
+  hint left it reveals the area around the extraction zone. Event "IntelFound".
+- `ObjectiveState.item` became `items[]` + `need`: retrieve = 1 of 1, collect = 2 of 3. A soldier
+  may carry several items; each item has its own search timer. Collect sites prefer distinct
+  medium/large buildings, then small ones. Retrieve and collect both pay the +1 objective bonus.
+- Missions: menu "District" is now collect (2 of 3); "District: the case" keeps retrieve. Runs roll
+  block = reach/retrieve, district = collect/retrieve (clear is no longer rolled in runs; it stays
+  in the single-mission list as "City block: sweep").
+- `loudRouteAvoidRadius` 3 -> 6: the quiet route keeps clear of the loud one by the same distance a
+  guard needs (`quietClearance` + 0.5). On open maps the two used to run side by side on one wide
+  road, leaving no tile to guard (block seed 16 after the hint RNG draws shifted spawns).
+
+### 8e populations
+- Idle modes: `sleeping` (blueprint `S` slots and most outdoor zombies), `standing` (blueprint `Z`
+  slots, route guards, waves and dev spawns), `wandering` (outdoor street zombies with a patrol).
+- A sleeper wakes on any noise that reaches it (shots, footsteps, doors: the existing noise rules)
+  or a soldier within `wakeRadius` (walker 2.5, runner 3; sneaking x0.5), walls or not. On waking by
+  proximity it turns to investigate that soldier's tile; then normal rules apply. Sleepers lie flat
+  on screen.
+- Wanderers: 2-4 waypoints on street tiles of the same class, 4-12 tiles apart, looped; legs are A*
+  paths computed at spawn (no pathfinding while patrolling). They walk at 60% (walker) / 30% (runner)
+  speed. After losing a target or finishing an investigation they wait `giveUpSeconds` (6 / 4) and
+  walk back to the nearest waypoint. Cap: 0.25 per 100 tiles, at most 10.
+- Counts: density per 100 map tiles (walker 0.75, runner 0.18) +-15%, so block 7-10 + 2 and district
+  22-30 + 5-7; the run tier factor still scales the band. Buildings get at most 60% of the walkers
+  (large buildings, i.e. the specials, fill first); runners are always outdoors. Outdoor weight per
+  tile: main road 3, alley 1, other open ground 0.4; half of street zombies try to wander.
+- Quiet route: a wanderer offends if any tile of its patrol loop is within the clearance; it stops
+  patrolling and is moved like the others. Wake radii (max 3) are inside the existing 5-tile
+  clearance. Zombies that will be moved off the quiet route no longer count as loud-route guards,
+  and guards placed on the loud route stand still.
+- Few wanderers survive the quiet-route pass on the small map (0-2); the district usually keeps 1-4.
+
+### 8f map sizes, minimap, camera hook, bench
+- Map sizes are data only (block 40x28, district 72x48, final 56x40). The generator is tested on
+  24x16 up to 90x60 (`tests/mapgen.test.ts`).
+- Minimap (`src/ui/minimap.ts`): a DOM canvas in the top-right corner under the top bar, redrawn
+  ~6 times a second from sim state plus the renderer's fog memory (passed through `ViewRequests`).
+  Shows remembered ground/walls/doors, unsearched containers of entered buildings (and seen outdoor
+  ones), the squad, hint circles / known items, the extraction zone (or its hint) and the camera's
+  view rectangle. Tap/click centers the view. It starts collapsed on screens narrower than 700px;
+  a map button toggles it, a soldier button jumps to the squad's centre.
+- Camera hook `CAMERA.maxZoomOutTiles` (`src/data/camera.ts`) is `null` (off). When set, the camera
+  cannot zoom out past that many tiles across.
+- `npm run bench` runs the district sim for 3 seeds with 40 zombies: avg ~0.05 ms/tick,
+  p99 < 1 ms (budget: avg < 4 ms).
+
+### 8g reinforcement pressure
+- `MissionConfig.pressure` (`src/data/pressure.ts`): block 90 s / every 75 s / 2-3 / max 8; district
+  120 s / every 60 s / 3-4 / max 16; final, block-clear and test missions: none (block-clear would
+  otherwise never be "clear").
+- A group comes from one seeded edge tile (outer ring first, up to 3 tiles in, outdoors only) that
+  no soldier sees and that is at least 10 tiles from every soldier. Members that the squad would see
+  are dropped. If no tile qualifies, that group is skipped and the timer restarts.
+- A quarter of each group (rounded down) are Runners, the rest Walkers.
+- They investigate the last gunshot of the mission (`world.lastLoudNoise`), else a seeded random
+  street tile.
+- A "Reinforcements" log event fires (no camera target: the player doesn't know where they are).
+  The HUD line "Reinforcements: next in M:SS" appears only after the first group and hides once
+  `maxTotal` is reached.
+
+### 8h report, HUD and UI hooks
+- `MissionReport.explore` (`src/sim/reportExplore.ts`): explored %, buildings entered / total,
+  containers searched / total, loot by resource and by container kind, doors opened, reinforcement
+  groups, first contact second, and phase time. Phases are simple: `exfil` once the objective items
+  are in hand (retrieve/collect only), else `interior` while any living soldier stands on a building
+  tile, else `approach`. Time outside after the first entry counts as approach.
+- New timeline kinds: Loot, BuildingEntered, Reinforcements (all capped by `REPORT.timelineCap`).
+- Mission end: three more tiles (Explored, Containers, Loot found) on maps with buildings or
+  containers. The loot tile shows the item count with the resource list as its note. New insights
+  (data rules): most loot came from X (>= 3 items, >= 50% from one container kind), only N% explored
+  (success, < 30%), reinforcements arrived at m:ss.
+- HUD: a "Search" button (and R key) appears in Actions when a selected soldier stands within
+  search range of a known, unsearched container. A toast "+1 M4 magazine" shows when a search finds
+  something. Door states, container icons, the search ring, hint circles and the collect tracker
+  came with 8a-8d.
+- Briefing: building types present on the map (from the generated map, contents hidden) next to the
+  loot band. The map size band is the existing area label ("Small area"), so no second size row.
+- Run end totals: "Supplies found in missions" (items found, success only) and "Supplies paid at
+  extraction" (ammo/medkit rewards). Older saves without these fields count as 0.
+- Help: new "Exploring" tab (fog memory, hints, doors, searching, loot only goes home on success,
+  reinforcements) plus Search and Minimap rows in the controls list.
+
+### 8i docs, dev tools, playtest
+- Dev menu: Open all doors, Give 1 of each resource (into the mission stash, counted as found),
+  Teleport to building N (cycles through building ids), Spawn reinforcements now (next group
+  arrives and the timer restarts; disabled when the mission has no pressure or it is used up).
+  All are sim commands, so replays stay exact.
+- Loot tuning from the playtest: `lootFill` block 0.55 -> 0.75, district 0.35 -> 0.55, which puts
+  the explore bot's income share from containers at 63-71% (target 60-75%).
+- `scripts/playtest/missionBots.ts`: explore bot (sneak, Hold fire, Free once chased, searches the
+  nearest known containers for 120 s on a block / 200 s on a district, then the objective) and rush
+  bot (walk, Free fire, shortest path, no searching). `npm run playtest` prints the protocol table
+  (`playtest-maps.txt`); `tests/rushBot.test.ts` logs rush vs explore on 20 district seeds without
+  failing CI.
+- Open: rush is still too safe (it loses a soldier on about 10% of district seeds, target 50%) and
+  very fast; the explore bot spends more ammo than the rush. Not tuned further here: the next
+  balance pass needs human playtests (see README "Playtesting maps").

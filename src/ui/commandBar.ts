@@ -18,6 +18,8 @@ export interface CommandHandlers {
   gait: () => void;
   heal: () => void;
   canHeal: () => boolean;
+  search: () => void;
+  canSearch: () => boolean;
 }
 
 const FIRE_ICONS: Record<FireMode, IconName> = { free: 'fireFree', return: 'fireReturn', hold: 'fireHold' };
@@ -49,13 +51,14 @@ export class CommandBar {
       gait: new ModeButton('gait', t.gait.caption, t.gait.hint, on.gait, 'walk'),
       formation: this.formation.button,
       heal: new ModeButton('heal', t.run.mission.heal, t.run.mission.healHint, on.heal, 'medkit'),
+      search: new ModeButton('search', t.hud.search, t.hud.searchHint, on.search, 'search'),
     };
     const g = t.hud.groups;
     const b = this.buttons;
     this.groups = {
       stance: commandGroup(g.stance, [b.hold.root, b.fire.root]),
       movement: commandGroup(g.movement, [b.gait.root, b.formation.root]),
-      actions: commandGroup(g.actions, [b.heal.root]),
+      actions: commandGroup(g.actions, [b.search.root, b.heal.root]),
     };
     this.root.append(this.all.root, this.hint, this.groups.stance, this.groups.movement, this.groups.actions);
   }
@@ -73,7 +76,7 @@ export class CommandBar {
     const units = c.world.units.filter(isAlive);
     const selected = units.filter((u) => this.selection.has(u.id));
     const kits = c.world.medkits;
-    const vm = commandBarVM({ selected, medkits: kits, canHeal: this.on.canHeal() });
+    const vm = commandBarVM({ selected, medkits: kits, canHeal: this.on.canHeal(), canSearch: this.on.canSearch() });
     const visible = new Map<CommandId, boolean>();
     for (const grp of vm) for (const btn of grp.buttons) visible.set(btn.id, btn.enabled);
     const key = vm.map((grp) => `${grp.id}:${grp.buttons.map((x) => `${x.id}${x.enabled ? 1 : 0}`).join('')}`).join('|');
@@ -98,6 +101,7 @@ export class CommandBar {
     this.buttons.gait.set(gait ? t.gait[gait] : t.gait.mixed, gait ?? 'mixed');
     this.buttons.gait.setIcon(gait === 'sneak' ? 'sneak' : 'walk');
     this.formation.update();
+    this.buttons.search.set('', 'off');
     this.buttons.heal.set(kits === null ? t.run.mission.unlimited : String(kits), 'heal', !(visible.get('heal') ?? false));
   }
 }

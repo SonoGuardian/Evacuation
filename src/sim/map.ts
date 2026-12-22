@@ -7,6 +7,8 @@ export const TILE = {
   Door: 2,
   /** Low obstacle (car, barrier). Blocks movement; will give cover in combat. */
   Cover: 3,
+  /** Blocks movement, never blocks sight or shooting; counts as cover for the hit roll. */
+  Window: 4,
 } as const;
 export type TileType = (typeof TILE)[keyof typeof TILE];
 
@@ -18,9 +20,13 @@ export const SURFACE = {
 } as const;
 export type SurfaceType = (typeof SURFACE)[keyof typeof SURFACE];
 
+/** Street class per tile (0 = not a street). Main roads are wide and loud; alleys narrow and quiet. */
+export const STREET = { None: 0, Main: 1, Alley: 2 } as const;
+export type StreetClass = (typeof STREET)[keyof typeof STREET];
+
 /** Cosmetic grouping of cover tiles into objects, so the renderer can draw a car as one shape. */
 export interface MapProp {
-  kind: 'car' | 'barrier';
+  kind: 'car' | 'barrier' | 'furniture' | 'pump' | 'tree' | 'rubble' | 'dumpster';
   x: number;
   y: number;
   w: number;
@@ -35,6 +41,40 @@ export interface GridMap {
   props: MapProp[];
   /** Where the squad starts. */
   spawn: TilePos;
+  /** Door state per tile (1 = open). Only meaningful on Door tiles; doors start closed. */
+  doorOpen: number[];
+  /** Building id per tile (-1 = outside); every tile of a building footprint carries it. */
+  buildingId: number[];
+  /** Number of buildings (ids are 0..buildingCount-1). */
+  buildingCount: number;
+  /** One entry per building id. */
+  buildings: BuildingInfo[];
+  /** Blueprint markers (loot slots, zombie spawns, sleepers, interest points). */
+  markers: MapMarker[];
+  /** Street class per tile (see STREET). */
+  streetClass: number[];
+}
+
+export interface BuildingInfo {
+  id: number;
+  /** Blueprint id. */
+  type: string;
+  sizeClass: 'small' | 'medium' | 'large';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  roof: boolean;
+  /** Entrances on two opposite sides. */
+  through: boolean;
+  lootTable: string;
+}
+
+export interface MapMarker {
+  kind: 'loot' | 'zombie' | 'sleeper' | 'object';
+  x: number;
+  y: number;
+  buildingId: number;
 }
 
 export function createMap(width: number, height: number): GridMap {
@@ -46,6 +86,12 @@ export function createMap(width: number, height: number): GridMap {
     surface: new Array<SurfaceType>(n).fill(SURFACE.Street),
     props: [],
     spawn: { x: 0, y: 0 },
+    doorOpen: new Array<number>(n).fill(0),
+    buildingId: new Array<number>(n).fill(-1),
+    buildingCount: 0,
+    buildings: [],
+    markers: [],
+    streetClass: new Array<number>(n).fill(0),
   };
 }
 
@@ -67,6 +113,26 @@ export function getSurface(map: GridMap, x: number, y: number): SurfaceType {
 
 export function setSurface(map: GridMap, x: number, y: number, s: SurfaceType): void {
   if (inBounds(map, x, y)) map.surface[y * map.width + x] = s;
+}
+
+/** A closed door blocks sight like a wall (walking into it opens it). */
+export function isDoorClosed(map: GridMap, x: number, y: number): boolean {
+  return getTile(map, x, y) === TILE.Door && map.doorOpen[y * map.width + x] === 0;
+}
+
+export function setDoorOpen(map: GridMap, x: number, y: number, open: boolean): void {
+  if (inBounds(map, x, y)) map.doorOpen[y * map.width + x] = open ? 1 : 0;
+}
+
+/** Walls and closed doors block line of sight; windows, cover and open doors do not. */
+export function blocksSight(map: GridMap, x: number, y: number): boolean {
+  const t = getTile(map, x, y);
+  return t === TILE.Wall || (t === TILE.Door && map.doorOpen[y * map.width + x] === 0);
+}
+
+/** Building id at a tile, or -1 outside buildings. */
+export function buildingAt(map: GridMap, t: TilePos): number {
+  return inBounds(map, t.x, t.y) ? map.buildingId[t.y * map.width + t.x] : -1;
 }
 
 export function isWalkable(map: GridMap, x: number, y: number): boolean {

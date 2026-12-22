@@ -1,3 +1,4 @@
+import { addResources, emptyResources, totalAmmo, type Resources } from '../src/data/resources';
 import { describe, expect, it } from 'vitest';
 import { FIRST_MISSION } from '../src/data/missions';
 import { RUN } from '../src/data/run';
@@ -58,7 +59,7 @@ describe('mission <-> run bridge', () => {
   it('merges survivors, moves the dead to fallen (their ammo is gone) and heals survivors', () => {
     let run = createRun('merge');
     run = applyRunAction(applyRunAction(run, { type: 'ChooseNode', nodeId: 'L0N0' }), { type: 'StartMission' });
-    const mags = { ...run.reserve.mags };
+    const reserveBefore = { ...run.reserve };
     run = applyRunAction(run, {
       type: 'CompleteMission',
       result: {
@@ -76,8 +77,7 @@ describe('mission <-> run bridge', () => {
     // Ammo reward (if any) is the only reserve change; the dead medic's magazines did not come back.
     const reward = run.lastResult?.reward;
     const added = reward?.kind === 'ammo' ? reward.amount : 0;
-    const sum = (m: Record<string, number>) => Object.values(m).reduce((a, b) => a + b, 0);
-    expect(sum(run.reserve.mags) - sum(mags)).toBe(added);
+    expect(totalAmmo(run.reserve) - totalAmmo(reserveBefore)).toBe(added);
   });
 });
 
@@ -86,27 +86,31 @@ describe('ammo top-up', () => {
   const dry = (id: number, spare = 0): SoldierState => ({ ...startingRoster()[0], id, ammo: { loaded: 0, spare } });
 
   it('hands out magazines round-robin in roster order', () => {
-    const { roster, mags } = topUpAmmo([dry(1), dry(2)], { rifle: 3, dmr: 0, pdw: 0 });
+    const { roster, reserve: mags } = topUpAmmo([dry(1), dry(2)], res({ 'ammo.rifle': 3 }));
     expect(roster.map((s) => s.ammo)).toEqual([
       { loaded: rifle.magazine, spare: 1 },
       { loaded: rifle.magazine, spare: 0 },
     ]);
-    expect(mags.rifle).toBe(0);
+    expect(mags['ammo.rifle']).toBe(0);
   });
 
   it('respects the cap and keeps the rest in reserve', () => {
-    const { roster, mags } = topUpAmmo([dry(1, rifle.spareMagazines - 1)], { rifle: 10, dmr: 0, pdw: 0 });
+    const { roster, reserve: mags } = topUpAmmo([dry(1, rifle.spareMagazines - 1)], res({ 'ammo.rifle': 10 }));
     expect(roster[0].ammo).toEqual({ loaded: rifle.magazine, spare: rifle.spareMagazines });
-    expect(mags.rifle).toBe(8);
+    expect(mags['ammo.rifle']).toBe(8);
   });
 
   it('never creates ammo (total magazines conserved) and only uses the matching class', () => {
     const before = [dry(1), dry(2, 1), { ...startingRoster()[2], ammo: { loaded: 0, spare: 0 } }];
-    const reserve = { rifle: 2, dmr: 0, pdw: 5 };
-    const { roster, mags } = topUpAmmo(before, reserve);
+    const reserve = res({ 'ammo.rifle': 2, 'ammo.pdw': 5 });
+    const { roster, reserve: mags } = topUpAmmo(before, reserve);
     const count = (r: SoldierState[]) => r.reduce((a, s) => a + s.ammo.spare + (s.ammo.loaded > 0 ? 1 : 0), 0);
-    expect(count(roster) + mags.rifle + mags.dmr + mags.pdw).toBe(count(before) + 7);
+    expect(count(roster) + totalAmmo(mags)).toBe(count(before) + 7);
     expect(roster[2].ammo).toEqual({ loaded: 0, spare: 0 }); // marksman: no dmr mags in reserve
-    expect(mags.pdw).toBe(5);
+    expect(mags['ammo.pdw']).toBe(5);
   });
 });
+
+function res(r: Partial<Resources>): Resources {
+  return addResources(emptyResources(), r);
+}

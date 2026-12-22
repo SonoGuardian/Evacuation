@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { GridMap } from '../sim/map';
+import { CAMERA } from '../data/camera';
 import { RENDER_CONFIG } from './config';
 
 /**
@@ -24,6 +25,20 @@ export class CameraControl {
     return this.map.height * RENDER_CONFIG.tileSize;
   }
 
+  /** Furthest zoom-out: the render minimum, or tighter when CAMERA.maxZoomOutTiles limits the view. */
+  private minZoom(): number {
+    const tiles = CAMERA.maxZoomOutTiles;
+    if (tiles === null) return RENDER_CONFIG.minZoom;
+    return Math.max(RENDER_CONFIG.minZoom, maxZoomOutZoom(this.cam.width, tiles));
+  }
+
+  /** Visible world rectangle in pixels. */
+  visibleRect(): { x: number; y: number; w: number; h: number } {
+    const c = this.cam;
+    const tl = this.screenToWorld(c.x, c.y);
+    return { x: tl.x, y: tl.y, w: c.width / c.zoom, h: c.height / c.zoom };
+  }
+
   screenToWorld(sx: number, sy: number): { x: number; y: number } {
     const c = this.cam;
     return {
@@ -46,7 +61,7 @@ export class CameraControl {
   setZoomAt(zoom: number, sx: number, sy: number): void {
     const c = this.cam;
     const anchor = this.screenToWorld(sx, sy);
-    c.zoom = Phaser.Math.Clamp(zoom, RENDER_CONFIG.minZoom, RENDER_CONFIG.maxZoom);
+    c.zoom = Phaser.Math.Clamp(zoom, this.minZoom(), RENDER_CONFIG.maxZoom);
     c.scrollX = anchor.x - (sx - c.x - c.width / 2) / c.zoom - c.width / 2;
     c.scrollY = anchor.y - (sy - c.y - c.height / 2) / c.zoom - c.height / 2;
     this.clamp();
@@ -60,7 +75,7 @@ export class CameraControl {
     const c = this.cam;
     const fitZoom = Math.min(c.width / this.mapW, c.height / this.mapH) * RENDER_CONFIG.fitMargin;
     const readable = RENDER_CONFIG.minStartTilePx / RENDER_CONFIG.tileSize;
-    c.zoom = Phaser.Math.Clamp(Math.max(fitZoom, readable), RENDER_CONFIG.minZoom, RENDER_CONFIG.maxZoom);
+    c.zoom = Phaser.Math.Clamp(Math.max(fitZoom, readable), this.minZoom(), RENDER_CONFIG.maxZoom);
     const center = fitZoom >= readable ? { x: this.mapW / 2, y: this.mapH / 2 } : focus;
     c.scrollX = center.x - c.width / 2;
     c.scrollY = center.y - c.height / 2;
@@ -96,4 +111,9 @@ export class CameraControl {
     c.scrollX = cx - c.width / 2;
     c.scrollY = cy - c.height / 2;
   }
+}
+
+/** Zoom at which `tiles` tiles fill a screen `screenWidth` px wide (the camera limit hook). */
+export function maxZoomOutZoom(screenWidth: number, tiles: number): number {
+  return screenWidth / (tiles * RENDER_CONFIG.tileSize);
 }

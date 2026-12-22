@@ -7,7 +7,7 @@ import type { MissionEndInput } from '../viewmodels/missionInput';
 /** One dash pattern per soldier so paths differ without colour. */
 const DASHES: number[][] = [[], [6, 4], [2, 3], [8, 3, 2, 3], [1, 6], [10, 6]];
 const ROLE_COLORS: Record<string, string> = { assault: '#a8b874', marksman: '#8fb0c8', medic: '#d1937e' };
-const TILE_COLORS: Record<number, string> = { [TILE.Floor]: '#1b1f23', [TILE.Wall]: '#3c4248', [TILE.Door]: '#5a4a2a', [TILE.Cover]: '#2c3237' };
+const TILE_COLORS: Record<number, string> = { [TILE.Floor]: '#1b1f23', [TILE.Wall]: '#3c4248', [TILE.Door]: '#5a4a2a', [TILE.Cover]: '#2c3237', [TILE.Window]: '#4a5862' };
 
 /**
  * Top-down recap: map tiles, shot density (where the squad stood when shots were fired), soldier
@@ -81,10 +81,10 @@ function draw(input: MissionEndInput, cell: number): HTMLCanvasElement {
     g.arc((map.zone.x + 0.5) * cell, (map.zone.y + 0.5) * cell, Math.max(1, map.zoneRadius) * cell, 0, Math.PI * 2);
     g.stroke();
   }
-  if (map.item) {
+  for (const it of map.items) {
     g.setLineDash([]);
     g.strokeStyle = '#d8dfb0';
-    g.strokeRect((map.item.x + 0.2) * cell, (map.item.y + 0.2) * cell, cell * 0.6, cell * 0.6);
+    g.strokeRect((it.x + 0.2) * cell, (it.y + 0.2) * cell, cell * 0.6, cell * 0.6);
   }
   input.soldiers.forEach((s, i) => {
     const pts = r.trace.filter((p) => p.id === s.id);

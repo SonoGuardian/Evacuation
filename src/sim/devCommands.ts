@@ -1,6 +1,7 @@
 import { getWeapon } from '../data/weapons';
 import type { DevCommand } from './commands';
-import { nearestWalkableTiles } from './map';
+import { isDoorClosed, nearestWalkableTiles, setDoorOpen } from './map';
+import { sendReinforcementsNow } from './pressure';
 import { addZombie } from './spawn';
 import { tileCenter } from './types';
 import { type Unit, isAlive } from './unit';
@@ -36,13 +37,25 @@ export function applyDevCommand(world: World, cmd: DevCommand): void {
     case 'DevCompleteObjective': {
       const o = world.objective;
       const carrier = world.units.find(isAlive);
-      if (o.item && o.item.carriedBy === null && carrier) {
-        o.item.carriedBy = carrier.id;
-        o.item.pos = { ...carrier.pos };
+      for (const item of o.items.filter((i) => i.carriedBy === null).slice(0, Math.max(0, o.need - o.items.filter((i) => i.carriedBy !== null).length))) {
+        if (!carrier) break;
+        item.carriedBy = carrier.id;
+        item.pos = { ...carrier.pos };
+        item.hint = null;
       }
       o.complete = true;
       break;
     }
+    case 'DevOpenDoors':
+      for (let y = 0; y < world.map.height; y++) for (let x = 0; x < world.map.width; x++) if (isDoorClosed(world.map, x, y)) setDoorOpen(world.map, x, y, true);
+      break;
+    case 'DevGiveResource':
+      world.stash[cmd.resource] += cmd.amount;
+      world.found[cmd.resource] += cmd.amount;
+      break;
+    case 'DevReinforcements':
+      sendReinforcementsNow(world);
+      break;
   }
 }
 

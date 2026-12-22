@@ -1,6 +1,7 @@
 import { getRole } from '../../data/roles';
 import { RUN, SURVIVOR_NAMES } from '../../data/run';
 import { STARTING_SQUAD } from '../../data/soldiers';
+import { type Resources, ammoResource } from '../../data/resources';
 import { WEAPONS, type WeaponId, getWeapon } from '../../data/weapons';
 import { pick } from './seed';
 import type { RunState, SoldierState } from './types';
@@ -28,11 +29,6 @@ export function startingRoster(): SoldierState[] {
   });
 }
 
-export function emptyMags(): Record<WeaponId, number> {
-  const mags = {} as Record<WeaponId, number>;
-  for (const id of Object.keys(WEAPONS) as WeaponId[]) mags[id] = 0;
-  return mags;
-}
 
 /** A rescued survivor: seeded name/role, `survivorHpPct` HP, no ammo (the reserve top-up arms them). */
 export function makeSurvivor(run: RunState, ...seedParts: readonly (string | number)[]): SoldierState {
@@ -70,27 +66,28 @@ export function heal(s: SoldierState, pct: number): SoldierState {
  */
 export function topUpAmmo(
   roster: readonly SoldierState[],
-  mags: Readonly<Record<WeaponId, number>>,
-): { roster: SoldierState[]; mags: Record<WeaponId, number> } {
+  reserve: Readonly<Resources>,
+): { roster: SoldierState[]; reserve: Resources } {
   const out = roster.map((s) => ({ ...s, ammo: { ...s.ammo } }));
-  const left = { ...mags };
-  for (const weaponId of Object.keys(left) as WeaponId[]) {
+  const left = { ...reserve };
+  for (const weaponId of Object.keys(WEAPONS) as WeaponId[]) {
+    const id = ammoResource(weaponId);
     const weapon = getWeapon(weaponId);
     const users = out.filter((s) => weaponOf(s) === weaponId);
     let gave = true;
-    while (left[weaponId] > 0 && gave) {
+    while (left[id] > 0 && gave) {
       gave = false;
       for (const s of users) {
-        if (left[weaponId] === 0) break;
+        if (left[id] === 0) break;
         if (s.ammo.loaded === 0) s.ammo.loaded = weapon.magazine;
         else if (s.ammo.spare < weapon.spareMagazines) s.ammo.spare++;
         else continue;
-        left[weaponId]--;
+        left[id]--;
         gave = true;
       }
     }
   }
-  return { roster: out, mags: left };
+  return { roster: out, reserve: left };
 }
 
 /** True if this soldier starts a mission below the loadout cap. */

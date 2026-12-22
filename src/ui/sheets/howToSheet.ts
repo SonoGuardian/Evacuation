@@ -10,6 +10,7 @@ const TAB_ICONS: Record<HelpTab, IconName[]> = {
   basics: ['soldier', 'pause', 'play'],
   combat: ['fireFree', 'fireReturn', 'fireHold', 'target'],
   stealth: ['noise', 'walk', 'sneak'],
+  exploring: ['map', 'door', 'search', 'case'],
   formations: ['formationFree', 'formationColumn', 'formationLine', 'formationWedge'],
   run: ['target', 'cache', 'camp', 'flag'],
 };

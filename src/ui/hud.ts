@@ -1,8 +1,11 @@
+import { resourceList } from './resourceText';
+import { nextReinforcementIn } from '../sim/pressure';
+import { formatTime } from './format/time';
 import { DEV_TOOLS } from '../data/dev';
 import { SIM_CONFIG } from '../data/sim';
 import { t } from '../i18n/en';
 import type { DevState } from '../input/devState';
-import { healPair, orderCycleFireMode, orderHeal, orderHold, orderToggleGait, selectAll } from '../input/orders';
+import { healPair, orderCycleFireMode, orderHeal, orderHold, orderToggleGait, nearbyContainer, orderSearchNearby, selectAll } from '../input/orders';
 import type { Selection } from '../input/selection';
 import type { ViewRequests } from '../input/viewRequests';
 import type { SimController } from '../sim/controller';
@@ -21,6 +24,7 @@ import { openHelpMenu } from './sheets/helpMenu';
 import { openShortcuts } from './sheets/howToSheet';
 import { sheetOpen } from './components/sheet';
 import { SquadList } from './squadList';
+import { Minimap } from './minimap';
 import { nextHint } from './viewmodels/hintRules';
 import { queuedOrderCount } from './viewmodels/hudVM';
 
@@ -45,6 +49,8 @@ export class Hud {
   private readonly commands: CommandBar;
   private readonly devMenu: DevMenu;
   private readonly hints = new Hints();
+  private readonly pressure = el('div', 'hud-pressure');
+  private readonly minimap: Minimap;
   private endShown = false;
   /** "?" opens the keyboard shortcuts (desktop). */
   private readonly onKey = (e: KeyboardEvent) => {
@@ -86,12 +92,15 @@ export class Hud {
       gait: () => orderToggleGait(controller, selection),
       heal: () => orderHeal(controller, selection),
       canHeal: () => healPair(controller, selection) !== null,
+      search: () => orderSearchNearby(controller, selection),
+      canSearch: () => nearbyContainer(controller, selection) !== null,
     });
     this.bottom.append(this.squad.root, this.commands.root);
+    this.minimap = new Minimap(controller, view);
 
     const head = el('div', 'hud-head');
-    head.append(this.top, this.paused, this.hints.root, this.log.root);
-    root.append(head, this.bottom, this.devMenu.panel, this.commands.formationPanel);
+    head.append(this.top, this.paused, this.pressure, this.hints.root, this.log.root);
+    root.append(head, this.minimap.root, this.bottom, this.devMenu.panel, this.commands.formationPanel);
     window.addEventListener('keydown', this.onKey);
     const loop = () => {
       this.update();
@@ -108,6 +117,14 @@ export class Hud {
     this.root.replaceChildren();
   }
 
+  /** "Reinforcements: next in M:SS", only once the first group has arrived (TASK 8g). */
+  private updatePressure(): void {
+    const p = this.controller.world.pressure;
+    const next = p && p.groups > 0 ? nextReinforcementIn(p) : null;
+    setText(this.pressure, next === null ? '' : t.reinforcements(formatTime(Math.max(0, next))));
+    this.pressure.classList.toggle('hidden', next === null);
+  }
+
   private update(): void {
     const c = this.controller;
     this.pauseBtn.set(c.paused ? 'play' : 'pause', c.paused ? t.hud.resume : t.hud.pause);
@@ -117,6 +134,7 @@ export class Hud {
     this.tracker.set(tr.icon, tr.text, tr.progress);
     this.updatePaused();
     this.log.update(c.world);
+    this.updatePressure();
     this.squad.update();
     this.commands.update();
     this.devMenu.update();
@@ -127,6 +145,8 @@ export class Hud {
     }
     this.view.insets.top = this.top.getBoundingClientRect().bottom + (c.paused ? this.paused.offsetHeight : 0);
     this.view.insets.bottom = window.innerHeight - this.bottom.getBoundingClientRect().top;
+    this.minimap.root.style.top = `${Math.round(this.top.getBoundingClientRect().bottom + 8)}px`;
+    this.minimap.update();
     if (c.world.outcome && !this.endShown) {
       this.endShown = true;
       this.root.append(createEndScreen(c.world, this.actions));
@@ -152,6 +172,11 @@ export class Hud {
     const fresh = w.events.filter((e) => e.seq > this.lastEventSeq);
     if (fresh.length) this.lastEventSeq = fresh[fresh.length - 1].seq;
     if (fresh.some((e) => e.type === 'SoldierDown')) vibrateCasualty();
+    for (const e of fresh) {
+      if (e.type !== 'Looted' || e.containerId === undefined) continue;
+      const found = resourceList(w.containers[e.containerId]?.contents ?? {});
+      if (found !== t.nothingFound) toast(t.hud.lootToast(found));
+    }
     if (w.outcome) return;
     const id = nextHint(
       {

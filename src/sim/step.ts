@@ -1,9 +1,15 @@
+import { stepExploreReport } from './reportExplore';
+import { stepPressure } from './pressure';
 import { addTimeline, stepReport } from './report';
 import { COMBAT } from '../data/combat';
+import { stepDoors } from './doors';
 import { stepEvents } from './events';
 import { stepFieldMedic } from './fieldMedic';
 import { stepMovement } from './movement';
-import { stepObjective } from './objective';
+import { zombieSpeed } from './patrol';
+import { carriedCount, stepObjective } from './objective';
+import { stepSearch } from './search';
+import { stepExplore } from './explore';
 import { stepSoldierMovement } from './soldierMove';
 import { stepSoldierCombat } from './soldierAi';
 import { isAlive } from './unit';
@@ -17,20 +23,25 @@ import { stepZombie } from './zombieAi';
 export function stepWorld(world: World, dt: number): void {
   for (const z of world.zombies) if (isAlive(z)) stepZombie(world, z, dt);
   for (const u of world.units) if (isAlive(u)) stepSoldierCombat(world, u, dt);
-  for (const z of world.zombies) if (isAlive(z)) stepMovement(z, dt);
+  for (const z of world.zombies) if (isAlive(z)) stepMovement(z, dt, zombieSpeed(z));
   for (const u of world.units) if (isAlive(u)) stepSoldierMovement(world, u, dt);
   for (const u of world.units) if (isAlive(u)) stepFieldMedic(world, u, dt);
+  for (const u of world.units) if (isAlive(u)) stepSearch(world, u, dt);
+  stepDoors(world);
+  stepExplore(world);
   const keepShots = Math.round(COMBAT.shotLogSeconds / dt);
   const keepNoise = Math.round(COMBAT.noiseLogSeconds / dt);
   world.shots = world.shots.filter((s) => world.tick - s.tick < keepShots);
   world.noises = world.noises.filter((n) => world.tick - n.tick < keepNoise);
   stepObjective(world, dt);
+  stepPressure(world, dt);
   stepEvents(world);
   const ended = world.outcome;
   world.outcome = checkOutcome(world);
+  stepExploreReport(world);
   stepReport(world);
   if (!ended && world.outcome) addTimeline(world, { kind: OUTCOME_MILESTONE[world.outcome] });
-  if (world.outcome === 'extracted' && world.objective.item?.carriedBy != null) world.stats.itemRecovered = true;
+  if (world.outcome === 'extracted' && world.objective.need > 0 && carriedCount(world.objective) >= world.objective.need) world.stats.itemRecovered = true;
   world.tick++;
 }
 

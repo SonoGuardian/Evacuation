@@ -1,5 +1,6 @@
+import { endRewardAmount } from './rewards';
 import { DISTRICT_MISSION, FINAL_MISSION, FIRST_MISSION, type MissionConfig } from '../../data/missions';
-import { CLEAR, REACH, RETRIEVE, type ObjectiveConfig, type ObjectiveType } from '../../data/objectives';
+import { CLEAR, COLLECT, REACH, RETRIEVE, type ObjectiveConfig, type ObjectiveType } from '../../data/objectives';
 import { RUN_LAYOUT, RUN_OBJECTIVES, RUN_TIERS, type RewardKind, type TierConfig } from '../../data/run';
 import { FINAL } from '../../data/finalMission';
 import { deriveSeed, pick, roll } from './seed';
@@ -27,7 +28,7 @@ export function generateRunMap(seed: string): RunNode[][] {
         rewardKind = REWARD_KINDS[(start + k + 1) % REWARD_KINDS.length];
       }
       used.push(rewardKind);
-      const reward: Reward = { kind: rewardKind, amount: tierConfig(layer.tier).reward[rewardKind] };
+      const reward: Reward = { kind: rewardKind, amount: endRewardAmount(rewardKind, layer.tier) };
       return { id, kind, tier: layer.tier, risk: riskOf(layer.tier, mission), mission, reward };
     });
   });
@@ -37,7 +38,7 @@ function missionSpec(seed: string, layer: number, index: number, tier: number): 
   const cfg = tierConfig(tier);
   const template = roll(seed, 'template', layer, index) < cfg.blockChance ? 'block' : 'district';
   // The fixed opener is always a plain "reach" mission.
-  const objective: ObjectiveType = layer === 0 ? 'reach' : pick(RUN_OBJECTIVES, seed, 'objective', layer, index);
+  const objective: ObjectiveType = layer === 0 ? 'reach' : pick(RUN_OBJECTIVES[template], seed, 'objective', layer, index);
   const base = template === 'block' ? FIRST_MISSION : DISTRICT_MISSION;
   const lo = base.zombies.reduce((a, g) => a + g.count[0], 0);
   const hi = base.zombies.reduce((a, g) => a + g.count[1], 0);
@@ -74,7 +75,7 @@ export function riskOf(tier: number, m: MissionSpec): number {
 export function missionConfigFor(spec: MissionSpec): MissionConfig {
   if (spec.template === 'final') return FINAL_MISSION;
   const base = spec.template === 'block' ? FIRST_MISSION : DISTRICT_MISSION;
-  const objectives: Record<string, ObjectiveConfig> = { reach: REACH, retrieve: RETRIEVE, clear: CLEAR };
+  const objectives: Record<string, ObjectiveConfig> = { reach: REACH, retrieve: RETRIEVE, clear: CLEAR, collect: COLLECT };
   const [lo, hi] = spec.zombieBand;
   return {
     ...base,

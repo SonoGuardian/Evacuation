@@ -3,22 +3,31 @@
 Browser real-time tactics roguelike with active pause: lead a small squad through a
 zombie-infested modern city. Runs on desktop (mouse + keyboard) and phones (touch).
 
-Current state (TASK 6): a roguelike **run**: a persistent squad moves through a route of missions,
-supply caches and camps to a final "hold the evacuation point" mission. Ammo and medkits come from a
-shared reserve, soldiers who die stay dead, survivors can join. Single missions are still available.
+Current state (TASK 8): a roguelike **run**: a persistent squad moves through a route of missions,
+supply caches and camps to a final "hold the evacuation point" mission. Ammo (per weapon type) and
+medkits come from a shared reserve, soldiers who die stay dead, survivors can join. Single missions
+are still available.
 
-Mission features so far: procedurally generated maps, A* movement, pause with queued orders, 1x/2x
-speed, camera pan/zoom, autonomous shooting (line of sight, cover, accuracy curve, limited ammo), fog of
-war, gunshot and footstep noise, Walker and Runner zombies, objectives (reach extraction, retrieve the
-case, clear the area, hold the zone), fire discipline (Free / Return / Hold), sneaking, formations, an
-event log with auto-pause, "last seen" markers, Medic field medkits, and a dev menu for testing.
-Every reach / retrieve mission can be finished without a shot: the shortest route is guarded, a quieter
-detour is kept free.
+Mission features so far: procedurally generated city maps built from building blueprints (houses,
+shops, apartments, a clinic, police station, warehouse, school, supermarket, gas station, parking),
+closed doors, windows and roofs, fog of war that remembers what was seen, a minimap, A* movement,
+pause with queued orders, 1x/2x speed, camera pan/zoom, autonomous shooting (line of sight, cover,
+accuracy curve, limited ammo), gunshot and footstep noise, Walker and Runner zombies (sleeping,
+standing or wandering), objectives with rough hint areas (reach extraction, retrieve the case,
+collect components, clear the area, hold the zone), containers to search for magazines, medkits and
+intel, reinforcements that arrive from the map edge the longer a mission takes, fire discipline
+(Free / Return / Hold), sneaking, formations, an event log with auto-pause, Medic field medkits, a
+detailed mission report, and a dev menu for testing. Every reach / retrieve mission can be finished
+without a shot: the shortest route is guarded, a quieter detour is kept free.
 
 Single missions (main menu, "Single mission"):
-- **City block**: reach the extraction point at the map edge.
-- **District** (larger): find the case inside a building, then reach extraction with it.
-- **City block: sweep**: kill every zombie.
+- **City block** (40x28): reach the extraction point at the map edge. 7-10 Walkers, 2 Runners;
+  reinforcements from 1:30.
+- **District** (72x48): collect 2 of 3 components hidden in buildings, then extract. 22-30 Walkers,
+  5-7 Runners; reinforcements from 2:00.
+- **District: retrieve** (72x48): find the case inside a building, then extract with it.
+- **City block: sweep** (40x28): kill every zombie (no reinforcements).
+- The run's final mission (56x40) is a hold against waves.
 
 ## Requirements
 
@@ -41,6 +50,7 @@ the map, otherwise every start gets a new random seed (shown on the end screen).
 ```bash
 npm test        # Vitest: sim logic (pathfinding, movement, pause, combat, LOS, zombies, determinism)
 npm run playtest # automated bot runs; prints the playtest table (see "Playtesting the run")
+npm run bench    # sim performance check (avg ms per tick on the district map)
 npm run build   # type-checks sim without DOM types, the game, the tests, then builds to dist/
 npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 ```
@@ -54,6 +64,8 @@ npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 | Select all | A, or the All button | All button |
 | Move | Right click on the ground | Tap the ground |
 | Focus fire | Right click on a zombie | Tap a zombie |
+| Search a container (crate, cabinet, car trunk...) | Right click on it (the nearest selected soldier searches), or R / the Search button when standing next to it | Tap it, or the Search button next to it |
+| Minimap | Click to move the view; map button hides it, soldier button jumps to the squad | Same (hidden by default on phones) |
 | Fire mode (Free / Return / Hold) | X, or the Fire button | Fire button |
 | Walk / Sneak | C, or the Move button | Move button |
 | Formation (Free / Column / Line / Wedge) | G or the Formation button opens the list (preview on hover) | Formation button |
@@ -69,7 +81,7 @@ npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 | Keyboard shortcuts | ? | - |
 | Auto-pause settings | Help → Settings (saved in the browser) | Help → Settings |
 | Jump to auto-pause reason | Jump to in the PAUSED strip | Jump to |
-| Dev tools | Dev button (spawn zombies, reveal map, refill ammo, teleport to extraction, complete objective); hide it in Settings | Dev button |
+| Dev tools | Dev button (spawn zombies, reveal map, refill ammo, teleport to extraction or into a building, complete objective, open all doors, give resources, spawn reinforcements now); hide it in Settings | Dev button |
 | Pan | Right or middle drag, arrow keys | One-finger drag |
 | Zoom | Mouse wheel | Pinch |
 
@@ -77,7 +89,12 @@ Orders given while paused are shown as dashed amber lines (to each soldier's for
 execute when you resume; the PAUSED strip under the top bar counts them. By default the game
 auto-pauses when a soldier goes down or runs out of ammo (toggles in Settings). The command bar only
 shows actions that fit the selection. Arrows at the screen edge point to the objective (amber) and to
-known zombies near the squad (red) when they are off screen. The shortest way to the objective is guarded; a quieter detour always exists.
+known zombies near the squad (red) when they are off screen. Never-seen ground is black; places you
+have seen stay dimmed. Objectives are only known roughly at first: a dashed hint circle marks the
+area until a soldier sees the case, component or zone. Intel (maps, radio logs) found in police
+stations, schools and clinics marks an area and narrows a hint. The shortest way to the objective is guarded; a quieter detour always exists. Loot
+from containers goes home only if the mission succeeds. The longer a mission takes, the more zombies
+arrive from the map edge (they head for the last gunshot); a timer shows after the first group.
 
 ## Settings
 
@@ -109,10 +126,14 @@ needed: `?screen=<name>&fixture=<name>`, for example `?screen=missionEnd&fixture
   bundles. Camp = rest (everyone +30% HP) and/or spend medkits (+50% HP each). The last layer is the
   final: hold the evacuation point for 2:30 against waves.
 - **Economy:** before each mission spare magazines from the reserve are handed out round-robin up to
-  each soldier's loadout. A mission finished with at most 2 shots earns the silent bonus (reward x1.5).
+  each soldier's loadout. The mission end reward is small (tier amount x0.4); most supplies come from
+  **searching containers** (3 s, silent, interrupted by a hit or a new order). Found ammo for the
+  searcher's own weapon goes straight into their spare magazines; the rest goes to the mission stash,
+  which joins the reserve only if the mission succeeds. The briefing shows the expected loot as
+  Low / Medium / High. A mission finished with at most 2 shots earns the silent bonus (end reward x1.5).
   Dead soldiers keep their ammo with them (it is lost). Survivors join at 70% HP with an empty belt.
 - **Save / resume:** the run is saved in the browser after every step (`localStorage`,
-  `evacuation.run.v1`). Reloading the page resumes the run. A mission in progress is not saved:
+  `evacuation.run.v1`, format version 2; an older save is discarded with a notice). Reloading the page resumes the run. A mission in progress is not saved:
   after a reload it starts again from the beginning with the same map and squad.
 - **Run log:** the end screen has **Copy run log** (JSON). The last 10 finished runs are kept in
   `evacuation.runlog.v1`.
@@ -148,6 +169,58 @@ Bot results on 2026-12-21 (12 runs):
 | Silent bonus | 36/56 missions (64%) | slightly high |
 | Medkits left at the end | 2-14 per run | healing undervalued |
 | Mission length | avg 1.1 min (0.3-2.5) | too short |
+
+## Playtesting maps (TASK 8)
+
+`npm run playtest` also plays single missions with two scripted bots (10 seeds each, change with
+`PLAYTEST_SEEDS`) and prints the protocol table to `playtest-maps.txt`:
+- **explore**: sneaks with fire mode Hold (Free once something chases), searches the nearest known
+  containers for 2 min on a block / 3:20 on a district, then does the objective;
+- **rush**: walks with Free fire straight to the objective, never searches.
+
+`tests/rushBot.test.ts` runs rush vs explore on 20 district seeds inside `npm test` and only logs
+the numbers (it does not fail on balance). Targets and what counts as a problem:
+
+| Metric | Target | Problem if |
+| --- | --- | --- |
+| Median mission time | block 2.5-4 min, district 4-6 min | < 2 / > 8 min |
+| Explored % at extraction | median 40-70% | < 25% or > 90% |
+| Share of mission income from containers | 60-75% | < 40% or > 90% |
+| Straight rush | loses >= 1 soldier on >= 50% of district seeds, income < 30% of a full explore | rush is always best |
+| Deaths per mission | 0.3-1.0 | ~0 or > 2 |
+| Silent missions (<= 2 shots) | 15-40% | ~0% or > 60% |
+| Buildings entered / total | median 25-50% | none or all |
+| Reinforcement groups seen | 1-4 | 0 always or > 8 |
+
+Bot results on 2026-12-22 (10 seeds per mission):
+
+| Metric | block explore | block rush | district explore | district rush |
+| --- | --- | --- | --- | --- |
+| Missions won | 9/10 | 10/10 | 8/10 | 10/10 |
+| Median mission time | 2.3 min | 0.3 min | 4.2 min | 0.7 min |
+| Median explored % at the end | 95% | 85% | 78% | 65% |
+| Median buildings entered | 80% | 0% | 46% | 18% |
+| Items found (avg) | 4.5 | 0 | 4.5 | 0 |
+| Income share from containers | 71% | 0% | 63% | 0% |
+| Deaths per mission | 0.50 | 0.00 | 0.90 | 0.10 |
+| Missions losing >= 1 soldier | 20% | 0% | 30% | 10% |
+| Rounds fired (avg) | 90 | 68 | 221 | 138 |
+| Silent missions | 0% | 0% | 0% | 0% |
+| Reinforcement groups (median) | 1 | 0 | 3 | 0 |
+
+Verdict: mission length, income share and reinforcements are in range for the explore bot. The
+rush is too safe and too fast (it brings back about 40% of the explore bot's income but loses
+fewer soldiers and less ammo). The bots never go silent because they switch to Free fire on the
+first chase; human playtests are needed before the next balance pass.
+
+## Adding content
+
+- **A building:** see [docs/blueprints.md](docs/blueprints.md) (legend, rules, two annotated
+  examples). In short: a new file in `src/data/buildings/` with rows like `#L..D..#`, one line in
+  `src/data/buildings/index.ts`, a display name in `src/i18n/enRun.ts`, then `npm test`.
+- **A resource** (scrap, fuel...): add its id to `ResourceId` and an entry to `RESOURCES` in
+  `src/data/resources.ts`, its names to `t.resources` in `src/i18n/en.ts`, and loot entries for it
+  in `src/data/loot.ts`. Reserves, stashes, the report and the run screens iterate the registry.
 
 ## Deploy (GitHub Pages)
 

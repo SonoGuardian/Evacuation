@@ -15,6 +15,8 @@ export const NOISE = {
     walk: { speedFactor: 1.0, stepNoiseRadius: 5, detectionFactor: 1.0 },
     sneak: { speedFactor: 0.5, stepNoiseRadius: 1.5, detectionFactor: 0.5 },
   } satisfies Record<Gait, GaitDef>,
+  /** Opening a closed door (unit or zombie walks into it): a footstep-kind noise of this radius. */
+  doorNoiseRadius: 3,
   /** A moving soldier makes one footstep sound this often. */
   stepNoiseIntervalSeconds: 0.4,
 } as const;

@@ -3,7 +3,7 @@ import { RUN, RUN_LAYOUT } from '../src/data/run';
 import { applyRunAction, createRun } from '../src/sim/run/reducer';
 import { applyReward, cacheOptions, earnedReward, splitAmmo } from '../src/sim/run/rewards';
 import { makeSurvivor, startingRoster } from '../src/sim/run/roster';
-import { generateRunMap, missionConfigFor } from '../src/sim/run/runMap';
+import { generateRunMap, missionConfigFor, tierConfig } from '../src/sim/run/runMap';
 import { deriveSeed } from '../src/sim/run/seed';
 import type { MissionResult, RunNode } from '../src/sim/run/types';
 
@@ -72,7 +72,7 @@ describe('rewards', () => {
     let run = createRun('s');
     run = applyReward(run, { kind: 'survivor', amount: 3 }, 'x');
     expect(run.roster).toHaveLength(RUN.maxRoster);
-    expect(run.reserve.medkits).toBe(RUN.startMedkits + RUN.survivorFallbackMedkits);
+    expect(run.reserve.medkit).toBe(RUN.startMedkits + RUN.survivorFallbackMedkits);
     const s = run.roster[4];
     expect(s.hp).toBe(Math.round(s.maxHp * RUN.survivorHpPct));
     expect(s.ammo).toEqual({ loaded: 0, spare: 0 });
@@ -93,7 +93,7 @@ describe('rewards', () => {
     run = applyRunAction(run, { type: 'ChooseNode', nodeId: cacheId });
     expect(run.phase).toBe('cache');
     run = applyRunAction(run, { type: 'CachePick', option: 'medkits' });
-    expect(run.reserve.medkits).toBe(RUN.startMedkits + 1);
+    expect(run.reserve.medkit).toBe(RUN.startMedkits + tierConfig(2).reward.medkits);
     expect(run.position).toEqual({ layer: 2, nodeId: null });
     expect(run.log.at(-1)).toEqual({ type: 'cache', picked: 'medkits' });
   });

@@ -30,13 +30,18 @@ export interface TierConfig {
 
 /** Index = tier - 1 (tiers 1-4; the final has its own config). */
 export const RUN_TIERS: readonly TierConfig[] = [
-  { zombieCountFactor: 0.7, runnerShare: 0.12, blockChance: 1, reward: { ammo: 2, medkits: 1, survivor: 1 } },
-  { zombieCountFactor: 0.9, runnerShare: 0.18, blockChance: 0.7, reward: { ammo: 3, medkits: 1, survivor: 1 } },
-  { zombieCountFactor: 1.1, runnerShare: 0.24, blockChance: 0.3, reward: { ammo: 4, medkits: 2, survivor: 1 } },
-  { zombieCountFactor: 1.3, runnerShare: 0.3, blockChance: 0.2, reward: { ammo: 5, medkits: 2, survivor: 1 } },
+  // Reward amounts are before RUN.endRewardFactor (8c): paid ammo 1/2/2/3, medkits 1/1/1/2.
+  { zombieCountFactor: 0.7, runnerShare: 0.12, blockChance: 1, reward: { ammo: 3, medkits: 2, survivor: 1 } },
+  { zombieCountFactor: 0.9, runnerShare: 0.18, blockChance: 0.7, reward: { ammo: 4, medkits: 2, survivor: 1 } },
+  { zombieCountFactor: 1.1, runnerShare: 0.24, blockChance: 0.3, reward: { ammo: 6, medkits: 3, survivor: 1 } },
+  { zombieCountFactor: 1.3, runnerShare: 0.3, blockChance: 0.2, reward: { ammo: 7, medkits: 4, survivor: 1 } },
 ];
 
-export const RUN_OBJECTIVES: readonly ObjectiveType[] = ['reach', 'retrieve', 'clear'];
+/** Objectives a run mission can roll, by map template (8d). The opener is always `reach`. */
+export const RUN_OBJECTIVES: Record<'block' | 'district', readonly ObjectiveType[]> = {
+  block: ['reach', 'retrieve'],
+  district: ['collect', 'retrieve'],
+};
 
 export const RUN = {
   startMedkits: 2,
@@ -57,7 +62,15 @@ export const RUN = {
   survivorHpPct: 0.7,
   /** If the roster is full when a survivor reward is paid, it becomes this many medkits. */
   survivorFallbackMedkits: 1,
-  /** Cache bundles: amounts by the layer's tier, as for mission rewards. */
+  /**
+   * Mission end rewards are the tier amounts x this (min 1), rounded; survivors are not scaled. Loot found
+   * in containers makes up the rest (TASK 8c).
+   */
+  endRewardFactor: 0.4,
+  /** Briefing loot band by the map's expected loot (items): below `medium` = low, from `high` = high. */
+  lootBands: { medium: 4, high: 8 },
+  /** Saved run format version (8c: reserve became a resource registry record). Other versions are discarded. */
+  saveVersion: 2,
   saveKey: 'evacuation.run.v1',
   logKey: 'evacuation.runlog.v1',
   /** Completed runs kept in the run log. */

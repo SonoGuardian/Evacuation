@@ -2,7 +2,7 @@ import { OBJECTIVE_PLACEMENT } from '../data/objectives';
 import { isWalkable, nearestWalkableTiles } from './map';
 import { findPath } from './pathfinding';
 import { type TilePos, tileCenter, tileOf } from './types';
-import { isAlive } from './unit';
+import { type Zombie, isAlive } from './unit';
 import type { World } from './world';
 
 /**
@@ -15,7 +15,7 @@ import type { World } from './world';
  *   `quietRouteRetries` rounds the remaining offenders are removed.
  * No randomness: deterministic from the map, objective and spawns.
  */
-export function enforceQuietRoute(world: World): void {
+export function enforceQuietRoute(world: World, minSpawnDistance = 0): void {
   const stops = routeStops(world);
   if (stops.length < 2) return;
   const P = OBJECTIVE_PLACEMENT;
@@ -26,7 +26,12 @@ export function enforceQuietRoute(world: World): void {
     const list = offenders(world, quiet, P.quietClearance);
     if (list.length === 0) return;
     for (const z of list) {
-      const spot = nearestClearTile(world, tileOf(z.pos), quiet, P.quietClearance);
+      // A wanderer whose patrol crosses the quiet route stops patrolling (it sleeps where it is moved).
+      if (z.patrol) {
+        z.patrol = null;
+        z.idle = 'sleeping';
+      }
+      const spot = nearestClearTile(world, tileOf(z.pos), quiet, P.quietClearance, minSpawnDistance);
       if (spot) z.pos = tileCenter(spot);
     }
   }
@@ -70,7 +75,9 @@ export function quietRouteLegs(world: World, stops: readonly TilePos[] = routeSt
 function guardLoudRoute(world: World, loud: readonly TilePos[], quiet: readonly TilePos[]): void {
   const P = OBJECTIVE_PLACEMENT;
   const near = (z: { pos: { x: number; y: number } }) => loud.some((t) => dist(t, z.pos) < P.loudRouteGuard);
-  const missing = P.minLoudRouteZombies - world.zombies.filter((z) => isAlive(z) && near(z)).length;
+  // Zombies that will be moved off the quiet route anyway do not count as guards.
+  const staying = (z: Zombie) => !patrolSpots(z).some((p) => quiet.some((t) => dist(t, p) < P.quietClearance));
+  const missing = P.minLoudRouteZombies - world.zombies.filter((z) => isAlive(z) && near(z) && staying(z)).length;
   if (missing <= 0) return;
   const spawn = tileCenter(world.map.spawn);
   const spots = loud.filter(
@@ -79,11 +86,14 @@ function guardLoudRoute(world: World, loud: readonly TilePos[], quiet: readonly 
       quiet.every((q) => Math.hypot(q.x - t.x, q.y - t.y) >= P.quietClearance + 0.5),
   );
   if (spots.length === 0) return;
-  const movable = world.zombies.filter((z) => isAlive(z) && !near(z)).sort((a, b) => b.id - a.id);
+  const movable = world.zombies.filter((z) => isAlive(z) && !(near(z) && staying(z))).sort((a, b) => b.id - a.id);
   const count = Math.min(missing, movable.length);
   for (let i = 0; i < count; i++) {
     const spot = spots[Math.floor(((i + 1) * spots.length) / (count + 1))];
     movable[i].pos = tileCenter(spot);
+    // Guards stand on the route (a patrol could wander onto the quiet one).
+    movable[i].patrol = null;
+    if (movable[i].idle === 'wandering') movable[i].idle = 'standing';
   }
 }
 
@@ -98,12 +108,12 @@ const STEPS: readonly [number, number][] = [
   [-1, -1],
 ];
 
-/** Spawn, then the item (retrieve), then the extraction zone. */
+/** Spawn, then the items needed (retrieve: the case; collect: the first `need` sites), then the zone. */
 export function routeStops(world: World): TilePos[] {
   const o = world.objective;
   if (!o.zone || o.type === 'hold') return [];
   const stops = [world.map.spawn];
-  if (o.item) stops.push(tileOf(o.item.pos));
+  for (const item of o.items.slice(0, o.need)) stops.push(tileOf(item.pos));
   stops.push(o.zone);
   return stops;
 }
@@ -155,22 +165,37 @@ export function referenceRoute(world: World, stops: readonly TilePos[]): TilePos
   return route;
 }
 
+/** Zombies too close to the route: by position, or anywhere along a wanderer's patrol loop (8e). */
 function offenders(world: World, route: readonly TilePos[], clearance: number) {
-  return world.zombies.filter((z) => isAlive(z) && route.some((t) => dist(t, z.pos) < clearance));
+  return world.zombies.filter((z) => isAlive(z) && patrolSpots(z).some((p) => route.some((t) => dist(t, p) < clearance)));
 }
 
-function nearestClearTile(world: World, start: TilePos, route: readonly TilePos[], clearance: number): TilePos | null {
+/** Where a zombie may be while idle: its position, plus every tile of its patrol loop. */
+function patrolSpots(z: Zombie): { x: number; y: number }[] {
+  if (!z.patrol) return [z.pos];
+  return [z.pos, ...z.patrol.legs.flat().map(tileCenter)];
+}
+
+function nearestClearTile(
+  world: World,
+  start: TilePos,
+  route: readonly TilePos[],
+  clearance: number,
+  minSpawnDistance: number,
+): TilePos | null {
+  const spawn = world.map.spawn;
   const taken = new Set(world.zombies.map((z) => `${tileOf(z.pos).x},${tileOf(z.pos).y}`));
   const found = nearestWalkableTiles(world.map, start, 1, (t) => {
     if (taken.has(`${t.x},${t.y}`)) return false;
     const c = tileCenter(t);
+    if (Math.hypot(t.x - spawn.x, t.y - spawn.y) < minSpawnDistance) return false;
     return route.every((r) => dist(r, c) >= clearance + 0.5);
   });
   return found[0] ?? null;
 }
 
 function tooClose(world: World, t: TilePos, clearance: number): boolean {
-  return world.zombies.some((z) => isAlive(z) && dist(t, z.pos) < clearance);
+  return world.zombies.some((z) => isAlive(z) && patrolSpots(z).some((p) => dist(t, p) < clearance));
 }
 
 /** Distance from a tile's center to a point. */

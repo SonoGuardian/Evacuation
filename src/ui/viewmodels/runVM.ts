@@ -1,3 +1,4 @@
+import { RESOURCES, type ResourceDef, totalAmmo } from '../../data/resources';
 import { RUN, RUN_LAYOUT } from '../../data/run';
 import { getWeapon } from '../../data/weapons';
 import { t } from '../../i18n/en';
@@ -93,6 +94,8 @@ export function runEndVM(run: RunState): RunEndVM {
       [R.damage, String(missions.reduce((a, m) => a + m.damageTaken, 0))],
       [R.time, formatTime(seconds)],
       [R.silent, `${missions.filter((m) => m.silent).length} of ${missions.length}`],
+      [R.found, String(missions.reduce((a, m) => a + (m.found ?? 0), 0))],
+      [R.paid, String(missions.reduce((a, m) => a + (m.paid ?? 0), 0))],
     ],
     survivors: run.roster.map((s) => ({ callsign: s.callsign, line: E.soldierLine(t.roles[s.role].name, s.missions, s.kills) })),
     fallen: run.fallen.map((f) => ({
@@ -110,13 +113,24 @@ export interface SquadSummary {
   medkits: number;
 }
 
+/**
+ * Resources to list for a run, in registry order: ammo for weapon classes the squad uses or that is
+ * held (in any of the given states), and every non-ammo resource.
+ */
+export function shownResources(run: RunState, ...others: readonly RunState[]): ResourceDef[] {
+  const used = new Set(run.roster.map(weaponOf));
+  return RESOURCES.filter(
+    (r) => r.kind !== 'ammo' || (r.weaponClass !== undefined && used.has(r.weaponClass)) || [run, ...others].some((s) => s.reserve[r.id] > 0),
+  );
+}
+
 /** The always-visible strip: soldiers alive, average HP, magazines (carried + reserve), medkits. */
 export function squadSummary(run: RunState): SquadSummary {
   const hp = run.roster.reduce((a, s) => a + s.hp, 0);
   const max = run.roster.reduce((a, s) => a + s.maxHp, 0);
   const carried = run.roster.reduce((a, s) => a + s.ammo.spare + (s.ammo.loaded > 0 ? 1 : 0), 0);
-  const reserve = Object.values(run.reserve.mags).reduce((a, n) => a + n, 0);
-  return { alive: run.roster.length, hpPct: max > 0 ? Math.round((100 * hp) / max) : 0, mags: carried + reserve, medkits: run.reserve.medkits };
+  const reserve = totalAmmo(run.reserve);
+  return { alive: run.roster.length, hpPct: max > 0 ? Math.round((100 * hp) / max) : 0, mags: carried + reserve, medkits: run.reserve.medkit };
 }
 
 /** What changed since the previous screen: per soldier HP, joined soldiers, reserve. */
@@ -129,16 +143,17 @@ export function squadChanges(prev: RunState | null, next: RunState): { soldiers:
     if (!before) soldiers[s.id] = [U.change.joined];
     else if (s.hp !== before.hp) soldiers[s.id] = [U.change.hp(s.hp - before.hp)];
   }
-  const mags = (r: RunState) => Object.values(r.reserve.mags).reduce((a, n) => a + n, 0);
-  if (mags(next) !== mags(prev)) reserve.push(U.change.mags(mags(next) - mags(prev)));
-  if (next.reserve.medkits !== prev.reserve.medkits) reserve.push(U.change.medkits(next.reserve.medkits - prev.reserve.medkits));
+  for (const r of RESOURCES) {
+    const d = next.reserve[r.id] - prev.reserve[r.id];
+    if (d !== 0) reserve.push(U.change.resource(d, t.resources[r.id].short));
+  }
   return { soldiers, reserve };
 }
 
 /** Plain-word warnings for the briefing: magazines after the automatic top-up, badly hurt soldiers. */
 export function briefingWarnings(run: RunState): string[] {
   const out: string[] = [];
-  const after = topUpAmmo(run.roster, run.reserve.mags).roster;
+  const after = topUpAmmo(run.roster, run.reserve).roster;
   for (const s of after) {
     const cap = getWeapon(weaponOf(s)).spareMagazines;
     if (s.ammo.spare < cap) out.push(U.shortMags(t.roles[s.role].name, s.callsign, s.ammo.spare, cap));

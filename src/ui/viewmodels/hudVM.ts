@@ -87,7 +87,7 @@ function statusOf(u: Unit, queued: boolean, outOfAmmo: boolean): CardStatus {
   return 'idle';
 }
 
-export type CommandId = 'hold' | 'fire' | 'gait' | 'formation' | 'heal';
+export type CommandId = 'hold' | 'fire' | 'gait' | 'formation' | 'heal' | 'search';
 export type CommandGroupId = 'stance' | 'movement' | 'actions';
 
 export interface CommandBarInput {
@@ -97,6 +97,8 @@ export interface CommandBarInput {
   medkits: number | null;
   /** A medic and a wounded target are both available for the selection. */
   canHeal: boolean;
+  /** A selected soldier stands next to a known, unsearched container. */
+  canSearch?: boolean;
 }
 
 export interface CommandButtonVM {
@@ -121,7 +123,10 @@ export function commandBarVM(i: CommandBarInput): CommandGroupVM[] {
     },
   ];
   const hasMedic = i.selected.some((u) => getRole(u.roleId).fieldMedic);
-  if (hasMedic && i.medkits !== 0) groups.push({ id: 'actions', buttons: [{ id: 'heal', enabled: i.canHeal }] });
+  const actions: CommandButtonVM[] = [];
+  if (i.canSearch) actions.push({ id: 'search', enabled: true });
+  if (hasMedic && i.medkits !== 0) actions.push({ id: 'heal', enabled: i.canHeal });
+  if (actions.length) groups.push({ id: 'actions', buttons: actions });
   return groups;
 }
 

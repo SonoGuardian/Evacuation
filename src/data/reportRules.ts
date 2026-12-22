@@ -24,6 +24,11 @@ export const METRIC_IDS = [
   'peakAlerted',
   'firstCasualtyAt',
   'silentThreshold',
+  'exploredPct',
+  'lootItems',
+  'topLootSource',
+  'topLootSharePct',
+  'reinforcementAt',
 ] as const;
 export type MetricId = (typeof METRIC_IDS)[number];
 
@@ -41,7 +46,7 @@ export interface AwardRule {
 }
 
 export interface InsightRule {
-  id: 'outOfAmmo' | 'noiseDrew' | 'runnersHurt' | 'walkersHurt' | 'quietRoute' | 'firstCasualty' | 'missedMost';
+  id: 'outOfAmmo' | 'noiseDrew' | 'runnersHurt' | 'walkersHurt' | 'quietRoute' | 'firstCasualty' | 'missedMost' | 'mostLoot' | 'lowExplore' | 'reinforcements';
   when: Condition[];
   /** Higher shows first; the screen shows the top 3. */
   priority: number;
@@ -75,6 +80,9 @@ export const INSIGHTS: readonly InsightRule[] = [
   { id: 'walkersHurt', when: [{ metric: 'damageTaken', op: '>=', value: 20 }, { metric: 'walkerDamagePct', op: '>', value: 50 }], priority: 65 },
   { id: 'noiseDrew', when: [{ metric: 'shots', op: '>=', value: 10 }, { metric: 'peakAlerted', op: '>=', value: 3 }], priority: 60 },
   { id: 'missedMost', when: [{ metric: 'shots', op: '>=', value: 15 }, { metric: 'accuracyPct', op: '<', value: 35 }], priority: 50 },
+  { id: 'reinforcements', when: [{ metric: 'reinforcementAt', op: '>', value: 0 }], priority: 55 },
+  { id: 'lowExplore', when: [{ metric: 'success', op: '=', value: 1 }, { metric: 'exploredPct', op: '<', value: 30 }], priority: 45 },
+  { id: 'mostLoot', when: [{ metric: 'lootItems', op: '>=', value: 3 }, { metric: 'topLootSharePct', op: '>=', value: 50 }], priority: 35 },
   { id: 'quietRoute', when: [{ metric: 'success', op: '=', value: 1 }, { metric: 'shots', op: '=', value: 0 }], priority: 40 },
 ];
 

@@ -8,7 +8,7 @@ import type { MissionEndVM, SquadRowVM, TileVM } from '../viewmodels/missionRepo
 import type { RewardsVM } from '../viewmodels/rewardsVM';
 
 const R = t.report;
-const TILE_ICONS = { time: 'clock', kills: 'zombie', shots: 'target', casualties: 'kia' } as const;
+const TILE_ICONS = { time: 'clock', kills: 'zombie', shots: 'target', casualties: 'kia', explored: 'map', containers: 'search', loot: 'ammo' } as const;
 
 export function verdict(vm: MissionEndVM): HTMLElement {
   const h = document.createElement('header');

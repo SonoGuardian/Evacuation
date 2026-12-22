@@ -107,7 +107,7 @@ export class SquadList {
       if (cmd.type === 'MoveTo' || cmd.type === 'HoldPosition' || cmd.type === 'FocusFire') for (const id of cmd.unitIds) queued.add(id);
     }
     const hits = lastHitTicks(world.events);
-    const carrier = world.objective.item?.carriedBy ?? null;
+    const carriers = new Set(world.objective.items.map((i) => i.carriedBy).filter((id) => id !== null));
     for (const u of world.units) {
       const card = this.cards.get(u.id);
       if (!card) continue;
@@ -118,7 +118,7 @@ export class SquadList {
         queued: queued.has(u.id),
         fireMode: effectiveFireMode(c, u),
         gait: effectiveGait(c, u),
-        carrying: carrier === u.id,
+        carrying: carriers.has(u.id),
         ticksSinceHit: hit === undefined ? null : world.tick - hit,
         ticksPerSecond: SIM_CONFIG.ticksPerSecond,
       });

@@ -1,4 +1,7 @@
+import { createExploreReport } from './reportExplore';
+import { type PressureState, createPressure } from './pressure';
 import { DEFAULT_FIRE_MODE } from '../data/fireModes';
+import { type Resources, emptyResources } from '../data/resources';
 import { createReport, type MissionReport } from './report';
 import type { FormationId } from '../data/formations';
 import { MEDKIT } from '../data/medkit';
@@ -11,6 +14,8 @@ import { getWeapon } from '../data/weapons';
 import { type GridMap, nearestWalkableTiles } from './map';
 import { generateCityMap } from './mapgen';
 import { Rng } from './rng';
+import { type Container, createContainers } from './containers';
+import type { RevealArea } from './explore';
 import type { GameEvent } from './events';
 import type { NoiseEvent } from './noise';
 import { type ObjectiveState, createObjectiveState } from './objective';
@@ -46,6 +51,9 @@ export interface MissionStats {
   objective: ObjectiveType;
   /** Retrieve missions: the case was carried out. */
   itemRecovered: boolean;
+  /** Closed doors opened by anyone (soldiers or zombies). */
+  doorsOpened: number;
+  containersSearched: number;
 }
 
 /** Complete simulation state. Plain data plus the RNG, so it can be compared and saved. */
@@ -58,6 +66,10 @@ export interface World {
   zombies: Zombie[];
   shots: ShotEvent[];
   noises: NoiseEvent[];
+  /** Where the last gunshot was fired (reinforcements head there, TASK 8g). */
+  lastLoudNoise: Vec2 | null;
+  /** Reinforcement timer (TASK 8g); null when the mission has none. */
+  pressure: PressureState | null;
   /** Recent events, oldest first (ring buffer, see EVENT_LOG). */
   events: GameEvent[];
   eventSeq: number;
@@ -71,6 +83,20 @@ export interface World {
   objective: ObjectiveState;
   /** Squad formation used by group move orders. */
   formation: FormationId;
+  /** Searchable containers (TASK 8c); index = id. */
+  containers: Container[];
+  /** Mission stash: loot not taken straight into magazines. Added to the run reserve on success only. */
+  stash: Resources;
+  /** Everything found this mission (stash + magazines taken by searchers), for the report. */
+  found: Resources;
+  /** Tiles the squad has ever seen (1) or not (0), row-major; sampled (TASK 8d). */
+  explored: number[];
+  /** Walkable tiles in `explored`. */
+  exploredCount: number;
+  /** Areas revealed by intel, oldest first (render adds them to its fog memory). */
+  reveals: RevealArea[];
+  /** Buildings a living soldier has stood inside, ascending ids (roofs stay off, exploration stats). */
+  visitedBuildings: number[];
   /** Set once when every zombie or every soldier is dead; the sim stops advancing. */
   outcome: MissionOutcome | null;
   missionId: string;
@@ -126,6 +152,7 @@ export function createWorld(
       orderSpeedFactor: 1,
       outOfAmmoReported: false,
       heal: null,
+      search: null,
     };
   });
   const world: World = {
@@ -136,6 +163,8 @@ export function createWorld(
     zombies: [],
     shots: [],
     noises: [],
+    lastLoudNoise: null,
+    pressure: createPressure(mission.pressure),
     events: [],
     eventSeq: 0,
     stats: {
@@ -146,20 +175,30 @@ export function createWorld(
       roundsSpent: 0,
       objective: mission.objective.type,
       itemRecovered: false,
+      doorsOpened: 0,
+      containersSearched: 0,
     },
     report: createReport(units),
     squad: [...squad],
     medkits: setup.medkits !== undefined ? setup.medkits : MEDKIT.unlimitedInSingleMission ? null : 0,
     objective: createObjectiveState(mission.objective),
     formation: 'free',
+    containers: createContainers(map, rng, units.map((u) => u.weaponId), mission.lootFill),
+    stash: emptyResources(),
+    found: emptyResources(),
+    explored: new Array<number>(map.width * map.height).fill(0),
+    exploredCount: 0,
+    reveals: [],
+    visitedBuildings: [],
     outcome: null,
     missionId: mission.id,
     nextId: Math.max(0, ...units.map((u) => u.id)) + 1,
     rng,
   };
-  placeObjective(map, rng, world.objective);
+  world.report.explore = createExploreReport(map.buildings.length, world.containers.length);
+  placeObjective(map, rng, world.objective, mission.objective.type === 'collect' ? mission.objective.of : 0);
   spawnZombies(world, mission);
-  enforceQuietRoute(world);
+  enforceQuietRoute(world, mission.minSpawnDistance);
   return world;
 }
 
@@ -194,6 +233,8 @@ export function snapshot(world: World): string {
     zombies: world.zombies,
     shots: world.shots,
     noises: world.noises,
+    lastLoudNoise: world.lastLoudNoise,
+    pressure: world.pressure,
     events: world.events,
     stats: world.stats,
     report: world.report,
@@ -202,5 +243,11 @@ export function snapshot(world: World): string {
     formation: world.formation,
     outcome: world.outcome,
     tiles: world.map.tiles,
+    doorOpen: world.map.doorOpen,
+    visitedBuildings: world.visitedBuildings,
+    containers: world.containers,
+    stash: world.stash,
+    explored: world.explored,
+    reveals: world.reveals,
   });
 }

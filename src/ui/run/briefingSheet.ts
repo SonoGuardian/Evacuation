@@ -7,6 +7,7 @@ import { openSheet } from '../components/sheet';
 import { el } from '../dom';
 import { icon } from '../theme/icons';
 import { areaLabel, briefingWarnings } from '../viewmodels/runVM';
+import { briefingIntel } from '../../sim/run/lootEstimate';
 
 export type RunDispatch = (a: RunAction | RunAction[]) => void;
 
@@ -30,6 +31,12 @@ export function briefingSheet(run: RunState, node: RunNode, canChoose: boolean, 
     if (area) rows.push([t.report.map.title, area]);
   }
   if (node.reward) rows.push([t.run.briefing.reward, t.run.rewards[node.reward.kind](node.reward.amount)]);
+  if (node.mission) {
+    const B = t.run.briefing;
+    const intel = briefingIntel(node.mission);
+    if (intel.buildings.length) rows.push([B.buildings, intel.buildings.map((id) => B.buildingTypes[id] ?? id).join(', ')]);
+    rows.push([B.loot, B.lootBand[intel.loot]]);
+  }
   const dl = el('dl', 'run-brief-rows');
   for (const [k, v] of rows) {
     const dd = el('dd');
@@ -41,6 +48,8 @@ export function briefingSheet(run: RunState, node: RunNode, canChoose: boolean, 
   const note = node.kind === 'final' ? t.run.briefing.finalText : node.kind === 'camp' ? t.run.map.campText : node.kind === 'cache' ? t.run.map.cacheText : t.run.briefing.silentHint(RUN.silentShotsThreshold);
   body.append(el('p', 'run-note', note));
   if (node.mission?.objective === 'retrieve') body.append(el('p', 'run-note', t.run.briefing.retrieveHint));
+  if (node.mission?.objective === 'collect') body.append(el('p', 'run-note', t.run.briefing.collectHint));
+  if (node.mission && node.kind !== 'final') body.append(el('p', 'run-note', t.run.briefing.lootHint));
   if (node.mission && canChoose) {
     const warnings = briefingWarnings(run);
     const box = el('div', warnings.length ? 'run-warnings' : 'run-warnings run-warnings--ok');

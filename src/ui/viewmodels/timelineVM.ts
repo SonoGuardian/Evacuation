@@ -40,6 +40,9 @@ const MARKERS: Partial<Record<TimelineKind, { icon: IconName; tone: MarkerTone }
   Extraction: { icon: 'flag', tone: 'objective' },
   AreaClear: { icon: 'check', tone: 'objective' },
   SquadLost: { icon: 'kia', tone: 'danger' },
+  Loot: { icon: 'search', tone: 'info' },
+  BuildingEntered: { icon: 'building', tone: 'info' },
+  Reinforcements: { icon: 'warning', tone: 'danger' },
 };
 
 /** Chart data for the mission timeline (pure). Reloads are left out: too frequent to read. */

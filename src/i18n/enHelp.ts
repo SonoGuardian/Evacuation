@@ -34,13 +34,14 @@ export const enHelp = {
   },
   howTo: {
     title: 'How to play',
-    tabs: { basics: 'Basics', combat: 'Combat', stealth: 'Noise & stealth', formations: 'Formations', run: 'Run' } satisfies Record<HelpTab, string>,
+    tabs: { basics: 'Basics', combat: 'Combat', stealth: 'Noise & stealth', exploring: 'Exploring', formations: 'Formations', run: 'Run' } satisfies Record<HelpTab, string>,
     showTouch: 'Show touch controls',
     showDesktop: 'Show mouse and keyboard',
     intro: {
       basics: 'Real time with pause. Your soldiers aim, shoot and take cover on their own; you give the orders. Pause at any time: orders given while paused run when you resume.',
       combat: 'Soldiers fire at what they see. Walls block sight, cover makes a target harder to hit, range and moving cost accuracy. Magazines are limited.',
       stealth: 'Every shot is heard. Zombies in earshot walk to the sound. Sneaking is slow and quiet, and idle zombies only notice sneaking soldiers up close. The shortest way is usually guarded; a quieter detour exists.',
+      exploring: 'The map is dark until your soldiers see it; what they have seen stays drawn, as it was when they last looked. Objectives are only roughly known: dashed circles mark where to look. Doors open when a soldier walks through them, and an opening door can be heard nearby.',
       formations: 'A formation decides where each selected soldier stands at the end of a move. The group arrives together.',
       run: 'A run is a route of missions, supply caches and camps to the evacuation point. Ammo and medkits come from a shared reserve. The dead stay dead. Finishing a mission with 2 shots or fewer pays x1.5.',
     } satisfies Record<HelpTab, string>,
@@ -48,6 +49,12 @@ export const enHelp = {
       basics: [] as string[],
       combat: ['Fire mode Free: shoot any visible zombie. Return: only zombies that attacked or close in. Hold: never on their own. Every mission starts on Return, so nobody opens fire at long range and draws zombies.', 'Focus fire overrides the fire mode for that target.'],
       stealth: ['Walk: normal speed, footsteps carry 5 tiles. Sneak: half speed, 1.5 tiles.'],
+      exploring: [
+        'Search crates, cabinets, car trunks and other containers for magazines and medkits. A soldier must stand next to it and stay a few seconds; being hit or a new order stops the search.',
+        'Loot goes into the searcher\'s magazines first; the rest is carried by the squad and goes home only if the mission succeeds.',
+        'Intel found in a container narrows an objective hint.',
+        'The longer a mission takes, the more zombies arrive from the edge of the area. They head for the last gunshot. A timer appears after the first group.',
+      ],
       formations: ['Free: spread around the target. Column: one behind another. Line: side by side. Wedge: an arrow, leader in front.'],
       run: ['Pick one node per layer. Risk (skulls) and reward are shown before you choose.', 'Camp: rest heals everyone a little, medkits heal one soldier a lot.', 'A failed mission (whole squad dead) ends the run.'],
     } satisfies Record<HelpTab, readonly string[]>,
@@ -72,6 +79,8 @@ export const enHelp = {
     sneak: { action: 'Walk / Sneak', desktop: 'C', touch: 'Move button' },
     formation: { action: 'Formation list', desktop: 'G', touch: 'Formation button' },
     shortcuts: { action: 'Keyboard shortcuts', desktop: '?', touch: '-' },
+    search: { action: 'Search a container', desktop: 'Right click it, or R next to it', touch: 'Tap it, or the Search button next to it' },
+    minimap: { action: 'Minimap', desktop: 'Click to move the view there', touch: 'Map button to show or hide; tap to move the view' },
   } satisfies Record<ControlDef['id'], { action: string; desktop: string; touch: string }>,
   shortcuts: { title: 'Keyboard shortcuts' },
   hints: {

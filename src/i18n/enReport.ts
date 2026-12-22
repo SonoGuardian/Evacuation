@@ -1,5 +1,17 @@
 import type { AwardRule, InsightRule } from '../data/reportRules';
+import { CONTAINER_KINDS, type ContainerKind } from '../data/containers';
 import type { TimelineKind } from '../sim/report';
+
+/** "Most loot came from ..." */
+const CONTAINER_PLURAL: Record<ContainerKind, string> = {
+  crate: 'crates',
+  cabinet: 'cabinets',
+  medcabinet: 'medicine cabinets',
+  locker: 'lockers',
+  shelf: 'shelves',
+  trunk: 'car trunks',
+  dumpster: 'dumpsters',
+};
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const shots = (n: number) => (n === 0 ? 'no shots fired' : `${plural(n, 'shot', 'shots')} fired`);
@@ -8,7 +20,7 @@ const shots = (n: number) => (n === 0 ? 'no shots fired' : `${plural(n, 'shot', 
 export const enReport = {
   title: {
     extracted: 'Extraction complete',
-    retrieved: 'Case recovered',
+    retrieved: 'Objective items recovered',
     held: 'Evacuation point held',
     cleared: 'Area clear',
     failed: 'Squad lost',
@@ -32,6 +44,14 @@ export const enReport = {
     none: 'none',
     lost: (n: number) => `-${plural(n, 'soldier', 'soldiers')}`,
     casualtiesValue: (n: number, total: number) => `${n} of ${total}`,
+    explored: 'Explored',
+    exploredNote: (entered: number, total: number) => `${entered} of ${total} buildings entered`,
+    containers: 'Containers',
+    containersValue: (n: number, total: number) => `${n} of ${total}`,
+    containersNote: (doors: number) => `${doors} ${doors === 1 ? 'door' : 'doors'} opened`,
+    loot: 'Loot found',
+    lootNone: 'nothing',
+    lootNote: (failed: boolean) => (failed ? 'lost with the squad' : 'brought home'),
   },
   awards: {
     silent: { text: 'Silent', reason: (m: { shots: number; silentThreshold: number }) => `${m.shots} shots, at most ${m.silentThreshold}` },
@@ -49,6 +69,9 @@ export const enReport = {
     quietRoute: () => 'No shots were needed: the quiet route worked.',
     firstCasualty: (m: { firstCasualtyAt: number }, f: (s: number) => string) => `The first soldier fell at ${f(m.firstCasualtyAt)}.`,
     missedMost: (m: { accuracyPct: number }) => `Only ${m.accuracyPct}% of shots hit: range and movement cost accuracy.`,
+    mostLoot: (m: { topLootSource: number; topLootSharePct: number }) => `Most loot came from ${CONTAINER_PLURAL[CONTAINER_KINDS[m.topLootSource]] ?? 'containers'} (${m.topLootSharePct}%).`,
+    lowExplore: (m: { exploredPct: number }) => `Only ${m.exploredPct}% of the map was explored.`,
+    reinforcements: (m: { reinforcementAt: number }, f: (s: number) => string) => `Reinforcements arrived at ${f(m.reinforcementAt)}.`,
   } satisfies Record<InsightRule['id'], (m: never, f: (s: number) => string) => string>,
   squad: {
     title: 'Squad',
@@ -83,6 +106,9 @@ export const enReport = {
       AreaClear: () => 'Area clear',
       SquadLost: () => 'Squad lost',
       WaveSpawned: (n: number) => `Wave: ${n} zombies`,
+      Loot: (n: number) => (n > 1 ? `Found ${n} items` : 'Found an item'),
+      BuildingEntered: () => 'Entered a building',
+      Reinforcements: (n: number) => `Reinforcements: ${n} zombies`,
     } satisfies Record<TimelineKind, (n: number) => string>,
     at: (time: string, text: string) => `${time} ${text}`,
   },
@@ -97,7 +123,7 @@ export const enReport = {
     reward: 'Reward',
     none: 'No reward: the mission failed.',
     silentBonus: (shots: number, max: number, x: number) => `Silent bonus x${x}: ${shots} shots, at most ${max}.`,
-    retrieveBonus: 'Case recovered: +1.',
+    retrieveBonus: 'Objective items recovered: +1.',
     mags: (weapon: string) => `${weapon} magazines`,
     medkits: 'Medkits',
     newSoldier: (name: string, role: string) => `${name} (${role}) joins the squad.`,

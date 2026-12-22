@@ -58,7 +58,7 @@ export function createMainMenu(initialSeed: number, actions: MenuActions): HTMLE
   };
   const saved = actions.savedRun;
   if (actions.continueRun && saved) {
-    box.append(big(t.run.menu.continueRun, M.continueHint(saved.position.layer + 1, saved.map.length, saved.roster.length, saved.reserve.medkits), actions.continueRun, true));
+    box.append(big(t.run.menu.continueRun, M.continueHint(saved.position.layer + 1, saved.map.length, saved.roster.length, saved.reserve.medkit), actions.continueRun, true));
   }
   box.append(big(t.run.menu.newRun, t.run.menu.newRunHint, () => actions.newRun(input.value.trim()), !saved));
 

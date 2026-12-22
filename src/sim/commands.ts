@@ -1,3 +1,4 @@
+import type { ResourceId } from '../data/resources';
 import type { FireMode } from '../data/fireModes';
 import type { FormationId } from '../data/formations';
 import type { Gait } from '../data/noise';
@@ -8,7 +9,15 @@ import type { TilePos } from './types';
  * Every player action is a Command. Input code builds these and hands them to the
  * SimController; only the sim applies them. Future: UseAbility, Retreat.
  */
-export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand | SetFireModeCommand | SetGaitCommand | SetFormationCommand | UseMedkitCommand | DevCommand;
+export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand | SetFireModeCommand | SetGaitCommand | SetFormationCommand | UseMedkitCommand | SearchCommand | DevCommand;
+
+/** A soldier searches a container (walks next to it first). Silent; interrupted by a hit or a new order. */
+export interface SearchCommand {
+  type: 'Search';
+  unitIds: number[];
+  unitId: number;
+  containerId: number;
+}
 
 /** Medic heals an ally with a field medkit (walks next to them first if needed). */
 export interface UseMedkitCommand {
@@ -40,7 +49,34 @@ export interface SetFireModeCommand {
 }
 
 /** Debug commands from the dev menu. They go through the sim like any order, so replays stay exact. */
-export type DevCommand = DevSpawnZombieCommand | DevRefillAmmoCommand | DevTeleportCommand | DevCompleteObjectiveCommand;
+export type DevCommand =
+  | DevSpawnZombieCommand
+  | DevRefillAmmoCommand
+  | DevTeleportCommand
+  | DevCompleteObjectiveCommand
+  | DevOpenDoorsCommand
+  | DevGiveResourceCommand
+  | DevReinforcementsCommand;
+
+/** Open every door on the map (TASK 8i). */
+export interface DevOpenDoorsCommand {
+  type: 'DevOpenDoors';
+  unitIds: number[];
+}
+
+/** Put resources into the mission stash, as if found. */
+export interface DevGiveResourceCommand {
+  type: 'DevGiveResource';
+  unitIds: number[];
+  resource: ResourceId;
+  amount: number;
+}
+
+/** Send the next reinforcement group now (missions with pressure only). */
+export interface DevReinforcementsCommand {
+  type: 'DevReinforcements';
+  unitIds: number[];
+}
 
 /** Put the units on free walkable tiles around `tile` (they stop moving). */
 export interface DevTeleportCommand {
@@ -123,10 +159,26 @@ export function devTeleport(unitIds: readonly number[], tile: TilePos): DevTelep
   return { type: 'DevTeleport', unitIds: [...unitIds], tile: { x: tile.x, y: tile.y } };
 }
 
+export function devOpenDoors(): DevOpenDoorsCommand {
+  return { type: 'DevOpenDoors', unitIds: [] };
+}
+
+export function devGiveResource(resource: ResourceId, amount: number): DevGiveResourceCommand {
+  return { type: 'DevGiveResource', unitIds: [], resource, amount };
+}
+
+export function devReinforcements(): DevReinforcementsCommand {
+  return { type: 'DevReinforcements', unitIds: [] };
+}
+
 export function devCompleteObjective(): DevCompleteObjectiveCommand {
   return { type: 'DevCompleteObjective', unitIds: [] };
 }
 
 export function useMedkit(medicId: number, targetId: number): UseMedkitCommand {
   return { type: 'UseMedkit', unitIds: [medicId], medicId, targetId };
+}
+
+export function search(unitId: number, containerId: number): SearchCommand {
+  return { type: 'Search', unitIds: [unitId], unitId, containerId };
 }

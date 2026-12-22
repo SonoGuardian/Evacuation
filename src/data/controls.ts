@@ -2,9 +2,9 @@
  * Controls reference (TASK 7e/7g): one list feeds the How to play tabs, the in-mission help and
  * the "?" shortcut overlay, so they cannot drift. Text per id lives in src/i18n/enHelp.ts.
  */
-export type HelpTab = 'basics' | 'combat' | 'stealth' | 'formations' | 'run';
+export type HelpTab = 'basics' | 'combat' | 'stealth' | 'exploring' | 'formations' | 'run';
 
-export const HELP_TABS: readonly HelpTab[] = ['basics', 'combat', 'stealth', 'formations', 'run'];
+export const HELP_TABS: readonly HelpTab[] = ['basics', 'combat', 'stealth', 'exploring', 'formations', 'run'];
 
 export interface ControlDef {
   id:
@@ -26,7 +26,9 @@ export interface ControlDef {
     | 'cancelOrder'
     | 'centerSoldier'
     | 'eventLog'
-    | 'shortcuts';
+    | 'shortcuts'
+    | 'search'
+    | 'minimap';
   tab: HelpTab;
   /** Shown in the "?" overlay (has a keyboard shortcut). */
   hotkey: boolean;
@@ -51,5 +53,7 @@ export const CONTROLS: readonly ControlDef[] = [
   { id: 'heal', tab: 'combat', hotkey: true },
   { id: 'sneak', tab: 'stealth', hotkey: true },
   { id: 'formation', tab: 'formations', hotkey: true },
+  { id: 'search', tab: 'exploring', hotkey: true },
+  { id: 'minimap', tab: 'exploring', hotkey: false },
   { id: 'shortcuts', tab: 'basics', hotkey: true },
 ];

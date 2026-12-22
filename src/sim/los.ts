@@ -1,4 +1,4 @@
-import { type GridMap, TILE, getTile } from './map';
+import { type GridMap, TILE, blocksSight, getTile } from './map';
 import type { TilePos, Vec2 } from './types';
 
 /**
@@ -41,24 +41,25 @@ export function tilesOnSegment(a: Vec2, b: Vec2): TilePos[] {
   return tiles;
 }
 
-/** True if no wall lies between the two points. Cover and doors do not block sight. */
+/** True if no wall or closed door lies between the two points. Cover, windows and open doors do not block. */
 export function hasLineOfSight(map: GridMap, a: Vec2, b: Vec2): boolean {
   for (const t of tilesOnSegment(a, b)) {
-    if (getTile(map, t.x, t.y) === TILE.Wall) return false;
+    if (blocksSight(map, t.x, t.y)) return false;
   }
   return true;
 }
 
 /**
  * True if the line of fire from `shooter` crosses a cover tile close to `target`
- * (within `reach` tiles of the target's center), i.e. the target is behind cover.
+ * or window (within `reach` tiles of the target's center), i.e. the target is behind cover.
  */
 export function isBehindCover(map: GridMap, shooter: Vec2, target: Vec2, reach: number): boolean {
   const targetTile = { x: Math.floor(target.x), y: Math.floor(target.y) };
   for (const t of tilesOnSegment(target, shooter)) {
     if (t.x === targetTile.x && t.y === targetTile.y) continue;
     if (Math.hypot(t.x + 0.5 - target.x, t.y + 0.5 - target.y) > reach) break;
-    if (getTile(map, t.x, t.y) === TILE.Cover) return true;
+    const tile = getTile(map, t.x, t.y);
+    if (tile === TILE.Cover || tile === TILE.Window) return true;
   }
   return false;
 }

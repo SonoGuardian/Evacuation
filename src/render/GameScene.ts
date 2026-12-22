@@ -21,6 +21,11 @@ import { lastHitTicks } from '../sim/events';
 import { drawMap } from './mapView';
 import { MarkerView } from './markerView';
 import { ObjectiveView } from './objectiveView';
+import { StructureView } from './structureView';
+import { ContainerView } from './containerView';
+import { RENDER_CONFIG } from './config';
+import { FogMemory } from './fogMemory';
+import { CONTAINERS } from '../data/containers';
 import { PALETTE } from './palette';
 import { UnitView } from './unitView';
 import { VisibilityCache } from './visibilityCache';
@@ -46,6 +51,9 @@ export class GameScene extends Phaser.Scene {
   private ghostView!: GhostView;
   private markers!: MarkerView;
   private guide!: GuideView;
+  private structures!: StructureView;
+  private containers!: ContainerView;
+  private readonly memory = new FogMemory();
   private router!: InputRouter;
   private camera!: CameraControl;
 
@@ -65,6 +73,8 @@ export class GameScene extends Phaser.Scene {
     this.ghosts = new GhostTracker();
     drawMap(this, controller.world.map);
     this.fog = new FogView(this);
+    this.structures = new StructureView(this, controller.world.map);
+    this.containers = new ContainerView(this);
     this.markers = new MarkerView(this);
     this.ghostView = new GhostView(this);
     this.zombies = new ZombieView(this);
@@ -94,7 +104,14 @@ export class GameScene extends Phaser.Scene {
     selection.retain((id) => world.units.some((u) => u.id === id && isAlive(u)));
     this.visibility.update(world, dev.revealMap);
     const seen = this.visibility.zombies;
-    this.fog.draw(world.map, this.visibility.tiles);
+    this.memory.update(world, this.visibility.tiles);
+    view.memory = this.memory;
+    const r = this.camera.visibleRect();
+    const T = RENDER_CONFIG.tileSize;
+    view.cameraTiles = { x: r.x / T, y: r.y / T, w: r.w / T, h: r.h / T };
+    this.fog.draw(world.map, this.visibility.tiles, this.memory.seen, this.memory.version);
+    this.structures.draw(world.map, dev.revealMap ? allBuildings(world.map.buildingCount) : world.visitedBuildings, this.memory.doors);
+    this.containers.draw(world.containers, world.units, (c) => CONTAINERS[c.kind].searchSeconds);
     this.ghosts.update(world, seen, this.visibility.tiles, SIM_CONFIG.ticksPerSecond);
     this.ghostView.draw(world, dev.revealMap ? new Map() : this.ghosts.ghosts);
     const hover = selection.hover;
@@ -108,4 +125,8 @@ export class GameScene extends Phaser.Scene {
     this.objective.draw(world.objective);
     this.guide.draw(world, this.camera, view, seen, dev.revealMap ? new Map() : this.ghosts.ghosts);
   }
+}
+
+function allBuildings(n: number): number[] {
+  return Array.from({ length: n }, (_, i) => i);
 }

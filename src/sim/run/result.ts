@@ -21,6 +21,8 @@ export function extractMissionResult(world: World): MissionResult {
     })),
     itemRecovered: s.itemRecovered,
     medkitsLeft: world.medkits,
+    stash: { ...world.stash },
+    foundItems: Object.values(world.found).reduce((a, b) => a + b, 0),
     report: publicReport(world.report),
   };
 }

@@ -87,6 +87,37 @@ function reconstruct(cameFrom: Int32Array, end: number, startIdx: number, w: num
   return path.reverse();
 }
 
+/**
+ * Walking distance (same moves as findPath) from `start` to every tile, row-major; Infinity where
+ * unreachable. One Dijkstra pass, for placement rules that need many distances.
+ */
+export function pathDistances(map: GridMap, start: TilePos): Float64Array {
+  const w = map.width;
+  const dist = new Float64Array(w * map.height).fill(Infinity);
+  const open = new MinHeap<number>();
+  const s = start.y * w + start.x;
+  dist[s] = 0;
+  open.push(s, 0);
+  while (open.size > 0) {
+    const cur = open.pop() as number;
+    const cx = cur % w;
+    const cy = (cur - cx) / w;
+    for (const d of DIRS) {
+      const nx = cx + d.x;
+      const ny = cy + d.y;
+      if (!isWalkable(map, nx, ny)) continue;
+      if (d.x !== 0 && d.y !== 0 && (!isWalkable(map, cx + d.x, cy) || !isWalkable(map, cx, cy + d.y))) continue;
+      const ni = ny * w + nx;
+      const g = dist[cur] + d.cost;
+      if (g < dist[ni]) {
+        dist[ni] = g;
+        open.push(ni, g);
+      }
+    }
+  }
+  return dist;
+}
+
 /** Total length of a path in tiles (diagonals count as sqrt 2). */
 export function pathLength(start: TilePos, path: readonly TilePos[]): number {
   let len = 0;
