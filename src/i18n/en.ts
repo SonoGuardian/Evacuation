@@ -249,6 +249,10 @@ export const en = {
     refillAmmo: 'Refill ammo',
     teleport: 'Teleport squad to extraction',
     complete: 'Complete objective',
+    openDoors: 'Open all doors',
+    give: (what: string) => `Give ${what}`,
+    teleportBuilding: (id: number, type: string) => `Teleport to building ${id} (${type})`,
+    reinforcements: 'Spawn reinforcements now',
     hint: 'While a "Place" mode is on (Dev button lit), each left click or tap on the map spawns one. Orders and spawns given during pause happen on resume.',
   },
   helpText: {

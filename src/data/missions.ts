@@ -41,7 +41,7 @@ export const FIRST_MISSION: MissionConfig = {
     { type: 'runner', count: densityBand(CITY_BLOCK_MAP, 'runner') },
   ],
   minSpawnDistance: 11,
-  lootFill: 0.55,
+  lootFill: 0.75,
   pressure: PRESSURE.block,
   objective: REACH,
 };
@@ -57,7 +57,7 @@ export const DISTRICT_MISSION: MissionConfig = {
     { type: 'runner', count: densityBand(DISTRICT_MAP, 'runner') },
   ],
   minSpawnDistance: 13,
-  lootFill: 0.35,
+  lootFill: 0.55,
   pressure: PRESSURE.district,
   objective: COLLECT,
 };

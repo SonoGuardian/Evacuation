@@ -2,11 +2,13 @@ import { DEV_TOOLS } from '../data/dev';
 import { ZOMBIES, type ZombieTypeId } from '../data/zombies';
 import { t } from '../i18n/en';
 import type { DevState } from '../input/devState';
-import { devCompleteObjective, devRefillAmmo, devSpawnZombie, devTeleport } from '../sim/commands';
+import { RESOURCE_IDS } from '../data/resources';
+import { devCompleteObjective, devGiveResource, devOpenDoors, devRefillAmmo, devReinforcements, devSpawnZombie, devTeleport } from '../sim/commands';
+import { resourceAmount } from './resourceText';
 import type { SimController } from '../sim/controller';
 import { tileOf } from '../sim/types';
 import { isAlive } from '../sim/unit';
-import { button, el } from './dom';
+import { button, el, setText } from './dom';
 
 /** Testing panel: spawn zombies, reveal the map, refill ammo, teleport, complete the objective. Hidden behind the "Dev" button. */
 export class DevMenu {
@@ -15,6 +17,10 @@ export class DevMenu {
   private readonly placeBtns = new Map<ZombieTypeId, HTMLButtonElement>();
   private readonly revealBtn: HTMLButtonElement;
   private readonly teleportBtn: HTMLButtonElement;
+  private readonly buildingBtn: HTMLButtonElement;
+  private readonly reinforceBtn: HTMLButtonElement;
+  /** Next building the "Teleport to building" button sends the squad to (cycles). */
+  private building = 0;
 
   constructor(
     private readonly controller: SimController,
@@ -40,8 +46,13 @@ export class DevMenu {
       button('dev-item', t.dev.refillAmmo, () => this.refill()),
       this.teleportBtn,
       button('dev-item', t.dev.complete, () => controller.issue(devCompleteObjective())),
-      el('p', 'dev-hint', t.dev.hint),
+      button('dev-item', t.dev.openDoors, () => controller.issue(devOpenDoors())),
     );
+    this.buildingBtn = button('dev-item', '', () => this.teleportToBuilding());
+    this.reinforceBtn = button('dev-item', t.dev.reinforcements, () => controller.issue(devReinforcements()));
+    this.panel.append(this.buildingBtn, this.reinforceBtn);
+    for (const id of RESOURCE_IDS) this.panel.append(button('dev-item', t.dev.give(resourceAmount(id, 1)), () => controller.issue(devGiveResource(id, 1))));
+    this.panel.append(el('p', 'dev-hint', t.dev.hint));
     if (!DEV_TOOLS.enabled) this.toggle.classList.add('hidden');
   }
 
@@ -50,6 +61,12 @@ export class DevMenu {
     this.revealBtn.classList.toggle('active', this.dev.revealMap);
     this.toggle.classList.toggle('active', this.dev.placing !== null);
     this.teleportBtn.disabled = this.controller.world.objective.zone === null;
+    const buildings = this.controller.world.map.buildings;
+    const b = buildings[this.building % Math.max(1, buildings.length)];
+    setText(this.buildingBtn, b ? t.dev.teleportBuilding(b.id, t.run.briefing.buildingTypes[b.type] ?? b.type) : t.dev.teleportBuilding(0, '-'));
+    this.buildingBtn.disabled = !b;
+    const p = this.controller.world.pressure;
+    this.reinforceBtn.disabled = !p || p.spawned >= p.cfg.maxTotal;
   }
 
   private spawnNearSquad(type: ZombieTypeId): void {
@@ -62,6 +79,15 @@ export class DevMenu {
   private teleport(): void {
     const zone = this.controller.world.objective.zone;
     if (zone) this.controller.issue(devTeleport(this.livingIds(), zone));
+  }
+
+  /** Teleport the squad into the next building (by id, cycling), centre of its footprint. */
+  private teleportToBuilding(): void {
+    const buildings = this.controller.world.map.buildings;
+    if (!buildings.length) return;
+    const b = buildings[this.building % buildings.length];
+    this.building = (this.building + 1) % buildings.length;
+    this.controller.issue(devTeleport(this.livingIds(), { x: b.x + Math.floor(b.w / 2), y: b.y + Math.floor(b.h / 2) }));
   }
 
   private livingIds(): number[] {

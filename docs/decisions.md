@@ -373,6 +373,18 @@ Simplest-option choices made where the spec left room. Revisit when a later task
 
 ## TASK 8 (maps worth exploring)
 
+Summary of the main choices (details per step below):
+- Doors are generated closed, open when stepped on and **never close again** (Engineer later).
+- Windows block movement but not sight or shots; they are **not breakable**.
+- Loot is **rolled at map generation** (seeded), so the same seed always has the same contents.
+- The silent bonus (x1.5) applies to the **end reward only**, never to what was found.
+- Found supplies go home only if the mission succeeds; a failed mission loses its stash.
+- Run saves moved to version 2 (reserve by ammo type); **v1 saves are discarded** with the existing
+  one-time notice.
+- Blueprints support a `floors` array, but only the **layers format** with one floor is used now.
+- Playtest bots know the real objective positions (a player has hint circles), so their numbers are
+  a best case.
+
 ### 8a doors, windows, roofs
 - Door state is `map.doorOpen` (one number per tile, 1 = open) inside the sim world, so it is part of
   the snapshot and determinism. Generated doors start **closed**. Walking onto a closed door opens it
@@ -533,3 +545,19 @@ Simplest-option choices made where the spec left room. Revisit when a later task
   extraction" (ammo/medkit rewards). Older saves without these fields count as 0.
 - Help: new "Exploring" tab (fog memory, hints, doors, searching, loot only goes home on success,
   reinforcements) plus Search and Minimap rows in the controls list.
+
+### 8i docs, dev tools, playtest
+- Dev menu: Open all doors, Give 1 of each resource (into the mission stash, counted as found),
+  Teleport to building N (cycles through building ids), Spawn reinforcements now (next group
+  arrives and the timer restarts; disabled when the mission has no pressure or it is used up).
+  All are sim commands, so replays stay exact.
+- Loot tuning from the playtest: `lootFill` block 0.55 -> 0.75, district 0.35 -> 0.55, which puts
+  the explore bot's income share from containers at 63-71% (target 60-75%).
+- `scripts/playtest/missionBots.ts`: explore bot (sneak, Hold fire, Free once chased, searches the
+  nearest known containers for 120 s on a block / 200 s on a district, then the objective) and rush
+  bot (walk, Free fire, shortest path, no searching). `npm run playtest` prints the protocol table
+  (`playtest-maps.txt`); `tests/rushBot.test.ts` logs rush vs explore on 20 district seeds without
+  failing CI.
+- Open: rush is still too safe (it loses a soldier on about 10% of district seeds, target 50%) and
+  very fast; the explore bot spends more ammo than the rush. Not tuned further here: the next
+  balance pass needs human playtests (see README "Playtesting maps").

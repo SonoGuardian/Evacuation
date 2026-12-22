@@ -42,6 +42,9 @@ export function applyCommand(world: World, cmd: Command): void {
     case 'DevRefillAmmo':
     case 'DevTeleport':
     case 'DevCompleteObjective':
+    case 'DevOpenDoors':
+    case 'DevGiveResource':
+    case 'DevReinforcements':
       applyDevCommand(world, cmd);
       break;
   }

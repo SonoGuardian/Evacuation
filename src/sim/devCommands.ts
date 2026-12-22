@@ -1,6 +1,7 @@
 import { getWeapon } from '../data/weapons';
 import type { DevCommand } from './commands';
-import { nearestWalkableTiles } from './map';
+import { isDoorClosed, nearestWalkableTiles, setDoorOpen } from './map';
+import { sendReinforcementsNow } from './pressure';
 import { addZombie } from './spawn';
 import { tileCenter } from './types';
 import { type Unit, isAlive } from './unit';
@@ -45,6 +46,16 @@ export function applyDevCommand(world: World, cmd: DevCommand): void {
       o.complete = true;
       break;
     }
+    case 'DevOpenDoors':
+      for (let y = 0; y < world.map.height; y++) for (let x = 0; x < world.map.width; x++) if (isDoorClosed(world.map, x, y)) setDoorOpen(world.map, x, y, true);
+      break;
+    case 'DevGiveResource':
+      world.stash[cmd.resource] += cmd.amount;
+      world.found[cmd.resource] += cmd.amount;
+      break;
+    case 'DevReinforcements':
+      sendReinforcementsNow(world);
+      break;
   }
 }
 

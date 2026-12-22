@@ -40,6 +40,14 @@ export function stepPressure(world: World, dt: number): void {
   spawnGroup(world, p);
 }
 
+/** Dev: the next group arrives now and the timer restarts. */
+export function sendReinforcementsNow(world: World): void {
+  const p = world.pressure;
+  if (!p || p.spawned >= p.cfg.maxTotal) return;
+  p.nextIn = p.cfg.intervalSeconds;
+  spawnGroup(world, p);
+}
+
 function spawnGroup(world: World, p: PressureState): void {
   const origin = pickEdgeTile(world);
   if (!origin) return; // nowhere hidden to come from: try again next interval
