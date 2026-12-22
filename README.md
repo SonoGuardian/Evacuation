@@ -166,6 +166,21 @@ needed: `?screen=<name>&fixture=<name>`, for example `?screen=missionEnd&fixture
 - All numbers come from `computeEffectiveStats` (`src/sim/stats.ts`); a soldier with default values
   plays exactly as before.
 
+## Squad identity and voices (TASK 12)
+- **Voices (barks):** soldiers say short lines above their heads on contact (with direction), hits,
+  a fallen comrade, low or no ammo, reloads, orders, searches and the objective. Settings → "Unit
+  voices": Off / Important (default) / All, and "Show voices in event log". Important lines also go
+  to the event log; expanded, the log has a "Voices" filter. Bubbles follow sim time (pause freezes
+  them). Lines live in `src/i18n/enBarks.ts`, rules and priorities in `src/data/barks.ts`.
+- **Callsigns:** pencil buttons in the soldier sheet and the run squad panel (not during a mission or
+  on the result screen). 2-12 letters, digits, spaces, hyphens or apostrophes, unique in the squad
+  (the fallen included). "Reset" restores the original.
+- **Squad name and colour:** shown after "New run", and in Settings → Squad. Eight colours; the
+  colour marks the selection ring, minimap dots, squad cards and panels. Stored in the browser
+  (`evacuation.squad.v1`) for new runs and single missions; a run keeps its own copy.
+- **Dev tools:** the Dev panel has "Trigger bark" (pick a kind, said by the selected soldier) and
+  "Spam bark events" (tests the caps).
+
 ## Playtesting the run
 
 Play 10 runs (different seeds, at least 3 on a phone). For each run record: outcome, where it ended,

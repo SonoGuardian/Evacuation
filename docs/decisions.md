@@ -959,3 +959,8 @@ Summary of the main choices (details per step below):
 - The setup screen opens after "New run" (Start run / Back) and from Settings → Squad (saves as you
   go). It edits the stored prefs that new runs and single missions start from; a run in progress
   keeps its own copy. The squad name default "Squad" is content data in `src/data/naming.ts`.
+
+### 12f: wrap-up
+- Dev "Trigger bark" uses the selected soldier (or the first living one) and skips every rule but
+  the bubble cap; "Spam bark events" feeds 8 made-up events through the full rules.
+- `src/sim` changed only in 12a (plus the run reducer's new actions, which live in `src/sim/run`).
