@@ -11,6 +11,7 @@ export class KeyboardInput {
   constructor(
     private readonly ctx: InputContext,
     keyboard: Phaser.Input.Keyboard.KeyboardPlugin | null,
+    private readonly inspect: () => void = () => {},
   ) {
     this.cursors = keyboard ? keyboard.createCursorKeys() : null;
     if (!keyboard) return;
@@ -58,7 +59,11 @@ export class KeyboardInput {
       case 'KeyA':
         selectAll(controller, selection);
         return;
+      case 'KeyI':
+        this.inspect();
+        return;
       case 'Escape':
+        this.ctx.view.inspect = null;
         selection.clear();
         return;
     }

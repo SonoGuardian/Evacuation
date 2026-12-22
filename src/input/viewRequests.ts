@@ -14,4 +14,8 @@ export class ViewRequests {
   cameraTiles = { x: 0, y: 0, w: 0, h: 0 };
   /** Screen pixels covered by the HUD at the top and bottom (edge arrows stay inside the rest). */
   insets = { top: 0, bottom: 0 };
+  /** Zombies the squad sees now (set by the scene; inspect card). */
+  visibleZombies: ReadonlySet<number> = new Set();
+  /** Inspect card request (hover / long-press / I key): tile and CSS-pixel anchor; null = hidden. */
+  inspect: { tile: TilePos; cssX: number; cssY: number } | null = null;
 }

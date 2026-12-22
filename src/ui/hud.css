@@ -409,3 +409,23 @@ body {
   font-size: 14px;
   letter-spacing: 0.08em;
 }
+
+/* Map legend (TASK 9g) */
+.legend { display: flex; flex-direction: column; gap: 14px; }
+.legend-title { margin: 0 0 6px; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim, #9aa2a8); }
+.legend-row { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.legend-swatches { display: flex; gap: 4px; flex: none; }
+.legend-swatch { background: #1a1d20; border-radius: 4px; }
+.legend-text { display: flex; flex-direction: column; gap: 2px; }
+.legend-text small { color: var(--text-dim, #9aa2a8); font-size: 0.8rem; }
+
+/* Inspect card (TASK 9g) */
+.inspect-card {
+  position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none;
+  display: flex; gap: 10px; align-items: center; max-width: min(320px, calc(100vw - 24px));
+  padding: 8px 12px; border-radius: 8px; background: rgba(14, 16, 18, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+.inspect-icon { flex: none; background: #1a1d20; border-radius: 4px; }
+.inspect-text { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; }
+.inspect-rule, .inspect-building { color: var(--text-dim, #9aa2a8); font-size: 0.8rem; }

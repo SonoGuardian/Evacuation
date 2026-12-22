@@ -25,6 +25,7 @@ import { openShortcuts } from './sheets/howToSheet';
 import { sheetOpen } from './components/sheet';
 import { SquadList } from './squadList';
 import { Minimap } from './minimap';
+import { InspectCard } from './inspectCard';
 import { nextHint } from './viewmodels/hintRules';
 import { queuedOrderCount } from './viewmodels/hudVM';
 
@@ -51,6 +52,7 @@ export class Hud {
   private readonly hints = new Hints();
   private readonly pressure = el('div', 'hud-pressure');
   private readonly minimap: Minimap;
+  private readonly inspect = new InspectCard();
   private endShown = false;
   /** "?" opens the keyboard shortcuts (desktop). */
   private readonly onKey = (e: KeyboardEvent) => {
@@ -100,7 +102,7 @@ export class Hud {
 
     const head = el('div', 'hud-head');
     head.append(this.top, this.paused, this.pressure, this.hints.root, this.log.root);
-    root.append(head, this.minimap.root, this.bottom, this.devMenu.panel, this.commands.formationPanel);
+    root.append(head, this.minimap.root, this.bottom, this.devMenu.panel, this.commands.formationPanel, this.inspect.root);
     window.addEventListener('keydown', this.onKey);
     const loop = () => {
       this.update();
@@ -147,6 +149,7 @@ export class Hud {
     this.view.insets.bottom = window.innerHeight - this.bottom.getBoundingClientRect().top;
     this.minimap.root.style.top = `${Math.round(this.top.getBoundingClientRect().bottom + 8)}px`;
     this.minimap.update();
+    this.inspect.update(this.controller.world, this.view);
     if (c.world.outcome && !this.endShown) {
       this.endShown = true;
       this.root.append(createEndScreen(c.world, this.actions));

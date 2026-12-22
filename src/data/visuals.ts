@@ -63,7 +63,7 @@ export const FOG = {
 } as const;
 
 export const LOD = {
-  /** Below this many screen px per tile, decals hide and points of interest become icons. */
+  /** Below this many screen px per tile, points of interest get fixed-size icons. */
   iconBelowTilePx: 20,
   /** On-screen size of point-of-interest icons and badges (CSS px). */
   poiIconPx: 18,

@@ -13,6 +13,8 @@ const hud = document.getElementById('hud');
 const menu = document.getElementById('menu');
 applyUiSettings();
 const params = new URLSearchParams(window.location.search);
+// Dev check (TASK 9g): ?grayscale=1 shows the whole game in greys, to test that shapes, not colours, carry meaning.
+if (params.get('grayscale') === '1') document.documentElement.style.filter = 'grayscale(1)';
 // Dev preview route (?screen=&fixture=): one screen with fixture data, no game.
 const preview = DEV_TOOLS.enabled && params.has('screen') && menu !== null && renderPreview(menu, params);
 const bootStart = performance.now();

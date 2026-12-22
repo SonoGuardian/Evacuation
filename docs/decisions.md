@@ -660,3 +660,20 @@ Summary of the main choices (details per step below):
 - **Interiors** are darkened 12% in the baked map; **shots** light the ground around the shooter for
   3 ticks (additive glow, radius 2.2 tiles). Vignette and cool tint come from the grade (9b).
 - `AMBIENT_TINT` has one tier for now; the hook takes the mission tier when tiers get their own light.
+
+### 9g: reading the map
+- **Legend** is generated from the art registry (`legendGroups()`): marker rows from `MARKERS`, kind rows
+  from kinds flagged `legend`. Swatches are painted by the active pack, so a sprite pack updates the
+  legend for free. Opened from a button in the minimap bar and from Help.
+- **Inspect card** is HUD DOM, not a Phaser object, so it stays crisp and readable at any zoom. Hover
+  400 ms or `I` on desktop; long press 500 ms on touch. The long press is timed in wall clock, not frame
+  deltas: slow phones clamp frame deltas, which made the press take far longer than 500 ms. A long
+  press never also moves the squad; a plain tap is still a move order. The card only describes what the
+  squad has seen: unseen tiles read "Unexplored", and a zombie out of sight is not named.
+- **Zoom LOD:** below 20 px per tile, unsearched seen containers, the objective item and the rough
+  location get 18 px icons that crossfade in over `LOD.fadeMs`. Decals stay (they are baked into the
+  map chunks and are cheap); hiding them would mean a second bake.
+- **Roof labels** ("SHOPS", "CLINIC") show under the roof glyph above 26 px per tile, at a fixed screen
+  size. They only show on roofs that are still on, so they disappear when the squad enters.
+- **High contrast** also makes map markers 20% larger with a wider dark outline.
+- **`?grayscale=1`** greys the whole page (CSS filter) to check that shapes, not colours, carry meaning.

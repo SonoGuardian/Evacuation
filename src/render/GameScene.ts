@@ -22,6 +22,7 @@ import { createMapLayer, type MapLayer } from './mapLayer';
 import { MarkerView } from './markerView';
 import { ObjectiveView } from './objectiveView';
 import { DoorView } from './doorView';
+import { LodView } from './lodView';
 import { RoofView } from './roofView';
 import { ContainerView } from './containerView';
 import { RENDER_CONFIG } from './config';
@@ -54,6 +55,7 @@ export class GameScene extends Phaser.Scene {
   private guide!: GuideView;
   private roofs!: RoofView;
   private doors!: DoorView;
+  private lod!: LodView;
   private containers!: ContainerView;
   private readonly memory = new FogMemory();
   private router!: InputRouter;
@@ -86,6 +88,7 @@ export class GameScene extends Phaser.Scene {
     this.effects = new EffectsView(this, this.mapLayer.lib);
     this.objective = new ObjectiveView(this);
     this.guide = new GuideView(this);
+    this.lod = new LodView(this, this.mapLayer.lib);
     this.camera = new CameraControl(this.cameras.main, controller.world.map);
     this.camera.fit(tileToWorld(tileCenter(controller.world.map.spawn)));
     const onResize = () => this.camera.clamp();
@@ -111,6 +114,7 @@ export class GameScene extends Phaser.Scene {
     const seen = this.visibility.zombies;
     this.memory.update(world, this.visibility.tiles);
     view.memory = this.memory;
+    view.visibleZombies = seen;
     const r = this.camera.visibleRect();
     const T = RENDER_CONFIG.tileSize;
     view.cameraTiles = { x: r.x / T, y: r.y / T, w: r.w / T, h: r.h / T };
@@ -130,6 +134,7 @@ export class GameScene extends Phaser.Scene {
     this.units.draw(world.units, selection.selected, hurt);
     this.effects.draw(world, seen);
     this.objective.draw(world.objective, this.camera.zoom);
+    this.lod.draw(world, this.memory.seen, this.roofs.visible, this.camera.zoom, delta);
     this.guide.draw(world, this.camera, view, seen, dev.revealMap ? new Map() : this.ghosts.ghosts);
   }
 }

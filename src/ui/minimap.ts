@@ -1,3 +1,4 @@
+import { openLegend } from './sheets/legendSheet';
 import { t } from '../i18n/en';
 import type { ViewRequests } from '../input/viewRequests';
 import { roleColor } from '../render/palette';
@@ -58,7 +59,9 @@ export class Minimap {
     const jump = uiButton({ label: t.minimap.jumpToSquad, icon: 'soldier', variant: 'icon', dropFocus: true, onPress: () => this.jumpToSquad() });
     jump.setLabel(t.minimap.jumpToSquad);
     const bar = el('div', 'minimap-bar');
-    bar.append(this.toggle.el, jump.el);
+    const legend = uiButton({ label: t.art.legend.button, icon: 'legend', variant: 'icon', dropFocus: true, onPress: () => openLegend() });
+    legend.setLabel(t.art.legend.button);
+    bar.append(legend.el, this.toggle.el, jump.el);
     this.root.append(bar, this.canvas);
     this.setCollapsed(this.collapsed);
   }

@@ -1,3 +1,6 @@
+import type { MarkerId } from '../visuals';
+import type { ArtKind } from './kinds';
+
 /**
  * Art pack mapping format (TASK 9a). A pack is a set of sheets (images under public/assets/<pack>/)
  * plus a mapping from ArtKind (optionally per variant/state) to a rectangle on a sheet.
@@ -53,3 +56,6 @@ export function findSprite(pack: ArtPackMapping | null, kind: string, variant: n
   }
   return null;
 }
+
+/** One swatch in the legend or art board: an art kind in a state, or a marker. */
+export type Swatch = { kind: ArtKind; state: string } | { marker: MarkerId };

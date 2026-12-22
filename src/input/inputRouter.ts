@@ -13,7 +13,7 @@ export class InputRouter {
   constructor(scene: Phaser.Scene, ctx: InputContext) {
     this.mouse = new MouseInput(ctx);
     this.touch = new TouchInput(ctx);
-    this.keyboard = new KeyboardInput(ctx, scene.input.keyboard);
+    this.keyboard = new KeyboardInput(ctx, scene.input.keyboard, () => this.mouse.inspect());
     scene.input.mouse?.disableContextMenu();
     scene.input.addPointer(2); // up to three simultaneous touches
 
@@ -27,5 +27,7 @@ export class InputRouter {
 
   update(dtMs: number): void {
     this.keyboard.update(dtMs);
+    this.mouse.update(dtMs);
+    this.touch.update();
   }
 }

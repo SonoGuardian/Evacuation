@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { LOD, MARKER_COLORS } from '../data/visuals';
+import { markerStyle } from './displayPrefs';
 
 type Pt = { x: number; y: number };
 
@@ -16,20 +17,24 @@ export function markerScale(cssZoom: number): number {
 export class MarkerPen {
   /** World px per screen px. */
   px = 1;
-  /** Marker size multiplier (markerScale). */
+  /** Marker size multiplier (markerScale; larger in high contrast). */
   k = 1;
+  /** Extra width of the dark outline under each stroke, screen px. */
+  outline = 2;
 
   constructor(readonly g: Phaser.GameObjects.Graphics) {}
 
   setZoom(cssZoom: number): this {
     this.px = 1 / Math.max(cssZoom, 1e-3);
-    this.k = markerScale(cssZoom);
+    const style = markerStyle();
+    this.k = markerScale(cssZoom) * style.scale;
+    this.outline = style.outline;
     return this;
   }
 
   /** Polyline with a dark outline; `dash` in screen px (0 = solid). */
   line(pts: readonly Pt[], color: number, width = 2, alpha = 1, dash = 0): void {
-    for (const [w, c, a] of [[width + 2, MARKER_COLORS.dark, 0.75 * alpha], [width, color, alpha]] as const) {
+    for (const [w, c, a] of [[width + this.outline, MARKER_COLORS.dark, 0.75 * alpha], [width, color, alpha]] as const) {
       this.g.lineStyle(w * this.px, c, a);
       if (dash > 0) this.dashed(pts, dash * this.px);
       else {
@@ -99,7 +104,7 @@ export class MarkerPen {
 
   /** Circle outline, solid or dashed (`dash` = number of dash pairs). */
   ring(x: number, y: number, r: number, color: number, width = 2, alpha = 1, dashes = 0): void {
-    for (const [w, c, a] of [[width + 2, MARKER_COLORS.dark, 0.6 * alpha], [width, color, alpha]] as const) {
+    for (const [w, c, a] of [[width + this.outline, MARKER_COLORS.dark, 0.6 * alpha], [width, color, alpha]] as const) {
       this.g.lineStyle(w * this.px, c, a);
       if (dashes <= 0) {
         this.g.strokeCircle(x, y, r);
