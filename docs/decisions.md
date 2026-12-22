@@ -723,3 +723,14 @@ Summary of the main choices (details per step below):
   `diedAt` (existed). Reload, search and heal progress are already in the state (`reloadLeft`, `search`,
   `heal`), so no extra start ticks were added.
 - **Origin:** a zombie records `'street'` or the building type of the tile it spawned on.
+
+### 10b: animation model
+- `pickClip` (`src/render/units/animator.ts`) is pure and reads only sim state plus the previous
+  position. "Moving" means the unit moved since the last frame by more than 0.005 tiles, not "has a
+  path", so the clip switches to idle the tick a unit stops (no sliding feet).
+- Looping clips use the sim tick plus a per-unit hashed phase offset; one-shot clips (shoot, hit,
+  attack, death) count from their event tick. Both are sim ticks, so pause freezes and 2x doubles.
+- Zombies got a separate `sleep` clip (falls back to `idle`), so a pack can draw a slumped pose.
+- `hit` is an overlay flag (`hit: true`) on top of the base clip rather than a clip that replaces it:
+  a 0.2 s flash should not interrupt a walk cycle.
+- Runners use `run` always; walkers use `run` only while chasing (`shamble` otherwise).
