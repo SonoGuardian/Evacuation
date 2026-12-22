@@ -16,6 +16,7 @@ export const en = {
   report: enReport,
   help: enHelp,
   title: 'Evacuation',
+  loading: 'Loading…',
   menu: {
     subtitle: 'Squad tactics in a dead city',
     chooseMission: 'Choose mission',

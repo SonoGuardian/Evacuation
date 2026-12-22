@@ -561,3 +561,23 @@ Summary of the main choices (details per step below):
 - Open: rush is still too safe (it loses a soldier on about 10% of district seeds, target 50%) and
   very fast; the explore bot spends more ammo than the rush. Not tuned further here: the next
   balance pass needs human playtests (see README "Playtesting maps").
+
+## TASK 9
+
+### 9a: asset pipeline
+- **No pack yet.** `art-source/` was empty, so nothing was downloaded (asset policy rule 4). Every ArtKind
+  has a procedural drawer (`src/render/art/draw/`) and the game ships zero image files. The pipeline
+  (mapping format, atlas pack, loader, coverage table, manifest tests) is ready for a pack.
+- **ArtPack paints into a Canvas2D context**, not into Phaser objects. Procedural and atlas packs then
+  share one path: `ArtLibrary` makes one Phaser canvas texture per `kind:variant:state`, lazily, asking
+  the loaded pack first and falling back to procedural per kind (so a half-mapped pack works).
+- **Texture resolution:** 64 px per tile (`VISUALS.textureTileSize`), drawn into 32 px world tiles.
+  Crisp at DPR 2 up to 1x zoom; at 2-3x zoom procedural shapes soften slightly. Simplest option that
+  stays inside the texture budget.
+- **Mapping keys** are `kind`, `kind:state` or `kind:variant:state`, most specific first.
+- **`scripts/build-atlas.ts` skipped** (optional in the spec): with no pack there is nothing to pack, and
+  it would need an image dependency. Packs can be added as their own sheets for now.
+- **Coverage:** `artCoverage()` is the data behind the dev console table (logged at boot in dev) and
+  the art board (9i).
+- **Manifest** `public/assets/manifest.json` holds `packs` and `files`, plus the 3 MB budget and the
+  2048 px page limit that `tests/assets.test.ts` checks.
