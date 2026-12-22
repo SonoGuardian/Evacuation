@@ -833,3 +833,15 @@ Summary of the main choices (details per step below):
   with `refreshMaxHp` (damage taken is kept). Every change is logged (`equip` / `gear` run-log entries).
 - Adding the item entry changes which containers roll what for a given map seed (same seed still gives
   the same loot).
+
+### 11d: XP and promotion
+- XP numbers live in `src/data/xp.ts`. The kill "tier factor" is the run node's tier (1.0 at tier 1 up
+  to 1.5 in the final), not a per-zombie-type value: Runners and Walkers give the same XP.
+- Mission XP is computed by `missionXp` (`src/sim/run/xp.ts`) from the report's per-soldier stats. Two
+  fields were added to the sim report for it: containers `searched` and objective items `carried` out.
+- Survivors get "survived" XP on any outcome; objective, silent and carried XP need a success. Totals are
+  rounded per mission. The dead get nothing; their final rank stays on the memorial.
+- Leftover XP carries into the next rank; promotions can chain; at max rank XP is 0 and stops. Rank HP
+  bonuses apply at once (`refreshMaxHp`, damage kept).
+- The end screen shows an XP column only in run mode: total, breakdown on tap, and "→ Rank n" with the
+  new bonuses (full "Promoted: ..." text in the tooltip and the copied summary).

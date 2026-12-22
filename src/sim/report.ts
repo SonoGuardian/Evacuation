@@ -28,6 +28,10 @@ export interface UnitStats {
   hpAtStart: number;
   hpAtEnd: number;
   maxHp: number;
+  /** Containers this soldier searched (TASK 11d XP). */
+  searched?: number;
+  /** Objective items this soldier carried out at extraction (TASK 11d XP). */
+  carried?: number;
 }
 
 export interface HistorySample {
@@ -125,6 +129,7 @@ export function createReport(units: readonly Unit[]): MissionReport {
     unitStats[u.id] = {
       shots: 0, hits: 0, kills: 0, damageDealt: 0, damageTaken: 0, roundsSpent: 0, distanceMoved: 0,
       timeAlive: 0, diedAt: null, killedBy: null, damageByType: {}, hpAtStart: u.hp, hpAtEnd: u.hp, maxHp: u.maxHp,
+      searched: 0, carried: 0,
     };
     lastPos[u.id] = { ...u.pos };
   }

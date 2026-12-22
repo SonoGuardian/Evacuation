@@ -106,6 +106,8 @@ export function stepSearch(world: World, unit: Unit, dt: number): void {
 export function openContainer(world: World, unit: Unit, c: Container): void {
   c.state = 'searched';
   world.stats.containersSearched++;
+  const us = world.report.unitStats[unit.id];
+  if (us) us.searched = (us.searched ?? 0) + 1;
   const own = ammoResource(unit.weaponId);
   const cap = getWeapon(unit.weaponId).spareMagazines;
   for (const id of RESOURCE_IDS) {

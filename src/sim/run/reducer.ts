@@ -3,6 +3,7 @@ import { addResources, ammoResource, emptyResources } from '../../data/resources
 import { ammoPct, heal, hpPct, startingRoster, topUpAmmo, weaponOf } from './roster';
 import { applyReward, cacheOptions, earnedReward, isSilent, rollGear } from './rewards';
 import { equip, unequip } from './equip';
+import { awardMissionXp } from './xp';
 import { generateRunMap } from './runMap';
 import type { MissionResult, RunAction, RunLogEntry, RunNode, RunState, SoldierState } from './types';
 
@@ -165,11 +166,12 @@ function completeMission(run: RunState, result: MissionResult): RunState {
   if (result.outcome === 'success' && result.stash) reserve = addResources(reserve, result.stash);
   // Gear found comes home on success too; a fallen soldier's equipment is lost with them (TASK 11c).
   const gear = result.outcome === 'success' ? (result.gear ?? []) : [];
-  let next: RunState = { ...run, roster, fallen, reserve, armory: [...run.armory, ...gear] };
-  for (const itemId of gear) next = addLog(next, { type: 'gear', itemId, from: 'mission' });
+  const silentRun = isSilent(result);
+  const xp = awardMissionXp(roster, result, node.tier, silentRun);
+  let next: RunState = { ...run, roster: xp.roster, fallen, reserve, armory: [...run.armory, ...gear] };
   const reward = earnedReward(node, result);
   if (reward) next = applyReward(next, reward, node.id);
-  const silent = isSilent(result);
+  const silent = silentRun;
   next = addLog(next, {
     type: 'mission',
     nodeId: node.id,
@@ -185,7 +187,9 @@ function completeMission(run: RunState, result: MissionResult): RunState {
     found: result.outcome === 'success' ? (result.foundItems ?? 0) : 0,
     paid: reward && reward.kind !== 'survivor' ? reward.amount : 0,
   });
-  next = { ...next, missionStart: null, lastResult: { result: withoutReport(result), reward, silent, fallen: fallenIds } };
+  for (const itemId of gear) next = addLog(next, { type: 'gear', itemId, from: 'mission' });
+  for (const a of xp.awards) next = addLog(next, { type: 'xp', soldierId: a.soldierId, gained: a.gained.total, rankFrom: a.rankFrom, rankTo: a.rankTo });
+  next = { ...next, missionStart: null, lastResult: { result: withoutReport(result), reward, silent, fallen: fallenIds, xp: xp.awards } };
   if (result.outcome === 'failed' || roster.length === 0) return end(next, 'lost');
   if (node.kind === 'final') return end(next, 'won');
   return { ...next, phase: 'result' };

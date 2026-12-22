@@ -3,6 +3,7 @@ import type { BackgroundId } from '../../data/backgrounds';
 import type { GearId, ItemId, ItemSlot } from '../../data/items';
 import type { TraitId } from '../../data/traits';
 import type { ServiceRecord } from './record';
+import type { XpAward } from './xp';
 import type { PublicReport } from '../report';
 import type { SoldierLook } from '../../data/units/looks';
 import type { RoleId } from '../../data/roles';
@@ -123,6 +124,7 @@ export type RunLogEntry =
   | { type: 'camp'; rest: boolean; medkitsUsed: number }
   | { type: 'equip'; soldierId: number; itemId: ItemId; slot: ItemSlot; on: boolean }
   | { type: 'gear'; itemId: GearId; from: 'mission' | 'cache' | 'camp' }
+  | { type: 'xp'; soldierId: number; gained: number; rankFrom: number; rankTo: number }
   | { type: 'cache'; picked: RewardKind }
   | { type: 'end'; outcome: 'won' | 'lost' | 'abandoned'; missionsCleared: number; fallenCount: number; seed: string };
 
@@ -144,7 +146,7 @@ export interface RunState {
   phase: RunPhase;
   log: RunLogEntry[];
   /** Last mission's result and earned reward, for the result screen (null otherwise). */
-  lastResult: { result: MissionResult; reward: Reward | null; silent: boolean; fallen: number[] } | null;
+  lastResult: { result: MissionResult; reward: Reward | null; silent: boolean; fallen: number[]; xp?: XpAward[] } | null;
   /** Camp: rest already taken at this camp; medkits used here (for the log). */
   camp: { rested: boolean; medkitsUsed: number; item?: GearId | null } | null;
   /** Roster snapshot taken at StartMission (for the log's start percentages and resume). */

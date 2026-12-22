@@ -2,6 +2,7 @@ import type { AttributeId } from '../data/attributes';
 import type { BackgroundId } from '../data/backgrounds';
 import type { ItemId } from '../data/items';
 import type { TraitId } from '../data/traits';
+import type { XpSource } from '../data/xp';
 
 /** Soldier sheet strings (TASK 11): attributes, ranks, traits, items, backgrounds. */
 export const enSoldier = {
@@ -14,6 +15,20 @@ export const enSoldier = {
   } as Record<AttributeId, [string, string]>,
   /** One name per rank index; more titles can be added later. */
   ranks: ['Rank 0', 'Rank 1', 'Rank 2', 'Rank 3', 'Rank 4', 'Rank 5'] as readonly string[],
+  xp: {
+    column: 'XP',
+    gained: (n: number) => `+${n} XP`,
+    none: '-',
+    sources: { kills: 'Kills', survived: 'Survived', objective: 'Objective', silent: 'Silent mission', searched: 'Searched', carried: 'Carried the objective' } as Record<XpSource, string>,
+    line: (label: string, n: number) => `${label} +${n}`,
+    promoted: (from: string, to: string) => `Promoted: ${from} → ${to}`,
+    promotedShort: (to: string) => `→ ${to}`,
+    maxRank: 'Max rank',
+    progress: (xp: number, need: number) => `${xp} / ${need} XP`,
+    rankBonus: (hpPct: number, accPct: number) => `+${hpPct}% HP, +${accPct}% accuracy`,
+    unlockUtility: 'second utility slot',
+    unlockArmor: 'armor slot',
+  },
   traits: {
     sharpEyed: ['Sharp-eyed', '+1 tile sight.'],
     tough: ['Tough', '+8% max HP.'],

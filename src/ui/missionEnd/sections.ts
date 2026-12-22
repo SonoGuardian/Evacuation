@@ -62,6 +62,34 @@ export function squad(rows: readonly SquadRowVM[]): HTMLElement {
     const label = `${s.hpBefore} → ${s.hpAfter}${s.hpDelta ? ` (${s.hpDelta > 0 ? '+' : ''}${s.hpDelta})` : ''}`;
     return bar('hp', s.hpAfter, s.maxHp, label);
   };
+  const xp = (s: SquadRowVM) => {
+    const d = document.createElement('details');
+    d.className = 'me-xp';
+    const sum = document.createElement('summary');
+    sum.textContent = s.xp?.total ?? t.soldier.xp.none;
+    d.append(sum);
+    for (const line of s.xp?.breakdown ?? []) {
+      const p = document.createElement('div');
+      p.textContent = line;
+      d.append(p);
+    }
+    if (!s.xp) return t.soldier.xp.none;
+    const wrap = document.createElement('div');
+    wrap.append(d);
+    if (s.xp.promotion) {
+      const promo = document.createElement('div');
+      promo.className = 'me-promotion';
+      promo.title = s.xp.promotion;
+      promo.setAttribute('aria-label', s.xp.promotion);
+      promo.append(document.createTextNode(s.xp.promotionShort ?? s.xp.promotion));
+      const small = document.createElement('small');
+      small.textContent = s.xp.bonuses ?? '';
+      promo.append(small);
+      wrap.append(promo);
+    }
+    return wrap;
+  };
+  const withXp = rows.some((r) => r.xp);
   sec.append(
     table<SquadRowVM>(
       [
@@ -72,6 +100,7 @@ export function squad(rows: readonly SquadRowVM[]): HTMLElement {
         { label: R.squad.accuracy, cell: (s) => s.accuracy, numeric: true },
         { label: R.squad.rounds, cell: (s) => String(s.rounds), numeric: true },
         { label: R.squad.damageTaken, cell: (s) => String(s.damageTaken), numeric: true },
+        ...(withXp ? [{ label: t.soldier.xp.column, cell: xp }] : []),
       ],
       rows,
       'me-squad-table',
