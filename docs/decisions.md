@@ -779,3 +779,14 @@ Summary of the main choices (details per step below):
 - **Silhouettes** without a pack: Runner is smaller (0.9), narrower shoulders and leans forward with
   longer reaching arms; Brute (placeholder) is 1.4x with wide shoulders; Screamer (placeholder) leans
   back with arms down. Sleeping zombies are a curled oval; awake ones reach forward when moving.
+
+### 10f: unit board and summary
+- The unit board is a DOM page that paints with the same painter, poses and motion as the game, so it
+  needs no Phaser scene. It shows the procedural bodies; with a pack it flags each kind "sprite".
+- **Missing sprites:** every unit kind (`soldier.assault`, `soldier.marksman`, `soldier.medic`,
+  `zombie.walker`, `zombie.runner`, plus the `zombie.brute` and `zombie.screamer` placeholders) is
+  procedural, because no character pack is in `art-source/`.
+- **Manual check** (headless Chromium, desktop and emulated phone): soldiers read apart by headgear,
+  uniform and gear; facing and aiming are visible; pause freezes animation; sleeping zombies read as
+  curled ovals with a badge; grayscale keeps the light vs dark-red outline. Not checked: frame rate on
+  a real mid-range phone with 60 zombies, and a GIF.

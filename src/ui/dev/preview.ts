@@ -8,6 +8,7 @@ import { RUN_FIXTURES } from './runFixtures';
 import { MISSION_FIXTURES, type MissionFixture } from './missionFixtures';
 import { missionEndScreen } from '../missionEnd/missionEndScreen';
 import { artBoard } from './artBoard';
+import { unitBoard } from './unitBoard';
 
 /**
  * Dev preview route: `?screen=<name>&fixture=<name>` renders one screen with fixture data, no game.
@@ -29,6 +30,10 @@ function runScreen(build: (run: RunState) => HTMLElement, fallback: keyof typeof
 export const PREVIEW_SCREENS: Record<string, Render> = {
   artboard: (root) => {
     artBoard(root);
+    return true;
+  },
+  unitboard: (root) => {
+    unitBoard(root);
     return true;
   },
   missionEnd: (root, fixture) => {

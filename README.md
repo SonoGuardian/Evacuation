@@ -221,6 +221,8 @@ first chase; human playtests are needed before the next balance pass.
 - **Art board:** `?screen=artboard` shows every art kind, variant and state at three sizes, on a ground
   you pick, with the Grim/Original grade and a grayscale toggle. Each kind is flagged "sprite",
   "partial" or "procedural". It is a dev preview route, so dev tools must be on.
+- **Unit board:** `?screen=unitboard` animates every soldier and zombie kind in every clip and 8
+  facings, with zombie outfits, 24 generated soldier looks, a speed slider and pause.
 - **`?grayscale=1`** shows the whole game in greys, to check that shapes, not colours, carry meaning.
 - **`?dpr=<n>`** overrides the render pixel ratio (default: the device's, capped at 2).
 - In the game, the **Legend** button (next to the minimap) explains every marker and map object.

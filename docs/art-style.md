@@ -74,6 +74,38 @@ canvas renders at the device pixel ratio up to 2.
    sprites at all three sizes, on several grounds, graded and in greyscale. One style family per layer:
    don't mix a pixel-art ground with painted props.
 
+## Units (TASK 10)
+- **Bodies** go through `UnitArt` (`src/render/art/unitArt.ts`). `SpriteUnitArt` reads a character pack
+  mapping (`src/data/art/units-<pack>.ts`, type in `src/data/art/unitPack.ts`, made active in
+  `ACTIVE_UNIT_PACK`); anything it lacks goes to `ProceduralUnitArt`, which paints overhead bodies in
+  code. Unit kinds: `soldier.assault|marksman|medic`, `zombie.walker|runner`, and `zombie.brute|screamer`
+  placeholders (`src/data/units/unitKinds.ts`).
+- **Anchor and scale:** the anchor is the body centre (the unit's position). A body fits a 0.9-tile
+  footprint at scale 1; per-type scale: Walker 1.0, Runner 0.9, Brute 1.4, Screamer 0.95, soldiers 1.0.
+  A mapping's `scale` corrects packs drawn at another size.
+- **Directions:** `rotate` (one overhead pose rotated by facing, 16 steps), `4dir` or `8dir` (direction d
+  of a clip is on row `row + d`, nearest direction picked from facing).
+- **Clips:** soldiers `idle idle_aim walk walk_aim sneak shoot reload hit channel death dead`; zombies
+  `idle sleep shamble run attack hit death dead`. Missing clips fall back (`shoot -> idle_aim -> idle`,
+  `run -> shamble -> walk`, see `CLIP_FALLBACK`), then to procedural. Frames advance on sim ticks: pause
+  freezes them, 2x doubles them. Procedural frames also get walk sway, recoil, attack lunge and a death
+  collapse, so a pack with one static pose still moves.
+- **Outlines:** soldiers have a thin light outline, zombies a dark red one, so they differ in greyscale.
+- **Looks:** each soldier has a `SoldierLook` (skin, hair, hair style, headgear, uniform, accent;
+  palettes in `src/data/units/looks.ts`). A sprite pack with a **recolour mask** (same layout; R = skin,
+  G = uniform, B = accent) gets one baked sheet per look. Role reads from gear: plate carrier, scoped
+  rifle, medic backpack with a cross, plus the role chip beside the body.
+- **Zombie variants:** 3-6 per type by `hash(id, mapSeed)`; outfit set by where the zombie spawned
+  (`src/data/units/outfits.ts`: clinic medical, police uniform, warehouse workwear, school casual, else
+  civilian). **Limitation without a pack:** one procedural body per type, told apart by scale, shoulder
+  width, lean, arm reach and colour; real silhouettes need a pack.
+- **Adding a character pack:** place it with its licence in `art-source/`, copy the used sheets (and
+  masks) to `public/assets/`, add each file to `public/assets/manifest.json` (and `CREDITS.md` for
+  CC-BY), write the mapping, set `ACTIVE_UNIT_PACK`, then check every kind, clip and facing on
+  `?screen=unitboard`.
+- **Adding a zombie type:** add it to `src/data/zombies.ts`, give it a `UNIT_KIND_DEFS` entry and a
+  variant count, and (optionally) a mapping.
+
 ## Kinds still drawn procedurally
-All of them, for now: no pack has been added yet. The art board and the dev-console coverage table list
-them.
+All of them, for now: no map pack and no character pack has been added yet. The art board, the unit
+board and the dev-console coverage table list them.
