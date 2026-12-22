@@ -4,6 +4,7 @@ import { ammoPct, heal, hpPct, startingRoster, topUpAmmo, weaponOf } from './ros
 import { applyReward, cacheOptions, earnedReward, isSilent, rollGear } from './rewards';
 import { equip, unequip } from './equip';
 import { awardMissionXp } from './xp';
+import { updateRecord } from './serviceRecord';
 import { generateRunMap } from './runMap';
 import type { MissionResult, RunAction, RunLogEntry, RunNode, RunState, SoldierState } from './types';
 
@@ -156,9 +157,13 @@ function completeMission(run: RunState, result: MissionResult): RunState {
     const back = { ...s, hp: r.hp, ammo: { ...r.ammo }, kills: s.kills + r.kills, missions: s.missions + 1 };
     roster.push(heal(back, RUN.postMissionHealPct));
   }
+  const silentRun = isSilent(result);
+  const xp = awardMissionXp(roster, result, node.tier, silentRun);
+  const ctx = { missionIndex: run.log.filter((e) => e.type === 'mission').length + 1, nodeId: node.id, result, silent: silentRun, awards: xp.awards };
+  const withRecords = xp.roster.map((s) => ({ ...s, record: updateRecord(run.roster.find((b) => b.id === s.id) ?? s, s, ctx) }));
   const fallen = [
     ...run.fallen,
-    ...run.roster.filter((s) => fallenIds.includes(s.id)).map((s) => ({ soldier: { ...s, hp: 0 }, nodeId: node.id })),
+    ...run.roster.filter((s) => fallenIds.includes(s.id)).map((s) => ({ soldier: { ...s, hp: 0, record: updateRecord(s, null, ctx) }, nodeId: node.id })),
   ];
   const medkit = result.medkitsLeft ?? run.reserve.medkit;
   let reserve = { ...run.reserve, medkit };
@@ -166,9 +171,7 @@ function completeMission(run: RunState, result: MissionResult): RunState {
   if (result.outcome === 'success' && result.stash) reserve = addResources(reserve, result.stash);
   // Gear found comes home on success too; a fallen soldier's equipment is lost with them (TASK 11c).
   const gear = result.outcome === 'success' ? (result.gear ?? []) : [];
-  const silentRun = isSilent(result);
-  const xp = awardMissionXp(roster, result, node.tier, silentRun);
-  let next: RunState = { ...run, roster: xp.roster, fallen, reserve, armory: [...run.armory, ...gear] };
+  let next: RunState = { ...run, roster: withRecords, fallen, reserve, armory: [...run.armory, ...gear] };
   const reward = earnedReward(node, result);
   if (reward) next = applyReward(next, reward, node.id);
   const silent = silentRun;

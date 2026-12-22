@@ -845,3 +845,12 @@ Summary of the main choices (details per step below):
   bonuses apply at once (`refreshMaxHp`, damage kept).
 - The end screen shows an XP column only in run mode: total, breakdown on tap, and "→ Rank n" with the
   new bonuses (full "Promoted: ..." text in the tooltip and the copied summary).
+
+### 11f: service record
+- `updateRecord` (`src/sim/run/serviceRecord.ts`) runs in `CompleteMission` for every soldier who went
+  in, dead or alive. A mission counts for the dead too (they were there). `missionIndex` is the run's
+  mission number including failed ones.
+- Events (rules in `src/data/recordEvents.ts`): joined (starting squad) / recruited, first kill, kill
+  streak (5+ in a mission), wounded (25%+ of max HP taken), close call (alive at <= 10% HP), carried the
+  objective item out, silent mission, promoted, fell (cause and mission second from the report).
+- At most 30 events; when full, the oldest go but the joined/recruited line stays.

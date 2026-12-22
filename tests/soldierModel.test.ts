@@ -43,14 +43,14 @@ describe('soldier model (TASK 11a)', () => {
     }
   });
 
-  it('starts every soldier at rank 0 with default gear, an empty record and a background', () => {
+  it('starts every soldier at rank 0 with default gear, a fresh record and a background', () => {
     const run = createRun('fresh');
     expect(run.armory).toEqual([]);
     for (const s of run.roster) {
       expect(s.rank).toBe(0);
       expect(s.xp).toBe(0);
       expect(s.equipment).toEqual({ weapon: getRole(s.role).weaponId, armor: null, utility: Array(MAX_UTILITY_SLOTS).fill(null) });
-      expect(s.record.events).toEqual([]);
+      expect(s.record.events.map((e) => e.type)).toEqual(['joined']);
       expect(BACKGROUNDS.map((b) => b.id)).toContain(s.background);
     }
   });

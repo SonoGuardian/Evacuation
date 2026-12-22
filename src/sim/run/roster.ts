@@ -7,6 +7,8 @@ import { generateLook } from '../look';
 import { computeEffectiveStats } from '../stats';
 import { pick } from './seed';
 import { newSoldierFields } from './soldierGen';
+import { emptyRecord } from './record';
+import { addEvents, recordEvent } from './serviceRecord';
 import type { RunState, SoldierState } from './types';
 
 export function weaponOf(s: SoldierState): WeaponId {
@@ -33,6 +35,7 @@ export function startingRoster(runSeed = 'start'): SoldierState[] {
       missions: 0,
       look: def.look,
       ...newSoldierFields(runSeed, i + 1, def.roleId),
+      record: addEvents(emptyRecord(), [recordEvent('joined', 0, null)]),
     });
   });
 }
@@ -75,7 +78,9 @@ export function makeSurvivor(run: RunState, ...seedParts: readonly (string | num
     ...newSoldierFields(run.seed, id, role),
   };
   const maxHp = computeEffectiveStats(base).stats.maxHp;
-  return { ...base, maxHp, hp: Math.round(maxHp * RUN.survivorHpPct) };
+  const joinedAt = run.log.filter((e) => e.type === 'mission').length;
+  const record = addEvents(base.record, [recordEvent('recruited', joinedAt, run.position.nodeId)]);
+  return { ...base, maxHp, hp: Math.round(maxHp * RUN.survivorHpPct), record };
 }
 
 export function nextSoldierId(run: RunState): number {
