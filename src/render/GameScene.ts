@@ -83,7 +83,7 @@ export class GameScene extends Phaser.Scene {
     this.ghostView = new GhostView(this);
     this.zombies = new ZombieView(this);
     this.units = new UnitView(this);
-    this.effects = new EffectsView(this);
+    this.effects = new EffectsView(this, this.mapLayer.lib);
     this.objective = new ObjectiveView(this);
     this.guide = new GuideView(this);
     this.camera = new CameraControl(this.cameras.main, controller.world.map);
@@ -116,19 +116,20 @@ export class GameScene extends Phaser.Scene {
     view.cameraTiles = { x: r.x / T, y: r.y / T, w: r.w / T, h: r.h / T };
     this.fog.draw(world.map, this.visibility.tiles, this.memory.seen, this.memory.version);
     this.doors.update(this.memory.doors);
+    this.effects.doorDust(world, this.doors.opened);
     this.roofs.update(dev.revealMap ? allBuildings(world.map.buildingCount) : world.visitedBuildings);
     this.containers.draw(world.containers, world.units, (c) => CONTAINERS[c.kind].searchSeconds);
     this.ghosts.update(world, seen, this.visibility.tiles, SIM_CONFIG.ticksPerSecond);
     this.ghostView.draw(world, dev.revealMap ? new Map() : this.ghosts.ghosts);
     const hover = selection.hover;
     const preview = hover ? { tile: hover, formation: effectiveFormation(controller) } : null;
-    this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box, seen, preview);
-    this.zombies.draw(world.zombies, seen);
+    this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box, seen, preview, this.camera.zoom);
+    this.zombies.draw(world.zombies, seen, this.effects.hitFlash);
     const flash = HUD.hitFlashSeconds * SIM_CONFIG.ticksPerSecond;
     const hurt = new Set([...lastHitTicks(world.events)].filter(([, tick]) => world.tick - tick <= flash).map(([id]) => id));
     this.units.draw(world.units, selection.selected, hurt);
     this.effects.draw(world, seen);
-    this.objective.draw(world.objective);
+    this.objective.draw(world.objective, this.camera.zoom);
     this.guide.draw(world, this.camera, view, seen, dev.revealMap ? new Map() : this.ghosts.ghosts);
   }
 }

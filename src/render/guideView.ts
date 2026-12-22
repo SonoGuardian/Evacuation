@@ -11,6 +11,12 @@ import { DISPLAY_PREFS } from './displayPrefs';
 import { edgeArrow } from './edgeMath';
 import type { Ghost } from './ghosts';
 import { PALETTE } from './palette';
+import { EFFECTS, marker } from '../data/visuals';
+import { SIM_CONFIG } from '../data/sim';
+import { MarkerPen } from './markerPen';
+
+const THREAT = marker('reinforcement').color;
+const GOAL = marker('order').color;
 import { LAYER } from './art/layers';
 
 /** Screen-pixel sizes (divided by zoom when drawn in world space). */
@@ -31,23 +37,60 @@ interface Ping {
 export class GuideView {
   private readonly g: Phaser.GameObjects.Graphics;
   private readonly pings: Ping[] = [];
+  private readonly pen: MarkerPen;
+  private lastSeq = -1;
+  private maxZombieId = -1;
+  /** Where the last reinforcement group came from (map edge point, world px) and until which tick. */
+  private reinforcement: { x: number; y: number; angle: number; until: number } | null = null;
 
   constructor(private readonly scene: Phaser.Scene) {
     this.g = scene.add.graphics().setDepth(LAYER.guide);
+    this.pen = new MarkerPen(this.g);
+  }
+
+  /** Red-orange chevron at the map edge where a reinforcement group entered (TASK 9e). */
+  private trackReinforcements(world: World): void {
+    let newest = this.maxZombieId;
+    for (const z of world.zombies) newest = Math.max(newest, z.id);
+    for (const e of world.events) {
+      if (e.seq <= this.lastSeq) continue;
+      this.lastSeq = e.seq;
+      if (e.type !== 'Reinforcements' || this.maxZombieId < 0) continue;
+      const group = world.zombies.filter((z) => z.id > this.maxZombieId);
+      if (group.length === 0) continue;
+      const cx = group.reduce((n, z) => n + z.pos.x, 0) / group.length;
+      const cy = group.reduce((n, z) => n + z.pos.y, 0) / group.length;
+      const m = world.map;
+      const d = [cx, m.width - cx, cy, m.height - cy];
+      const side = d.indexOf(Math.min(...d));
+      const T = tileToWorld({ x: 1, y: 0 }).x;
+      const at = [{ x: 0.6, y: cy, a: 0 }, { x: m.width - 0.6, y: cy, a: Math.PI }, { x: cx, y: 0.6, a: Math.PI / 2 }, { x: cx, y: m.height - 0.6, a: -Math.PI / 2 }][side];
+      this.reinforcement = { x: at.x * T, y: at.y * T, angle: at.a, until: world.tick + EFFECTS.reinforcementSeconds * SIM_CONFIG.ticksPerSecond };
+    }
+    this.maxZombieId = newest;
+    if (this.reinforcement && world.tick > this.reinforcement.until) this.reinforcement = null;
   }
 
   draw(world: World, camera: CameraControl, view: ViewRequests, seen: ReadonlySet<number>, ghosts: ReadonlyMap<number, Ghost>): void {
     const g = this.g;
     g.clear();
+    this.trackReinforcements(world);
     const cam = this.scene.cameras.main;
     const z = camera.zoom;
+    this.pen.setZoom(z);
     const d = camera.pixelRatio; // insets and MARGIN are CSS px, camera coords game px
     const a = camera.screenToWorld(MARGIN * d, (view.insets.top + MARGIN) * d);
     const b = camera.screenToWorld(cam.width - MARGIN * d, cam.height - (view.insets.bottom + MARGIN) * d);
     const rect = { x0: a.x, y0: a.y, x1: b.x, y1: b.y };
 
     const goal = objectiveTarget(world);
-    if (goal) this.arrow(edgeArrow(rect, tileToWorld(goal)), OBJECTIVE_SIZE / z, PALETTE.queuedLine);
+    if (goal) this.arrow(edgeArrow(rect, tileToWorld(goal)), OBJECTIVE_SIZE / z, GOAL);
+    const rf = this.reinforcement;
+    if (rf) {
+      const off = edgeArrow(rect, rf);
+      if (off) this.arrow(off, THREAT_SIZE / z, THREAT);
+      else this.pen.pointer(rf.x, rf.y, rf.angle, (THREAT_SIZE * 1.3) / z, THREAT);
+    }
 
     const squad = world.units.filter(isAlive);
     const known: Vec2[] = [];
@@ -62,23 +105,14 @@ export class GuideView {
       if (drawn >= HUD.maxThreatArrows) break;
       const arrow = edgeArrow(rect, tileToWorld(p));
       if (!arrow) continue;
-      this.arrow(arrow, THREAT_SIZE / z, PALETTE.focus);
+      this.arrow(arrow, THREAT_SIZE / z, THREAT);
       drawn++;
     }
     this.drawPings(view);
   }
 
   private arrow(at: ReturnType<typeof edgeArrow>, size: number, color: number): void {
-    if (!at) return;
-    const g = this.g;
-    const { x, y, angle } = at;
-    const pt = (r: number, da: number) => ({ x: x + Math.cos(angle + da) * r, y: y + Math.sin(angle + da) * r });
-    const tip = pt(size, 0);
-    const l = pt(size * 0.9, 2.5);
-    const r = pt(size * 0.9, -2.5);
-    g.fillStyle(PALETTE.background, 0.7).fillCircle(x, y, size * 1.05);
-    g.fillStyle(color, 0.95).fillTriangle(tip.x, tip.y, l.x, l.y, r.x, r.y);
-    g.lineStyle(size * 0.14, PALETTE.background, 0.9).strokeTriangle(tip.x, tip.y, l.x, l.y, r.x, r.y);
+    if (at) this.pen.pointer(at.x, at.y, at.angle, size, color);
   }
 
   private drawPings(view: ViewRequests): void {

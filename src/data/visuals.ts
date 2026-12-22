@@ -87,6 +87,8 @@ export const EFFECTS = {
   impactTicks: 4,
   dustTicks: 8,
   hitFlashTicks: 3,
+  /** How long the reinforcement direction chevron stays at the map edge. */
+  reinforcementSeconds: 8,
 } as const;
 
 /** Marker language (TASK 9e). Shapes are unique; colours come from a few families. */

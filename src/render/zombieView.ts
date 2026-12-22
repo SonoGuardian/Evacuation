@@ -18,7 +18,7 @@ export class ZombieView {
     this.bodies = scene.add.graphics().setDepth(LAYER.units);
   }
 
-  draw(zombies: readonly Zombie[], visible: ReadonlySet<number>): void {
+  draw(zombies: readonly Zombie[], visible: ReadonlySet<number>, hitFlash: ReadonlySet<number> = new Set()): void {
     const g = this.bodies;
     const c = this.corpses;
     g.clear();
@@ -47,6 +47,7 @@ export class ZombieView {
       g.fillStyle(style.body).fillCircle(p.x, p.y, r);
       g.lineStyle(ms.outline, ms.outline > 2 ? 0x000000 : style.dark).strokeCircle(p.x, p.y, r);
       g.fillStyle(style.dark).fillCircle(p.x, p.y, r * 0.35);
+      if (hitFlash.has(z.id)) g.fillStyle(0xf4eee0, 0.55).fillCircle(p.x, p.y, r); // brief hit flash
     }
   }
 }

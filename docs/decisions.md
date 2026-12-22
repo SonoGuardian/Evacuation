@@ -631,3 +631,22 @@ Summary of the main choices (details per step below):
 - **Containers** are images per kind with two states. Unsearched: bright rim and a warm corner mark,
   the one "search me" sign used everywhere (also the legend and the zoomed-out POI icon). Searched:
   open, dimmed, no mark.
+
+### 9e: markers and effects
+- **One marker language** (`MARKERS` in `src/data/visuals.ts`, drawn by `MarkerPen`): every stroke
+  has a dark outline under the colour, line widths are in screen px, and marker sizes grow when
+  zoomed out up to 1.6x. Orders amber (solid path + chevron; queued = dashed), focus white crosshair
+  brackets (amber while queued; was red, which clashed with threat arrows, audit #18), extraction
+  hatched green-grey with a helipad ring and a slow pulse (none with reduced motion), item a case on a
+  cyan plinth ring, hint a dashed cyan circle with "?", container the warm corner mark, noise a thin
+  red-orange ring (shots only), threats and reinforcements red-orange chevrons.
+- **Hint fill is 12%, not the spec's 35%**: 35% hid the ground under a large hint circle.
+- The spec's "1 px light edge" is left out: on the dark map the dark outline alone already separates
+  markers, and a third stroke made thin lines look fuzzy.
+- **Labels** keep a fixed 12 px screen size with a dark stroke (audit #10).
+- **Effects** run on sim ticks (frozen by the pause): muzzle flash 2 ticks, impacts 4, hit flash 3
+  (light disc over the zombie), door dust 8, death stains fading over 20 s with at most 40 kept. All
+  from capped pools (`FxPool`). No screen shake.
+- **Reinforcement direction:** render notices the new zombies when a Reinforcements event arrives and
+  puts a red-orange chevron for 8 s on the map edge they came from (edge-of-screen arrow when off
+  screen). The sim is not changed for this.
