@@ -22,7 +22,7 @@ export class KeyboardInput {
   update(dtMs: number): void {
     const c = this.cursors;
     if (!c) return;
-    const v = (RENDER_CONFIG.keyboardPanSpeed * dtMs) / 1000;
+    const v = (RENDER_CONFIG.keyboardPanSpeed * this.ctx.camera.pixelRatio * dtMs) / 1000;
     const dx = (c.left.isDown ? v : 0) - (c.right.isDown ? v : 0);
     const dy = (c.up.isDown ? v : 0) - (c.down.isDown ? v : 0);
     if (dx !== 0 || dy !== 0) this.ctx.camera.panByScreen(dx, dy);

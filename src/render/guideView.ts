@@ -40,8 +40,9 @@ export class GuideView {
     g.clear();
     const cam = this.scene.cameras.main;
     const z = camera.zoom;
-    const a = camera.screenToWorld(MARGIN, view.insets.top + MARGIN);
-    const b = camera.screenToWorld(cam.width - MARGIN, cam.height - view.insets.bottom - MARGIN);
+    const d = camera.pixelRatio; // insets and MARGIN are CSS px, camera coords game px
+    const a = camera.screenToWorld(MARGIN * d, (view.insets.top + MARGIN) * d);
+    const b = camera.screenToWorld(cam.width - MARGIN * d, cam.height - (view.insets.bottom + MARGIN) * d);
     const rect = { x0: a.x, y0: a.y, x1: b.x, y1: b.y };
 
     const goal = objectiveTarget(world);

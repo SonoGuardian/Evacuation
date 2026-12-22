@@ -581,3 +581,20 @@ Summary of the main choices (details per step below):
   the art board (9i).
 - **Manifest** `public/assets/manifest.json` holds `packs` and `files`, plus the 3 MB budget and the
   2048 px page limit that `tests/assets.test.ts` checks.
+
+### 9b: rendering foundation
+- **Draw order** lives in `src/render/art/layers.ts`. The static part (ground, decals, floors, shadows,
+  props, walls, wall edges) is resolved by the pure `buildMapArt(map, seed)` and baked by `MapBake`.
+- **Chunks:** 16 x 16 tiles per RenderTexture, baked at min(DPR, 2) px per world px. Pieces that cross a
+  chunk border are stamped into each chunk they touch, so there are no seams. District at DPR 2 is
+  15 chunks, about 57 MB of texture memory; City block about 18 MB (under the 96 MB budget).
+- **DPR:** the canvas is min(devicePixelRatio, 2) x the CSS size (`Scale.NONE` + zoom 1/dpr, resized on
+  window resize). Pointer and camera coordinates are game pixels; `CameraControl.zoom`, zoom limits and
+  every "screen px" constant (drag threshold, pick radius, edge-arrow margins, keyboard pan) stay in CSS
+  px. Checked tap-to-select at DPR 1, 2 and 3 (3 is capped to 2). `?dpr=1` forces a ratio for testing.
+  `roundPixels` stays off: the art is not pixel art.
+- **Grading:** WebGL uses a camera colour matrix (saturation -0.25, contrast +0.08, cool tint
+  0.94/0.98/1.06) plus a 0.28 vignette. It also greys the markers a little; accepted, marker colours
+  were picked to survive it. Canvas has no post effects: textures are graded when made (fixed for the
+  mission, no vignette). Settings: "Visual style: Grim / Original colors", default Grim.
+- Boot and bake times are logged in dev builds (`[boot]`, `[render]`).

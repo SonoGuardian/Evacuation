@@ -23,7 +23,7 @@ export const BUILDING_ART: Readonly<Record<string, BuildingArt>> = {
   police: { floor: 'floor.linoleum', roof: 'roof.tar', tint: 0xa8b0b8, glyph: 'glyph.police', furniture: ['prop.desk', 'prop.locker', 'prop.cell'] },
   school: { floor: 'floor.checker', roof: 'roof.tar', tint: 0xc4b09c, glyph: 'glyph.school', furniture: ['prop.desk', 'prop.table'] },
   warehouse: { floor: 'floor.concrete', roof: 'roof.metal', tint: 0xa9a69c, glyph: 'glyph.warehouse', furniture: ['prop.pallet', 'prop.shelf'] },
-  parking: { floor: 'floor.concrete', roof: 'roof.flat', tint: 0xa0a0a0, glyph: 'glyph.parking', furniture: ['prop.compact'] },
+  parking: { floor: 'ground.parking', roof: 'roof.flat', tint: 0xa0a0a0, glyph: 'glyph.parking', furniture: ['prop.compact'] },
 };
 
 /** Used for a blueprint id that has no entry (keeps new buildings drawable before art is added). */

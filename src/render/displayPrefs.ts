@@ -8,7 +8,11 @@ export const DISPLAY_PREFS = {
   highContrast: false,
   /** No expanding pings or flashes, only static markers. */
   reduceMotion: false,
+  /** Colour grading: the grim look (default) or the art's original colours. */
+  visualStyle: 'grim' as VisualStyle,
 };
+
+export type VisualStyle = 'grim' | 'original';
 
 /** Unit marker scale and outline width for the current contrast mode. */
 export function markerStyle(): { scale: number; outline: number } {

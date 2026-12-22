@@ -13,6 +13,14 @@ export const VISUALS = {
   chunkResolution: 2,
   /** Baked shadow offset (towards bottom-right, light from top-left), in tile fractions. */
   shadow: { low: 0.08, bulky: 0.16, wall: 0.12, alpha: 0.35 },
+  /** Wall top highlight (light from top-left) and bottom-right contact edge, in tile fractions. */
+  wallEdge: { light: 0.07, lightAlpha: 0.16, dark: 0.09, darkAlpha: 0.32 },
+  /** A street run wider than this many tiles is a crossing, not a road (lane marks, crosswalks). */
+  maxRoadWidth: 6,
+  /** Grass instead of bare lot: share of 4 x 4 tile cells (low-frequency, by hash). */
+  grassShare: 0.4,
+  /** Chance of a small decal (crack, stain, debris, manhole) on a street or lot tile. */
+  decalChance: 0.09,
 } as const;
 
 /** Colour grading for the grim tone (camera colour matrix in WebGL, pre-tinted textures in Canvas). */

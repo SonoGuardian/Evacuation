@@ -8,6 +8,7 @@ import { ViewRequests } from './input/viewRequests';
 import { loadAutoPause } from './ui/settings';
 import { Selection } from './input/selection';
 import { GameScene, type GameSceneDeps } from './render/GameScene';
+import { RENDER_DPR } from './render/dpr';
 import { PALETTE } from './render/palette';
 import { SimController } from './sim/controller';
 import { createWorld } from './sim/world';
@@ -22,6 +23,14 @@ import { randomSeed, urlSeed } from './ui/seed';
 
 const SCENE_KEY = 'game';
 
+function cssW(): number {
+  return document.getElementById('game')?.clientWidth || window.innerWidth;
+}
+
+function cssH(): number {
+  return document.getElementById('game')?.clientHeight || window.innerHeight;
+}
+
 /** Owns the screens: main menu -> mission (scene + HUD) -> end screen -> restart or menu. */
 export class App {
   private readonly game: Phaser.Game;
@@ -35,11 +44,13 @@ export class App {
       type: Phaser.AUTO,
       parent: 'game',
       backgroundColor: PALETTE.background,
-      scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
-      render: { antialias: true },
+      // Canvas at RENDER_DPR x the CSS size, shown at CSS size (zoom 1/dpr): crisp on phones (TASK 9b).
+      scale: { mode: Phaser.Scale.NONE, width: cssW() * RENDER_DPR, height: cssH() * RENDER_DPR, zoom: 1 / RENDER_DPR },
+      render: { antialias: true, roundPixels: false },
       input: { activePointers: 3 },
     });
     this.game.scene.add(SCENE_KEY, GameScene, false);
+    window.addEventListener('resize', () => this.game.scale.resize(cssW() * RENDER_DPR, cssH() * RENDER_DPR));
   }
 
   /**

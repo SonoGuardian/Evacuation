@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { GridMap } from '../sim/map';
 import { CAMERA } from '../data/camera';
 import { RENDER_CONFIG } from './config';
+import { RENDER_DPR } from './dpr';
 
 /**
  * Pan/zoom for the main camera, with our own screen<->world math so results never depend
@@ -11,10 +12,13 @@ export class CameraControl {
   constructor(
     private readonly cam: Phaser.Cameras.Scene2D.Camera,
     private readonly map: GridMap,
+    /** Game pixels per CSS pixel (see dpr.ts). Screen coordinates passed in are game pixels. */
+    private readonly dpr = RENDER_DPR,
   ) {}
 
+  /** Zoom in CSS pixels per world pixel (what the player sees; RENDER_CONFIG limits use this). */
   get zoom(): number {
-    return this.cam.zoom;
+    return this.cam.zoom / this.dpr;
   }
 
   private get mapW(): number {
@@ -28,8 +32,9 @@ export class CameraControl {
   /** Furthest zoom-out: the render minimum, or tighter when CAMERA.maxZoomOutTiles limits the view. */
   private minZoom(): number {
     const tiles = CAMERA.maxZoomOutTiles;
-    if (tiles === null) return RENDER_CONFIG.minZoom;
-    return Math.max(RENDER_CONFIG.minZoom, maxZoomOutZoom(this.cam.width, tiles));
+    const min = RENDER_CONFIG.minZoom * this.dpr;
+    if (tiles === null) return min;
+    return Math.max(min, maxZoomOutZoom(this.cam.width, tiles));
   }
 
   /** Visible world rectangle in pixels. */
@@ -53,6 +58,11 @@ export class CameraControl {
     this.clamp();
   }
 
+  /** Game pixels per CSS pixel. */
+  get pixelRatio(): number {
+    return this.dpr;
+  }
+
   /** Zoom by `factor`, keeping the world point under (sx, sy) fixed on screen. */
   zoomAt(factor: number, sx: number, sy: number): void {
     this.setZoomAt(this.cam.zoom * factor, sx, sy);
@@ -61,7 +71,7 @@ export class CameraControl {
   setZoomAt(zoom: number, sx: number, sy: number): void {
     const c = this.cam;
     const anchor = this.screenToWorld(sx, sy);
-    c.zoom = Phaser.Math.Clamp(zoom, this.minZoom(), RENDER_CONFIG.maxZoom);
+    c.zoom = Phaser.Math.Clamp(zoom, this.minZoom(), RENDER_CONFIG.maxZoom * this.dpr);
     c.scrollX = anchor.x - (sx - c.x - c.width / 2) / c.zoom - c.width / 2;
     c.scrollY = anchor.y - (sy - c.y - c.height / 2) / c.zoom - c.height / 2;
     this.clamp();
@@ -74,8 +84,8 @@ export class CameraControl {
   fit(focus: { x: number; y: number }): void {
     const c = this.cam;
     const fitZoom = Math.min(c.width / this.mapW, c.height / this.mapH) * RENDER_CONFIG.fitMargin;
-    const readable = RENDER_CONFIG.minStartTilePx / RENDER_CONFIG.tileSize;
-    c.zoom = Phaser.Math.Clamp(Math.max(fitZoom, readable), this.minZoom(), RENDER_CONFIG.maxZoom);
+    const readable = (RENDER_CONFIG.minStartTilePx / RENDER_CONFIG.tileSize) * this.dpr;
+    c.zoom = Phaser.Math.Clamp(Math.max(fitZoom, readable), this.minZoom(), RENDER_CONFIG.maxZoom * this.dpr);
     const center = fitZoom >= readable ? { x: this.mapW / 2, y: this.mapH / 2 } : focus;
     c.scrollX = center.x - c.width / 2;
     c.scrollY = center.y - c.height / 2;

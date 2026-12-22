@@ -18,7 +18,7 @@ import { GhostView } from './ghostView';
 import { GuideView } from './guideView';
 import { HUD } from '../data/hud';
 import { lastHitTicks } from '../sim/events';
-import { drawMap } from './mapView';
+import { createMapLayer, type MapLayer } from './mapLayer';
 import { MarkerView } from './markerView';
 import { ObjectiveView } from './objectiveView';
 import { StructureView } from './structureView';
@@ -56,6 +56,7 @@ export class GameScene extends Phaser.Scene {
   private readonly memory = new FogMemory();
   private router!: InputRouter;
   private camera!: CameraControl;
+  private mapLayer!: MapLayer;
 
   constructor() {
     super('game');
@@ -71,7 +72,7 @@ export class GameScene extends Phaser.Scene {
     // The scene instance is reused between missions: reset per-mission state here, not in fields.
     this.visibility = new VisibilityCache();
     this.ghosts = new GhostTracker();
-    drawMap(this, controller.world.map);
+    this.mapLayer = createMapLayer(this, controller.world);
     this.fog = new FogView(this);
     this.structures = new StructureView(this, controller.world.map);
     this.containers = new ContainerView(this);
@@ -95,6 +96,7 @@ export class GameScene extends Phaser.Scene {
   override update(_time: number, delta: number): void {
     const { controller, selection, dev, view } = this.deps;
     controller.advance(delta);
+    this.mapLayer.grading.update();
     if (view.centerOn) {
       this.camera.centerOn(tileToWorld(view.centerOn));
       view.centerOn = null;

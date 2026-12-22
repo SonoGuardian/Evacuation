@@ -1,5 +1,5 @@
 import type { ControlDef, HelpTab } from '../data/controls';
-import type { UiScale } from '../data/uiSettings';
+import type { UiScale, VisualStyleSetting } from '../data/uiSettings';
 
 /** Menu, settings, How to play, first-time hints and the shortcut overlay (TASK 7e/7g). */
 export const enHelp = {
@@ -19,6 +19,9 @@ export const enHelp = {
     uiScale: 'Interface size',
     uiScaleHint: 'Scales text and buttons.',
     scales: { S: 'Small', M: 'Medium', L: 'Large' } satisfies Record<UiScale, string>,
+    visualStyle: 'Visual style',
+    visualStyles: { grim: 'Grim', original: 'Original colors' } satisfies Record<VisualStyleSetting, string>,
+    visualStyleHint: 'Grim: muted, cold colour grade. Original: the art as drawn.',
     devTools: 'Show dev tools',
     devToolsHint: 'The Dev button in missions: spawn zombies, reveal the map, refill ammo.',
     reduceMotion: 'Reduce motion',
