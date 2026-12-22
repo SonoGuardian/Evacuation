@@ -83,7 +83,7 @@ export class GameScene extends Phaser.Scene {
     this.containers = new ContainerView(this, controller.world.map, this.mapLayer.lib);
     this.markers = new MarkerView(this);
     this.ghostView = new GhostView(this);
-    this.zombies = new ZombieView(this);
+    this.zombies = new ZombieView(this, this.mapLayer.lib);
     this.units = new UnitView(this);
     this.effects = new EffectsView(this, this.mapLayer.lib);
     this.objective = new ObjectiveView(this);
@@ -124,14 +124,14 @@ export class GameScene extends Phaser.Scene {
     this.roofs.update(dev.revealMap ? allBuildings(world.map.buildingCount) : world.visitedBuildings);
     this.containers.draw(world.containers, world.units, (c) => CONTAINERS[c.kind].searchSeconds);
     this.ghosts.update(world, seen, this.visibility.tiles, SIM_CONFIG.ticksPerSecond);
-    this.ghostView.draw(world, dev.revealMap ? new Map() : this.ghosts.ghosts);
+    this.ghostView.draw(world, dev.revealMap ? new Map() : this.ghosts.ghosts, this.camera.zoom);
     const hover = selection.hover;
     const preview = hover ? { tile: hover, formation: effectiveFormation(controller) } : null;
     this.markers.draw(world, controller.pendingCommands, selection.selected, selection.box, seen, preview, this.camera.zoom);
-    this.zombies.draw(world.zombies, seen, this.effects.hitFlash);
+    this.zombies.draw(world.zombies, seen, this.effects.hitFlash, this.camera.zoom);
     const flash = HUD.hitFlashSeconds * SIM_CONFIG.ticksPerSecond;
     const hurt = new Set([...lastHitTicks(world.events)].filter(([, tick]) => world.tick - tick <= flash).map(([id]) => id));
-    this.units.draw(world.units, selection.selected, hurt);
+    this.units.draw(world.units, selection.selected, hurt, this.camera.zoom);
     this.effects.draw(world, seen);
     this.objective.draw(world.objective, this.camera.zoom);
     this.lod.draw(world, this.memory.seen, this.roofs.visible, this.camera.zoom, delta);

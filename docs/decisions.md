@@ -677,3 +677,15 @@ Summary of the main choices (details per step below):
   size. They only show on roofs that are still on, so they disappear when the squad enters.
 - **High contrast** also makes map markers 20% larger with a wider dark outline.
 - **`?grayscale=1`** greys the whole page (CSS filter) to check that shapes, not colours, carry meaning.
+
+### 9h: unit overlays
+- **`UnitArt`** (`src/render/art/unitArt.ts`) draws bodies only: soldier, fallen soldier, zombie, zombie
+  corpse. The default `PROCEDURAL_UNIT_ART` is the old drawing moved, not redrawn, since body art is out
+  of scope. Selection, hold, hit flash, badges, labels and health bars stay in the views, so a sprite set
+  replaces bodies without touching the marker language.
+- **Zombie badges** at a fixed screen size above the body: sleeping, wandering, investigating, chasing.
+  Standing zombies, the default, get no badge to avoid clutter. The state comes from `zombieState()`,
+  shared with the inspect card.
+- **Soldier markers** use `MarkerPen`: the selection ring, hit ring and hold brackets are outlined strokes
+  in screen px, like orders and objectives, so they read at any zoom.
+- **Ghosts** keep the dashed outline and "?", now with a dark outline and a fixed screen size.

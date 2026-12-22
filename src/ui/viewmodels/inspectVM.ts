@@ -4,8 +4,11 @@ import type { Swatch } from '../../data/art/types';
 import { t } from '../../i18n/en';
 import { SURFACE, STREET, TILE } from '../../sim/map';
 import type { TilePos } from '../../sim/types';
-import { isAlive, type Zombie } from '../../sim/unit';
+import { isAlive } from '../../sim/unit';
 import { type World, soldierOf } from '../../sim/world';
+import { zombieState } from '../../render/art/zombieBadge';
+
+export { zombieState, type ZombieState } from '../../render/art/zombieBadge';
 
 /** What the inspect card shows for one tile (TASK 9g). */
 export interface InspectCard {
@@ -29,15 +32,6 @@ const kind = (k: ArtKind): [string, string] => {
   const s = t.art.legend.kinds[k];
   return s ? [s[0], s[1]] : [k, ''];
 };
-
-export type ZombieState = 'sleeping' | 'wandering' | 'chasing' | 'investigating' | 'standing';
-
-/** How a zombie reads on the map (badge and inspect card). */
-export function zombieState(z: Zombie): ZombieState {
-  if (z.targetId !== null) return 'chasing';
-  if (z.investigate) return 'investigating';
-  return z.idle;
-}
 
 /**
  * Builds the inspect card for a tile from what the squad knows: unexplored tiles say so, zombies show
