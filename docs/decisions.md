@@ -790,3 +790,17 @@ Summary of the main choices (details per step below):
   uniform and gear; facing and aiming are visible; pause freezes animation; sleeping zombies read as
   curled ovals with a badge; grayscale keeps the light vs dark-red outline. Not checked: frame rate on
   a real mid-range phone with 60 zombies, and a GIF.
+
+## TASK 11
+
+### 11a: soldier model
+- New run fields: attributes (role template + seeded -1..+2), rank, xp, traits (0-2 rolled from active
+  traits, 35% per slot), equipment, service record, background; `run.armory`. Save version 3.
+  `migrateRun` upgrades v2 saves (also filling the TASK 10 look) instead of discarding them.
+- **Migrated soldiers get no traits:** traits are rolled when a soldier joins; inventing them on load
+  would hand out free power to old saves. Their record starts from the old kill and mission counts.
+- Role templates stay close to 5 (each role +1/-1 in two attributes) so new squads are near today's
+  balance; a soldier with all fives plays exactly as before (11b tests this).
+- `equipment.utility` always has the maximum number of slots (2), with null for empty or locked slots;
+  rank gates decide which can be filled (11c). Backgrounds are flavour only, and recruits prefer one that
+  fits their role.

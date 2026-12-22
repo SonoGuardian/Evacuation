@@ -1,17 +1,46 @@
 import { RUN } from '../../data/run';
+import { MAX_UTILITY_SLOTS } from '../../data/ranks';
 import { generateLook } from '../look';
+import { emptyRecord } from './record';
+import { defaultEquipment, rollAttributes, rollBackground } from './soldierGen';
 import type { RunState, SoldierState } from './types';
 
 /**
- * Bring a saved run up to date instead of discarding it. TASK 10d: soldiers without a `look` get one
- * derived from the run seed and their id (rescued survivors, unknown here, get military looks; it only
- * changes their clothes). Deterministic and idempotent. Unknown shapes return null.
+ * Bring a saved run up to the current save version instead of discarding it. Deterministic and
+ * idempotent: migrating a current save returns an equal run. Unknown shapes return null.
+ * - TASK 10d (v2): a missing `look` is derived from the run seed and soldier id.
+ * - TASK 11a (v2 -> v3): rolled attributes, seeded background, rank 0, no XP, no traits (they were not
+ *   rolled when the soldier joined, so none are invented), default equipment, a record seeded with the
+ *   old kill and mission counts; the run gets an empty armory.
  */
 export function migrateRun(raw: unknown): RunState | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Omit<Partial<RunState>, 'version'> & { version?: number };
-  if (r.version !== RUN.saveVersion || !Array.isArray(r.roster) || !Array.isArray(r.map) || typeof r.seed !== 'string') return null;
+  if (!Array.isArray(r.roster) || !Array.isArray(r.map) || typeof r.seed !== 'string') return null;
+  if (r.version !== 2 && r.version !== RUN.saveVersion) return null;
   const seed = r.seed;
-  const fix = (s: SoldierState): SoldierState => (s.look ? s : { ...s, look: generateLook(seed, s.id) });
-  return { ...(r as RunState), roster: r.roster.map(fix), fallen: (r.fallen ?? []).map((f) => ({ ...f, soldier: fix(f.soldier) })) };
+  return {
+    ...(r as RunState),
+    version: RUN.saveVersion,
+    armory: Array.isArray(r.armory) ? r.armory : [],
+    roster: r.roster.map((s) => migrateSoldier(s, seed)),
+    fallen: (r.fallen ?? []).map((f) => ({ ...f, soldier: migrateSoldier(f.soldier, seed) })),
+  };
+}
+
+function migrateSoldier(s: Partial<SoldierState> & Pick<SoldierState, 'id' | 'role'>, seed: string): SoldierState {
+  const equipment = s.equipment ?? defaultEquipment(s.role);
+  const utility = [...equipment.utility];
+  while (utility.length < MAX_UTILITY_SLOTS) utility.push(null);
+  return {
+    ...(s as SoldierState),
+    look: s.look ?? generateLook(seed, s.id),
+    attributes: s.attributes ?? rollAttributes(seed, s.id, s.role),
+    rank: s.rank ?? 0,
+    xp: s.xp ?? 0,
+    traits: s.traits ?? [],
+    equipment: { ...equipment, utility },
+    record: s.record ?? { ...emptyRecord(), missions: s.missions ?? 0, kills: s.kills ?? 0 },
+    background: s.background ?? rollBackground(seed, s.id, s.role),
+  };
 }

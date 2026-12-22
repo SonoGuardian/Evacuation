@@ -70,7 +70,7 @@ export const RUN = {
   /** Briefing loot band by the map's expected loot (items): below `medium` = low, from `high` = high. */
   lootBands: { medium: 4, high: 8 },
   /** Saved run format version (8c: reserve became a resource registry record). Other versions are discarded. */
-  saveVersion: 2,
+  saveVersion: 3,
   saveKey: 'evacuation.run.v1',
   logKey: 'evacuation.runlog.v1',
   /** Completed runs kept in the run log. */

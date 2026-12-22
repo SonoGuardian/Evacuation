@@ -1,6 +1,7 @@
 import type { ContainerKind } from '../data/containers';
 import type { ResourceId } from '../data/resources';
 import { enArt } from './enArt';
+import { enSoldier } from './enSoldier';
 import { enHelp } from './enHelp';
 import { enReport } from './enReport';
 import { enRun } from './enRun';
@@ -15,6 +16,7 @@ import type { ZombieTypeId } from '../data/zombies';
 export const en = {
   run: enRun,
   art: enArt,
+  soldier: enSoldier,
   report: enReport,
   help: enHelp,
   title: 'Evacuation',

@@ -7,16 +7,17 @@ import type { MissionResult, RunAction, RunLogEntry, RunNode, RunState, SoldierS
 
 /** A fresh run: the starting four, 2 medkits, 2 reserve magazines per weapon class in the squad. */
 export function createRun(seed: string): RunState {
-  const roster = startingRoster();
+  const roster = startingRoster(seed);
   const reserve = emptyResources();
   for (const s of roster) reserve[ammoResource(weaponOf(s))] = RUN.startReserveMagsPerClass;
   reserve.medkit = RUN.startMedkits;
   return {
-    version: 2,
+    version: 3,
     seed,
     roster,
     fallen: [],
     reserve,
+    armory: [],
     map: generateRunMap(seed),
     position: { layer: 0, nodeId: null },
     phase: 'map',

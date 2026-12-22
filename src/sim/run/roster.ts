@@ -5,14 +5,18 @@ import { type Resources, ammoResource } from '../../data/resources';
 import { WEAPONS, type WeaponId, getWeapon } from '../../data/weapons';
 import { generateLook } from '../look';
 import { pick } from './seed';
+import { newSoldierFields } from './soldierGen';
 import type { RunState, SoldierState } from './types';
 
 export function weaponOf(s: SoldierState): WeaponId {
   return getRole(s.role).weaponId;
 }
 
-/** The starting four from src/data/soldiers.ts: full HP, full loadout. */
-export function startingRoster(): SoldierState[] {
+/**
+ * The starting four from src/data/soldiers.ts: full HP, full loadout, rank 0. Attributes, traits and
+ * background are rolled from the run seed (TASK 11a).
+ */
+export function startingRoster(runSeed = 'start'): SoldierState[] {
   return STARTING_SQUAD.map((def, i) => {
     const role = getRole(def.roleId);
     const weapon = getWeapon(role.weaponId);
@@ -27,6 +31,7 @@ export function startingRoster(): SoldierState[] {
       kills: 0,
       missions: 0,
       look: def.look,
+      ...newSoldierFields(runSeed, i + 1, def.roleId),
     };
   });
 }
@@ -51,6 +56,7 @@ export function makeSurvivor(run: RunState, ...seedParts: readonly (string | num
     kills: 0,
     missions: 0,
     look: generateLook(run.seed, id, true),
+    ...newSoldierFields(run.seed, id, role),
   };
 }
 

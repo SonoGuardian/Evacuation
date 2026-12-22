@@ -1,3 +1,8 @@
+import type { Attributes } from '../../data/attributes';
+import type { BackgroundId } from '../../data/backgrounds';
+import type { ItemId } from '../../data/items';
+import type { TraitId } from '../../data/traits';
+import type { ServiceRecord } from './record';
 import type { PublicReport } from '../report';
 import type { SoldierLook } from '../../data/units/looks';
 import type { RoleId } from '../../data/roles';
@@ -19,6 +24,21 @@ export interface SoldierState {
   missions: number;
   /** Appearance (TASK 10d). Older saves get it derived on load (migrateRun). */
   look: SoldierLook;
+  /** TASK 11: 1..10 each, 5 = no change. */
+  attributes: Attributes;
+  rank: number;
+  xp: number;
+  traits: TraitId[];
+  equipment: Equipment;
+  record: ServiceRecord;
+  background: BackgroundId;
+}
+
+/** What a soldier carries (TASK 11c). `utility` always has RANKS' max utility slots, null = empty. */
+export interface Equipment {
+  weapon: ItemId;
+  armor: ItemId | null;
+  utility: (ItemId | null)[];
 }
 
 export interface Reward {
@@ -103,13 +123,15 @@ export type RunLogEntry =
 export type RunPhase = 'map' | 'briefing' | 'mission' | 'result' | 'camp' | 'cache' | 'won' | 'lost';
 
 export interface RunState {
-  version: 2;
+  version: 3;
   seed: string;
   /** Living soldiers only. */
   roster: SoldierState[];
   fallen: { soldier: SoldierState; nodeId: string }[];
   /** Run resources by id (src/data/resources.ts): magazines per weapon class, medkits... */
   reserve: Resources;
+  /** Unequipped items (TASK 11c). Stackables stay in `reserve`. */
+  armory: ItemId[];
   map: RunNode[][];
   /** nodeId = chosen node of the current layer (null while choosing). */
   position: { layer: number; nodeId: string | null };

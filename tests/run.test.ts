@@ -42,7 +42,7 @@ describe('run state', () => {
     const run = createRun('alpha');
     expect(run.roster.map((s) => s.callsign)).toEqual(['Anvil', 'Rook', 'Kestrel', 'Patch']);
     expect(run.reserve).toEqual({ medkit: 2, 'ammo.rifle': 2, 'ammo.dmr': 2, 'ammo.pdw': 2 });
-    expect(run.version).toBe(2);
+    expect(run.version).toBe(3);
     expect(run.phase).toBe('map');
   });
 
