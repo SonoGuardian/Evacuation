@@ -1,3 +1,4 @@
+import { pushEvent } from './events';
 import { createExploreReport, type ExploreReport } from './reportExplore';
 import { REPORT } from '../data/report';
 import { SIM_CONFIG } from '../data/sim';
@@ -211,6 +212,10 @@ export function stepReport(world: World): void {
   if (r.recentShotTicks.length >= REPORT.noiseBurstShots && (r.lastBurstTick === null || world.tick - r.lastBurstTick >= window)) {
     r.lastBurstTick = world.tick;
     addTimeline(world, { kind: 'NoiseBurst', value: r.recentShotTicks.length });
+    // The soldier who fired last answers for it (TASK 12a barks).
+    let shooter: (typeof world.units)[number] | undefined;
+    for (const u of world.units) if (isAlive(u) && u.lastShotTick !== null && (!shooter || u.lastShotTick > (shooter.lastShotTick ?? -1))) shooter = u;
+    pushEvent(world, 'NoiseBurst', shooter ? { unitId: shooter.id } : {});
   }
   if ((world.tick + 1) % tps === 0) sample(world);
 }

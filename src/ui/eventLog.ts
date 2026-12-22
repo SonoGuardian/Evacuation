@@ -1,3 +1,4 @@
+import { isLogEvent } from '../data/events';
 import { HUD } from '../data/hud';
 import { INTEL } from '../data/intel';
 import { SIM_CONFIG } from '../data/sim';
@@ -40,7 +41,7 @@ export class EventLog {
       maxAgeTicks: this.expanded ? null : INTEL.logSeconds * SIM_CONFIG.ticksPerSecond,
       limit: this.expanded ? HUD.logExpandedLines : HUD.logLines,
     });
-    const any = world.events.length > 0;
+    const any = world.events.some((e) => isLogEvent(e.type));
     const key = `${this.expanded}|${any}|${lines.map((l) => `${l.key}:${l.count}`).join(',')}`;
     if (key === this.lastKey) return;
     this.lastKey = key;

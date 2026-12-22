@@ -19,7 +19,7 @@ describe('sim events', () => {
     ]);
     const ctl = testController(world);
     ctl.tick();
-    expect(world.events).toEqual([{ seq: 0, tick: 0, type: 'Contact', zombieId: 5 }]);
+    expect(world.events).toEqual([{ seq: 0, tick: 0, type: 'Contact', zombieId: 5, unitId: 1, params: { bearing: 'E' } }]);
     runTicks(ctl, 40);
     expect(types(world.events)).toEqual(['Contact']);
   });

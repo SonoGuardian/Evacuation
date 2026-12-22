@@ -125,5 +125,7 @@ export function openContainer(world: World, unit: Unit, c: Container): void {
   if (c.item) world.foundGear.push(c.item);
   reportLoot(world, c);
   pushEvent(world, 'Looted', { unitId: unit.id, containerId: c.id });
+  const found = Object.values(c.contents).some((n) => (n ?? 0) > 0) || c.intel || c.item !== null;
+  pushEvent(world, 'SearchDone', { unitId: unit.id, containerId: c.id, params: { found: found ? 1 : 0 } });
   if (c.intel) applyIntel(world, unit.id);
 }

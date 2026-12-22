@@ -1,3 +1,5 @@
+import type { CommandKind } from '../data/events';
+import { pushEvent } from './events';
 import type { Command, FocusFireCommand, HoldPositionCommand, MoveToCommand } from './commands';
 import { FORMATION_CONFIG } from '../data/formations';
 import { planGroupMove } from './formation';
@@ -12,6 +14,7 @@ import { type World, findUnit, findZombie } from './world';
 
 /** Apply one command to the world. Called by the SimController at a tick boundary. */
 export function applyCommand(world: World, cmd: Command): void {
+  announce(world, cmd);
   switch (cmd.type) {
     case 'MoveTo':
       applyMoveTo(world, cmd);
@@ -48,6 +51,20 @@ export function applyCommand(world: World, cmd: Command): void {
       applyDevCommand(world, cmd);
       break;
   }
+}
+
+const ANNOUNCED: Partial<Record<Command['type'], CommandKind>> = { MoveTo: 'move', HoldPosition: 'hold', FocusFire: 'focus', Search: 'search' };
+
+/**
+ * CommandApplied (TASK 12a): one event per order, for its first living soldier (the one who answers),
+ * at the tick the order takes effect (so orders given while paused answer on resume).
+ */
+function announce(world: World, cmd: Command): void {
+  const kind = cmd.type === 'SetGait' ? (cmd.gait === 'sneak' ? 'sneak' : undefined) : ANNOUNCED[cmd.type];
+  if (!kind) return;
+  const ids = cmd.type === 'Search' ? [cmd.unitId] : cmd.unitIds;
+  const unit = commandedUnits(world, ids)[0];
+  if (unit) pushEvent(world, 'CommandApplied', { unitId: unit.id, params: { kind } });
 }
 
 function commandedUnits(world: World, ids: readonly number[]): Unit[] {

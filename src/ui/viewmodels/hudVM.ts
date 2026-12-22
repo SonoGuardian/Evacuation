@@ -1,3 +1,4 @@
+import { isLogEvent } from '../../data/events';
 import type { FireMode } from '../../data/fireModes';
 import { HUD } from '../../data/hud';
 import type { Gait } from '../../data/noise';
@@ -154,6 +155,7 @@ export function groupLog(
 ): LogLine[] {
   const lines: LogLine[] = [];
   for (const e of events) {
+    if (!isLogEvent(e.type)) continue;
     if (opts.maxAgeTicks !== null && opts.tick - e.tick > opts.maxAgeTicks) continue;
     const text = textOf(e);
     const last = lines.at(-1);

@@ -1,3 +1,4 @@
+import { pushEvent } from './events';
 import { addTimeline, reportShot } from './report';
 import { COMBAT } from '../data/combat';
 import { getWeapon } from '../data/weapons';
@@ -18,6 +19,8 @@ export function stepSoldierCombat(world: World, unit: Unit, dt: number): void {
     if (unit.reloadLeft === 0) {
       unit.ammo = unit.stats.magazine;
       unit.spareMags--;
+      // Last magazine loaded (TASK 12a): once per time the spares run out.
+      if (unit.spareMags === 0) pushEvent(world, 'LowAmmo', { unitId: unit.id });
     }
   }
 
@@ -39,6 +42,7 @@ export function startReloadIfEmpty(world: World, unit: Unit): void {
   if (unit.ammo === 0 && unit.reloadLeft === 0 && unit.spareMags > 0) {
     unit.reloadLeft = unit.stats.reloadTime;
     addTimeline(world, { kind: 'Reload', unitId: unit.id });
+    pushEvent(world, 'ReloadStart', { unitId: unit.id });
   }
 }
 

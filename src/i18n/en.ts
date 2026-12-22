@@ -6,7 +6,7 @@ import { enHelp } from './enHelp';
 import { enReport } from './enReport';
 import { enRun } from './enRun';
 import type { WeaponId } from '../data/weapons';
-import type { GameEventType } from '../data/events';
+import type { LogEventType } from '../data/events';
 import type { FormationId } from '../data/formations';
 import type { MissionId } from '../data/missions';
 import type { RoleId } from '../data/roles';
@@ -141,7 +141,7 @@ export const en = {
       Looted: 'Container searched',
       IntelFound: 'Intel found',
       Reinforcements: 'Reinforcements arrive',
-    } satisfies Record<GameEventType, string>,
+    } satisfies Record<LogEventType, string>,
   },
   objective: {
     clear: 'Clear the area',

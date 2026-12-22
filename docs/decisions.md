@@ -886,3 +886,21 @@ Summary of the main choices (details per step below):
   plus one piece per camp and an optional cache bundle. The run bot does not search or equip, so its
   results say nothing about how much gear changes outcomes; that needs a human playtest.
 - Dev tools live on the character sheet (Overview, run mode, when "Show dev tools" is on).
+
+## TASK 12
+
+### 12a: events for barks
+- Bark-only events (`ReloadStart`, `LowAmmo`, `CommandApplied`, `SearchDone`, `NoiseBurst`) are a
+  separate `BarkEventType`; the event log, auto-pause and their strings only cover the log events.
+- `Contact` now names the nearest living soldier who sees the zombie (`unitId`) and the compass
+  `bearing` from them. Bearing uses no trigonometry (exact on every engine); a delta exactly on a sector
+  edge counts as the axis direction; (0, 0) is N. North is screen up.
+- `LowAmmo` fires when a reload uses the last spare magazine (so once until refilled).
+- `CommandApplied` is one event per order, for its first living soldier (not one per soldier, to keep
+  the buffer small); walk/fire-mode/formation changes are not announced. No Retreat order exists yet, so
+  the `retreat` kind is reserved.
+- `SearchDone.found` is 1 when the container had anything (resources, intel or gear).
+- `NoiseBurst` reuses the report's burst rule; the last soldier to fire answers for it.
+- `SoldierDown` keeps `unitId` = victim and adds `params.victimId`; the bark layer picks the nearest
+  living soldier.
+- Event buffer raised from 32 to 64 (barks add events; 2x speed).
