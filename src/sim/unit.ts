@@ -2,7 +2,7 @@ import type { FireMode } from '../data/fireModes';
 import type { Gait } from '../data/noise';
 import type { RoleId } from '../data/roles';
 import type { WeaponId } from '../data/weapons';
-import type { ZombieTypeId } from '../data/zombies';
+import type { IdleMode, ZombieTypeId } from '../data/zombies';
 import type { SearchState } from './search';
 import type { TilePos, Vec2 } from './types';
 
@@ -86,6 +86,12 @@ export interface Zombie extends Combatant {
   spotted: boolean;
   /** Tick of its last successful strike on a soldier (for return fire), or null. */
   lastAttackTick: number | null;
+  /** What it does while idle (TASK 8e). A sleeper that wakes becomes `standing`. */
+  idle: IdleMode;
+  /** Wanderers: waypoints and the precomputed tile path of each leg (leg i ends at waypoint i). */
+  patrol: { waypoints: TilePos[]; legs: TilePos[][]; leg: number } | null;
+  /** Seconds left before a wanderer that lost its target goes back to patrolling. */
+  resumeIn: number;
 }
 
 export function isAlive(c: Combatant): boolean {

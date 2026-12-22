@@ -2,6 +2,7 @@ import type { CityMapConfig } from './maps';
 import { CITY_BLOCK_MAP, DISTRICT_MAP, FINAL_MAP } from './maps';
 import { FINAL } from './finalMission';
 import { CLEAR, COLLECT, HOLD, type ObjectiveConfig, REACH, RETRIEVE } from './objectives';
+import { POPULATION } from './population';
 import type { ZombieTypeId } from './zombies';
 
 export type MissionId = 'block' | 'district' | 'district-retrieve' | 'block-clear' | 'final';
@@ -23,12 +24,18 @@ export interface MissionConfig {
   lootFill: number;
 }
 
+/** Count band for a zombie type on a map: density per 100 tiles x area, +- countSpread (TASK 8e). */
+export function densityBand(map: CityMapConfig, type: ZombieTypeId): [number, number] {
+  const mean = (POPULATION.densityPer100[type] * map.width * map.height) / 100;
+  return [Math.round(mean * (1 - POPULATION.countSpread)), Math.round(mean * (1 + POPULATION.countSpread))];
+}
+
 export const FIRST_MISSION: MissionConfig = {
   id: 'block',
   map: CITY_BLOCK_MAP,
   zombies: [
-    { type: 'walker', count: [6, 8] },
-    { type: 'runner', count: [2, 2] },
+    { type: 'walker', count: densityBand(CITY_BLOCK_MAP, 'walker') },
+    { type: 'runner', count: densityBand(CITY_BLOCK_MAP, 'runner') },
   ],
   minSpawnDistance: 11,
   lootFill: 0.55,
@@ -42,8 +49,8 @@ export const DISTRICT_MISSION: MissionConfig = {
   id: 'district',
   map: DISTRICT_MAP,
   zombies: [
-    { type: 'walker', count: [14, 18] },
-    { type: 'runner', count: [4, 5] },
+    { type: 'walker', count: densityBand(DISTRICT_MAP, 'walker') },
+    { type: 'runner', count: densityBand(DISTRICT_MAP, 'runner') },
   ],
   minSpawnDistance: 13,
   lootFill: 0.35,

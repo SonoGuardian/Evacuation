@@ -4,6 +4,7 @@ import { stepDoors } from './doors';
 import { stepEvents } from './events';
 import { stepFieldMedic } from './fieldMedic';
 import { stepMovement } from './movement';
+import { zombieSpeed } from './patrol';
 import { carriedCount, stepObjective } from './objective';
 import { stepSearch } from './search';
 import { stepExplore } from './explore';
@@ -20,7 +21,7 @@ import { stepZombie } from './zombieAi';
 export function stepWorld(world: World, dt: number): void {
   for (const z of world.zombies) if (isAlive(z)) stepZombie(world, z, dt);
   for (const u of world.units) if (isAlive(u)) stepSoldierCombat(world, u, dt);
-  for (const z of world.zombies) if (isAlive(z)) stepMovement(z, dt);
+  for (const z of world.zombies) if (isAlive(z)) stepMovement(z, dt, zombieSpeed(z));
   for (const u of world.units) if (isAlive(u)) stepSoldierMovement(world, u, dt);
   for (const u of world.units) if (isAlive(u)) stepFieldMedic(world, u, dt);
   for (const u of world.units) if (isAlive(u)) stepSearch(world, u, dt);

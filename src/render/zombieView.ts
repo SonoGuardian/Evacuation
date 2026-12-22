@@ -7,7 +7,7 @@ import { PALETTE, ZOMBIE_STYLES } from './palette';
 
 const T = RENDER_CONFIG.tileSize;
 
-/** Zombies the squad can see: dull grey-green bodies. The dead leave a dark stain with a cross. */
+/** Zombies the squad can see: dull grey-green bodies (sleepers lie flat). The dead leave a dark stain with a cross. */
 export class ZombieView {
   private readonly bodies: Phaser.GameObjects.Graphics;
   private readonly corpses: Phaser.GameObjects.Graphics;
@@ -35,6 +35,13 @@ export class ZombieView {
         continue;
       }
       if (!visible.has(z.id)) continue;
+      if (z.idle === 'sleeping') {
+        // Lying down: a flat, darker shape (8e). Wakes into the normal round body.
+        g.fillStyle(0x000000, 0.3).fillEllipse(p.x + 1.5, p.y + 2.5, r * 2.3, r * 1.2);
+        g.fillStyle(style.dark).fillEllipse(p.x, p.y, r * 2.3, r * 1.2);
+        g.lineStyle(1.5, style.body, 0.8).strokeEllipse(p.x, p.y, r * 2.3, r * 1.2);
+        continue;
+      }
       g.fillStyle(0x000000, 0.35).fillCircle(p.x + 1.5, p.y + 2.5, r);
       g.fillStyle(style.body).fillCircle(p.x, p.y, r);
       g.lineStyle(ms.outline, ms.outline > 2 ? 0x000000 : style.dark).strokeCircle(p.x, p.y, r);

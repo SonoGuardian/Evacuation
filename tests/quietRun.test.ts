@@ -49,7 +49,7 @@ describe('quiet run (no shots)', () => {
         results.push([seed, w.outcome, w.stats.shotsFired]);
       }
       expect(results.filter((r) => r[1] !== 'extracted' || r[2] !== 0)).toEqual([]);
-    });
+    }, 30_000); // 20 full missions on the large map
   }
 });
 

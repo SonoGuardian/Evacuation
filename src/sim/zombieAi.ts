@@ -6,6 +6,8 @@ import { applyDamage, distance, tickDown } from './combat';
 import { pushEvent } from './events';
 import { hasLineOfSight } from './los';
 import { findPath } from './pathfinding';
+import { stepIdle } from './patrol';
+import { POPULATION } from '../data/population';
 import { tileOf } from './types';
 import { type Unit, type Zombie, isAlive } from './unit';
 import { type World, findUnit } from './world';
@@ -20,7 +22,13 @@ export function stepZombie(world: World, z: Zombie, dt: number): void {
   const def = getZombieDef(z.type);
   z.attackCooldown = tickDown(z.attackCooldown, dt);
   z.repathIn = tickDown(z.repathIn, dt);
+  if (z.idle === 'sleeping') {
+    // A noise (emitNoise set `investigate`) or a soldier too close wakes it; then normal rules.
+    if (z.investigate === null && !wakeBySoldier(world, z, def)) return;
+    z.idle = 'standing';
+  }
 
+  const wasAlerted = !isIdle(z);
   const seen = nearestVisibleSoldier(world, z, def);
   if (seen) {
     z.targetId = seen.id;
@@ -31,6 +39,9 @@ export function stepZombie(world: World, z: Zombie, dt: number): void {
     z.targetId = null;
     // Investigating a noise: the path was set by emitNoise; stop when it runs out.
     if (z.investigate && z.path.length === 0) z.investigate = null;
+    // A wanderer that just lost track waits a while before going back to its patrol.
+    if (wasAlerted && isIdle(z)) z.resumeIn = def.giveUpSeconds;
+    if (isIdle(z)) stepIdle(world, z, dt);
     return;
   }
 
@@ -60,6 +71,27 @@ export function stepZombie(world: World, z: Zombie, dt: number): void {
     z.repathIn = COMBAT.chaseRepathInterval;
   }
   if (!seen && z.path.length === 0) z.targetId = null;
+}
+
+/**
+ * A sleeper wakes when a living soldier is within wakeRadius (x sneakWakeFactor if sneaking),
+ * through walls too: it heard them. It turns to investigate that soldier's tile.
+ */
+function wakeBySoldier(world: World, z: Zombie, def: ZombieDef): boolean {
+  for (const u of world.units) {
+    if (!isAlive(u)) continue;
+    const r = def.wakeRadius * (u.gait === 'sneak' ? POPULATION.sneakWakeFactor : 1);
+    if (distance(z, u) > r) continue;
+    const goal = tileOf(u.pos);
+    const path = findPath(world.map, tileOf(z.pos), goal);
+    z.investigate = goal;
+    if (path) {
+      z.path = path;
+      z.moveTarget = goal;
+    }
+    return true;
+  }
+  return false;
 }
 
 /** Idle = not chasing and not investigating a sound. Idle zombies only notice soldiers up close. */

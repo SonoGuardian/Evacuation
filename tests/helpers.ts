@@ -98,6 +98,9 @@ export function makeZombie(id: number, pos: Vec2, over: Partial<Zombie> = {}): Z
     investigate: null,
     lastAttackTick: null,
     spotted: false,
+    idle: 'standing',
+    patrol: null,
+    resumeIn: 0,
     ...over,
   };
 }

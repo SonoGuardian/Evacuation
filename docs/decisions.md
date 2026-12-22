@@ -462,3 +462,24 @@ Simplest-option choices made where the spec left room. Revisit when a later task
 - `loudRouteAvoidRadius` 3 -> 6: the quiet route keeps clear of the loud one by the same distance a
   guard needs (`quietClearance` + 0.5). On open maps the two used to run side by side on one wide
   road, leaving no tile to guard (block seed 16 after the hint RNG draws shifted spawns).
+
+### 8e populations
+- Idle modes: `sleeping` (blueprint `S` slots and most outdoor zombies), `standing` (blueprint `Z`
+  slots, route guards, waves and dev spawns), `wandering` (outdoor street zombies with a patrol).
+- A sleeper wakes on any noise that reaches it (shots, footsteps, doors: the existing noise rules)
+  or a soldier within `wakeRadius` (walker 2.5, runner 3; sneaking x0.5), walls or not. On waking by
+  proximity it turns to investigate that soldier's tile; then normal rules apply. Sleepers lie flat
+  on screen.
+- Wanderers: 2-4 waypoints on street tiles of the same class, 4-12 tiles apart, looped; legs are A*
+  paths computed at spawn (no pathfinding while patrolling). They walk at 60% (walker) / 30% (runner)
+  speed. After losing a target or finishing an investigation they wait `giveUpSeconds` (6 / 4) and
+  walk back to the nearest waypoint. Cap: 0.25 per 100 tiles, at most 10.
+- Counts: density per 100 map tiles (walker 0.75, runner 0.18) +-15%, so block 7-10 + 2 and district
+  22-30 + 5-7; the run tier factor still scales the band. Buildings get at most 60% of the walkers
+  (large buildings, i.e. the specials, fill first); runners are always outdoors. Outdoor weight per
+  tile: main road 3, alley 1, other open ground 0.4; half of street zombies try to wander.
+- Quiet route: a wanderer offends if any tile of its patrol loop is within the clearance; it stops
+  patrolling and is moved like the others. Wake radii (max 3) are inside the existing 5-tile
+  clearance. Zombies that will be moved off the quiet route no longer count as loud-route guards,
+  and guards placed on the loud route stand still.
+- Few wanderers survive the quiet-route pass on the small map (0-2); the district usually keeps 1-4.
