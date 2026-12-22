@@ -27,7 +27,7 @@ import { ContainerView } from './containerView';
 import { RENDER_CONFIG } from './config';
 import { FogMemory } from './fogMemory';
 import { CONTAINERS } from '../data/containers';
-import { PALETTE } from './palette';
+import { FOG } from '../data/visuals';
 import { UnitView } from './unitView';
 import { VisibilityCache } from './visibilityCache';
 import { ZombieView } from './zombieView';
@@ -70,12 +70,12 @@ export class GameScene extends Phaser.Scene {
 
   create(): void {
     const { controller, selection, dev } = this.deps;
-    this.cameras.main.setBackgroundColor(PALETTE.background);
+    this.cameras.main.setBackgroundColor(FOG.outside);
     // The scene instance is reused between missions: reset per-mission state here, not in fields.
     this.visibility = new VisibilityCache();
     this.ghosts = new GhostTracker();
     this.mapLayer = createMapLayer(this, controller.world);
-    this.fog = new FogView(this);
+    this.fog = new FogView(this, controller.world.map);
     this.doors = new DoorView(this, controller.world.map, this.mapLayer.lib);
     this.roofs = new RoofView(this, controller.world.map, this.mapLayer.lib, controller.world.seed);
     this.containers = new ContainerView(this, controller.world.map, this.mapLayer.lib);

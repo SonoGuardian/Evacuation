@@ -7,12 +7,13 @@ import { tileToWorld } from './coords';
 import { PALETTE, ZOMBIE_STYLES } from './palette';
 import { LAYER } from './art/layers';
 import type { ArtLibrary } from './art/library';
-import { EFFECTS, MARKER_COLORS } from '../data/visuals';
+import { EFFECTS, FOG, MARKER_COLORS } from '../data/visuals';
 import { SIM_CONFIG } from '../data/sim';
 import { FxPool } from './fxPool';
 
 const T = RENDER_CONFIG.tileSize;
 const TRANSIENT_CAP = 48;
+const LIGHT_KEY = 'fx:light';
 
 /**
  * Effects (TASK 9e): muzzle flashes, tracers, impacts, hit flashes, death stains (fade over 20 s, at
@@ -24,6 +25,7 @@ export class EffectsView {
   private readonly bars: Phaser.GameObjects.Graphics;
   private readonly flashes: FxPool;
   private readonly stains: FxPool;
+  private readonly lights: FxPool;
   private lastShotTick = -1;
   private readonly dead = new Set<string>();
   /** Zombie ids hit in the last few ticks (ZombieView draws a brief light flash). */
@@ -34,6 +36,17 @@ export class EffectsView {
     this.bars = scene.add.graphics().setDepth(LAYER.overlays);
     this.flashes = new FxPool(scene, LAYER.effects, TRANSIENT_CAP);
     this.stains = new FxPool(scene, LAYER.stains - 0.1, EFFECTS.maxStains);
+    this.lights = new FxPool(scene, LAYER.effects - 0.1, 16, Phaser.BlendModes.ADD);
+    if (!scene.textures.exists(LIGHT_KEY)) {
+      const tex = scene.textures.createCanvas(LIGHT_KEY, 64, 64)!;
+      const c = tex.getContext();
+      const grad = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255,226,170,1)');
+      grad.addColorStop(1, 'rgba(255,226,170,0)');
+      c.fillStyle = grad;
+      c.fillRect(0, 0, 64, 64);
+      tex.refresh();
+    }
   }
 
   /** Dust where a door was just seen opening. */
@@ -50,6 +63,7 @@ export class EffectsView {
     this.spawnStains(world);
     this.flashes.update(world.tick);
     this.stains.update(world.tick);
+    this.lights.update(world.tick);
     this.drawTracers(world);
     const b = this.bars;
     b.clear();
@@ -69,6 +83,8 @@ export class EffectsView {
       if (!s.hit) b = missPoint(a, b, s.tick * 7919 + s.shooterId * 104729);
       const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
       const v = (s.tick + s.shooterId) % 3;
+      // A shot briefly lights the ground around the shooter (TASK 9f).
+      this.lights.spawn(LIGHT_KEY, a.x, a.y, FOG.shotLight.radius * 2 * T, s.tick, FOG.shotLight.ticks, { alpha: FOG.shotLight.alpha });
       this.flashes.spawn(this.lib.key('effect.muzzle', v), a.x + Math.cos((angle * Math.PI) / 180) * T * 0.35, a.y + Math.sin((angle * Math.PI) / 180) * T * 0.35, T * 0.7, s.tick, EFFECTS.muzzleTicks, { angle });
       if (s.hit ? visible.has(s.targetId) : true) this.flashes.spawn(this.lib.key('effect.impact', s.hit ? 0 : 1), b.x, b.y, T * 0.6, s.tick, EFFECTS.impactTicks, { angle: v * 40 });
     }

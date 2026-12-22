@@ -19,12 +19,13 @@ export class FxPool {
     private readonly scene: Phaser.Scene,
     private readonly depth: number,
     private readonly cap: number,
+    private readonly blend: Phaser.BlendModes = Phaser.BlendModes.NORMAL,
   ) {}
 
   spawn(key: string, x: number, y: number, size: number, tick: number, life: number, opts: { angle?: number; alpha?: number } = {}): void {
     let img = this.free.pop();
     if (!img && this.live.length >= this.cap) img = this.live.shift()!.img;
-    img ??= this.scene.add.image(0, 0, key).setDepth(this.depth);
+    img ??= this.scene.add.image(0, 0, key).setDepth(this.depth).setBlendMode(this.blend);
     img.setTexture(key).setPosition(x, y).setDisplaySize(size, size).setAngle(opts.angle ?? 0).setAlpha(opts.alpha ?? 1).setVisible(true);
     this.live.push({ img, start: tick, life, from: opts.alpha ?? 1 });
   }

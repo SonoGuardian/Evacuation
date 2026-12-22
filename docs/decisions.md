@@ -650,3 +650,13 @@ Summary of the main choices (details per step below):
 - **Reinforcement direction:** render notices the new zombies when a Reinforcements event arrives and
   puts a red-orange chevron for 8 s on the map edge they came from (edge-of-screen arrow when off
   screen). The sim is not changed for this.
+
+### 9f: fog and lighting
+- **Soft fog:** a 1 px-per-tile alpha mask is upscaled with canvas smoothing to 4 px per tile and drawn
+  with linear filtering, so edges fade over about one tile. Unseen 92%, remembered 55% (40% in high
+  contrast), visible clear. Remembered ground is darkened, not desaturated: a desaturating overlay
+  would need a second post pass; the grim grade already mutes it.
+- **Outside the map** is darker than unseen fog, with a thin grey border on the map edge (audit #12).
+- **Interiors** are darkened 12% in the baked map; **shots** light the ground around the shooter for
+  3 ticks (additive glow, radius 2.2 tiles). Vignette and cool tint come from the grade (9b).
+- `AMBIENT_TINT` has one tier for now; the hook takes the mission tier when tiers get their own light.
