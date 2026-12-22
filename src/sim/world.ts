@@ -1,3 +1,4 @@
+import type { GearId } from '../data/items';
 import { createExploreReport } from './reportExplore';
 import { type PressureState, createPressure } from './pressure';
 import { DEFAULT_FIRE_MODE } from '../data/fireModes';
@@ -9,6 +10,7 @@ import type { MissionConfig } from '../data/missions';
 import type { ObjectiveType } from '../data/objectives';
 import { getRole } from '../data/roles';
 import type { SoldierDef } from '../data/soldiers';
+import { baseStats, computeEffectiveStats } from './stats';
 import type { SoldierState } from './run/types';
 import { getWeapon } from '../data/weapons';
 import { type GridMap, nearestWalkableTiles } from './map';
@@ -89,6 +91,8 @@ export interface World {
   stash: Resources;
   /** Everything found this mission (stash + magazines taken by searchers), for the report. */
   found: Resources;
+  /** Gear picked up this mission (TASK 11c). Goes to the run armory on success only. */
+  foundGear: GearId[];
   /** Tiles the squad has ever seen (1) or not (0), row-major; sampled (TASK 8d). */
   explored: number[];
   /** Walkable tiles in `explored`. */
@@ -126,33 +130,39 @@ export function createWorld(
   const units: Unit[] = squad.map((soldier, i) => {
     const role = getRole(soldier.roleId);
     const state = roster?.[i];
+    const stats = state ? computeEffectiveStats(state).stats : baseStats(soldier.roleId);
     return {
       id: state ? state.id : i + 1,
       soldierId: soldier.id,
       roleId: soldier.roleId,
-      hp: state ? state.hp : role.maxHp,
-      maxHp: state ? state.maxHp : role.maxHp,
+      hp: state ? Math.min(state.hp, stats.maxHp) : stats.maxHp,
+      maxHp: stats.maxHp,
       diedAt: null,
-      moveSpeed: role.moveSpeed,
+      moveSpeed: stats.moveSpeed,
       pos: tileCenter(spots[i] ?? map.spawn),
       path: [],
       moveTarget: null,
       stance: 'normal',
       weaponId: role.weaponId,
-      ammo: state ? state.ammo.loaded : getWeapon(role.weaponId).magazine,
+      ammo: state ? Math.min(state.ammo.loaded, stats.magazine) : stats.magazine,
       spareMags: state ? state.ammo.spare : getWeapon(role.weaponId).spareMagazines,
       kills: 0,
       reloadLeft: 0,
       cooldown: 0,
       targetId: null,
       focusTargetId: null,
-      fireMode: DEFAULT_FIRE_MODE,
+      fireMode: state?.fireMode ?? DEFAULT_FIRE_MODE,
       gait: 'walk',
       stepTimer: 0,
       orderSpeedFactor: 1,
       outOfAmmoReported: false,
       heal: null,
       search: null,
+      facing: 0,
+      lastHitTick: null,
+      lastShotTick: null,
+      look: soldier.look,
+      stats,
     };
   });
   const world: World = {
@@ -186,6 +196,7 @@ export function createWorld(
     containers: createContainers(map, rng, units.map((u) => u.weaponId), mission.lootFill),
     stash: emptyResources(),
     found: emptyResources(),
+    foundGear: [],
     explored: new Array<number>(map.width * map.height).fill(0),
     exploredCount: 0,
     reveals: [],
@@ -204,7 +215,7 @@ export function createWorld(
 
 /** A run soldier as a named SoldierDef (id = the run soldier id as a string). */
 function rosterDef(s: SoldierState): SoldierDef {
-  return { id: String(s.id), firstName: s.name, lastName: '', callsign: s.callsign, roleId: s.role };
+  return { id: String(s.id), firstName: s.name, lastName: '', callsign: s.callsign, roleId: s.role, look: s.look };
 }
 
 /** Name data for a unit (from the mission's squad list). */

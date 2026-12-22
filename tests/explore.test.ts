@@ -67,7 +67,7 @@ describe('intel', () => {
   it('comes from a searched container', () => {
     const w = createWorld(3, DISTRICT_MISSION, STARTING_SQUAD);
     const u = w.units[0];
-    w.containers = [{ id: 0, x: Math.floor(u.pos.x) + 1, y: Math.floor(u.pos.y), kind: 'locker', table: 'police', buildingId: -1, state: 'closed', contents: {}, intel: true }];
+    w.containers = [{ id: 0, x: Math.floor(u.pos.x) + 1, y: Math.floor(u.pos.y), kind: 'locker', table: 'police', buildingId: -1, state: 'closed', contents: {}, intel: true, item: null }];
     const ctl = testController(w);
     ctl.issue({ type: 'Search', unitIds: [u.id], unitId: u.id, containerId: 0 });
     runTicks(ctl, 5 * TPS);

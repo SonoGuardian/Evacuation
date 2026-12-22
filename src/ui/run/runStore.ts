@@ -1,4 +1,5 @@
 import { RUN } from '../../data/run';
+import { migrateRun } from '../../sim/run/migrate';
 import { applyRunAction } from '../../sim/run/reducer';
 import type { RunAction, RunLogEntry, RunState } from '../../sim/run/types';
 import type { ArchivedRun } from '../viewmodels/runVM';
@@ -6,13 +7,13 @@ import type { ArchivedRun } from '../viewmodels/runVM';
 /** Result of reading the saved run: a run, nothing, or a save that had to be discarded. */
 export type LoadResult = { run: RunState } | { run: null; discarded: boolean };
 
-/** Read the saved run. A save with another version (or unreadable data) is discarded. */
+/** Read the saved run, filling fields added since it was saved (migrateRun). Unknown saves are discarded. */
 export function loadRun(): LoadResult {
   try {
     const raw = localStorage.getItem(RUN.saveKey);
     if (!raw) return { run: null, discarded: false };
-    const run = JSON.parse(raw) as RunState;
-    if (run?.version === RUN.saveVersion && Array.isArray(run.roster) && Array.isArray(run.map)) return { run };
+    const run = migrateRun(JSON.parse(raw));
+    if (run) return { run };
     localStorage.removeItem(RUN.saveKey);
     return { run: null, discarded: true };
   } catch {

@@ -79,6 +79,7 @@ npm run preview # serves dist/ at http://localhost:4173/Evacuation/
 | Event history | Click the event log (last 20 lines) | Tap the event log |
 | Button descriptions | Hover or focus a command button | Long-press it |
 | Keyboard shortcuts | ? | - |
+| Character sheet | U (selected soldier), or the i button on run screens | Hold a squad card, or the i button |
 | Auto-pause settings | Help → Settings (saved in the browser) | Help → Settings |
 | Jump to auto-pause reason | Jump to in the PAUSED strip | Jump to |
 | Dev tools | Dev button (spawn zombies, reveal map, refill ammo, teleport to extraction or into a building, complete objective, open all doors, give resources, spawn reinforcements now); hide it in Settings | Dev button |
@@ -115,6 +116,7 @@ needed: `?screen=<name>&fixture=<name>`, for example `?screen=missionEnd&fixture
 | `menu` | (none) |
 | `runMap`, `briefing`, `result`, `camp`, `cache` | the screen's own name |
 | `runEnd` | `won` (default), `lost` |
+| `sheet` | `veteran` (rank 3, gear, armory), `memorial`, or none |
 
 ## Run mode
 
@@ -133,11 +135,51 @@ needed: `?screen=<name>&fixture=<name>`, for example `?screen=missionEnd&fixture
   Low / Medium / High. A mission finished with at most 2 shots earns the silent bonus (end reward x1.5).
   Dead soldiers keep their ammo with them (it is lost). Survivors join at 70% HP with an empty belt.
 - **Save / resume:** the run is saved in the browser after every step (`localStorage`,
-  `evacuation.run.v1`, format version 2; an older save is discarded with a notice). Reloading the page resumes the run. A mission in progress is not saved:
+  `evacuation.run.v1`, format version 3; version 2 saves are migrated: soldiers get rolled attributes,
+  rank 0, default gear and an empty record; older saves are discarded with a notice). Reloading the page resumes the run. A mission in progress is not saved:
   after a reload it starts again from the beginning with the same map and squad.
 - **Run log:** the end screen has **Copy run log** (JSON). The last 10 finished runs are kept in
   `evacuation.runlog.v1`.
-- **Dev:** with dev tools on, the run map has Add medkits / Add ammo / Skip to final.
+- **Dev:** with dev tools on, the run map has Add medkits / Add ammo / Skip to final, and the character
+  sheet's Overview has Add XP / Promote / Give item / Set attribute.
+
+## Soldiers: attributes, ranks, gear (TASK 11)
+
+- **Attributes** (1-10, 5 = no change): Aim +3% accuracy per point, Reflex -4% reload time, Toughness
+  +4% max HP, Perception +3% sight, Stealth -5% footstep noise and -4% wake radius. Rolled per soldier
+  from the run seed around a role template. **Traits** (Sharp-eyed, Tough, Steady hands, Light-footed,
+  Quick hands) add small bonuses; stress traits are shown but not active yet.
+- **XP and ranks** (`src/data/xp.ts`, `src/data/ranks.ts`): kills (x run tier), surviving, objective,
+  silent mission, searched containers (capped), carrying the objective out. Ranks 0-5, each +3% HP and
+  +2% accuracy; rank 2 opens a second utility slot, rank 3 the armor slot. The mission end screen shows
+  XP per soldier (tap for the breakdown) and promotions; the run squad panel shows rank chevrons and an
+  XP bar.
+- **Gear and armory:** light / heavy vest, suppressor, scope, extended magazine, quiet boots, field
+  bandage kit (Medic). Gear comes from containers (more in police stations, clinics and warehouses),
+  a "Gear" cache bundle and the camp quartermaster, and lands in the run armory (on success only, for
+  mission finds). Equip it on the character sheet's Gear tab on the run map, briefing or camp; the
+  compare list shows every stat it changes. A fallen soldier's gear is lost.
+- **Character sheet:** Overview (HP, ammo, background, personal fire mode for the next missions),
+  Stats (attributes, combat stats with base -> modifiers -> final, next rank), Gear, Record (service
+  totals, XP history, timeline of notable events). Arrows or a swipe go to the next soldier. In a
+  mission it is read-only and has Pause, Select and Center camera.
+- All numbers come from `computeEffectiveStats` (`src/sim/stats.ts`); a soldier with default values
+  plays exactly as before.
+
+## Squad identity and voices (TASK 12)
+- **Voices (barks):** soldiers say short lines above their heads on contact (with direction), hits,
+  a fallen comrade, low or no ammo, reloads, orders, searches and the objective. Settings → "Unit
+  voices": Off / Important (default) / All, and "Show voices in event log". Important lines also go
+  to the event log; expanded, the log has a "Voices" filter. Bubbles follow sim time (pause freezes
+  them). Lines live in `src/i18n/enBarks.ts`, rules and priorities in `src/data/barks.ts`.
+- **Callsigns:** pencil buttons in the soldier sheet and the run squad panel (not during a mission or
+  on the result screen). 2-12 letters, digits, spaces, hyphens or apostrophes, unique in the squad
+  (the fallen included). "Reset" restores the original.
+- **Squad name and colour:** shown after "New run", and in Settings → Squad. Eight colours; the
+  colour marks the selection ring, minimap dots, squad cards and panels. Stored in the browser
+  (`evacuation.squad.v1`) for new runs and single missions; a run keeps its own copy.
+- **Dev tools:** the Dev panel has "Trigger bark" (pick a kind, said by the selected soldier) and
+  "Spam bark events" (tests the caps).
 
 ## Playtesting the run
 
@@ -221,6 +263,8 @@ first chase; human playtests are needed before the next balance pass.
 - **Art board:** `?screen=artboard` shows every art kind, variant and state at three sizes, on a ground
   you pick, with the Grim/Original grade and a grayscale toggle. Each kind is flagged "sprite",
   "partial" or "procedural". It is a dev preview route, so dev tools must be on.
+- **Unit board:** `?screen=unitboard` animates every soldier and zombie kind in every clip and 8
+  facings, with zombie outfits, 24 generated soldier looks, a speed slider and pause.
 - **`?grayscale=1`** shows the whole game in greys, to check that shapes, not colours, carry meaning.
 - **`?dpr=<n>`** overrides the render pixel ratio (default: the device's, capped at 2).
 - In the game, the **Legend** button (next to the minimap) explains every marker and map object.

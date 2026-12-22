@@ -42,7 +42,7 @@ describe('run state', () => {
     const run = createRun('alpha');
     expect(run.roster.map((s) => s.callsign)).toEqual(['Anvil', 'Rook', 'Kestrel', 'Patch']);
     expect(run.reserve).toEqual({ medkit: 2, 'ammo.rifle': 2, 'ammo.dmr': 2, 'ammo.pdw': 2 });
-    expect(run.version).toBe(2);
+    expect(run.version).toBe(3);
     expect(run.phase).toBe('map');
   });
 
@@ -113,11 +113,12 @@ describe('run state', () => {
     run = applyRunAction(run, { type: 'ChooseNode', nodeId: firstOf(run, 'camp') });
     expect(run.phase).toBe('camp');
     run = applyRunAction(run, { type: 'CampRest' });
-    expect(run.roster[0].hp).toBe(10 + Math.round(100 * RUN.campRestHealPct));
+    const max = run.roster[0].maxHp;
+    expect(run.roster[0].hp).toBe(10 + Math.round(max * RUN.campRestHealPct));
     expect(applyRunAction(run, { type: 'CampRest' })).toBe(run);
     run = applyRunAction(run, { type: 'CampHeal', soldierId: 1 });
     run = applyRunAction(run, { type: 'CampHeal', soldierId: 1 });
-    expect(run.roster[0].hp).toBe(100);
+    expect(run.roster[0].hp).toBe(max);
     expect(run.reserve.medkit).toBe(0);
     const healed = applyRunAction(run, { type: 'CampHeal', soldierId: 2 });
     expect(healed).toBe(run);

@@ -106,6 +106,8 @@ export function stepSearch(world: World, unit: Unit, dt: number): void {
 export function openContainer(world: World, unit: Unit, c: Container): void {
   c.state = 'searched';
   world.stats.containersSearched++;
+  const us = world.report.unitStats[unit.id];
+  if (us) us.searched = (us.searched ?? 0) + 1;
   const own = ammoResource(unit.weaponId);
   const cap = getWeapon(unit.weaponId).spareMagazines;
   for (const id of RESOURCE_IDS) {
@@ -120,7 +122,10 @@ export function openContainer(world: World, unit: Unit, c: Container): void {
     }
     world.stash[id as ResourceId] += n;
   }
+  if (c.item) world.foundGear.push(c.item);
   reportLoot(world, c);
   pushEvent(world, 'Looted', { unitId: unit.id, containerId: c.id });
+  const found = Object.values(c.contents).some((n) => (n ?? 0) > 0) || c.intel || c.item !== null;
+  pushEvent(world, 'SearchDone', { unitId: unit.id, containerId: c.id, params: { found: found ? 1 : 0 } });
   if (c.intel) applyIntel(world, unit.id);
 }

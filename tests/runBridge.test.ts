@@ -1,3 +1,4 @@
+import { baselineAttributes } from '../src/data/attributes';
 import { addResources, emptyResources, totalAmmo, type Resources } from '../src/data/resources';
 import { describe, expect, it } from 'vitest';
 import { FIRST_MISSION } from '../src/data/missions';
@@ -25,7 +26,8 @@ describe('mission <-> run bridge', () => {
       for (const u of snap.units) delete u.soldierId; // names differ ('hale' vs '1'), state must not
       return JSON.stringify(snap);
     };
-    expect(run(startingRoster())).toBe(run());
+    // Default soldiers (all attributes 5, no traits, rank 0, no gear) play exactly like the old squad.
+    expect(run(startingRoster().map((s) => ({ ...s, attributes: baselineAttributes(), traits: [] })))).toBe(run());
   });
 
   it('spawns roster soldiers with their id, role, hp and ammo', () => {
@@ -73,7 +75,7 @@ describe('mission <-> run bridge', () => {
     });
     expect(run.roster.map((s) => s.id).slice(0, 3)).toEqual([1, 2, 3]); // + a rescued survivor if that was the reward
     expect(run.fallen.map((f) => [f.soldier.id, f.nodeId])).toEqual([[4, 'L0N0']]);
-    expect(run.roster[0]).toMatchObject({ hp: 50 + Math.round(100 * RUN.postMissionHealPct), kills: 2, missions: 1 });
+    expect(run.roster[0]).toMatchObject({ hp: 50 + Math.round(run.roster[0].maxHp * RUN.postMissionHealPct), kills: 2, missions: 1 });
     // Ammo reward (if any) is the only reserve change; the dead medic's magazines did not come back.
     const reward = run.lastResult?.reward;
     const added = reward?.kind === 'ammo' ? reward.amount : 0;

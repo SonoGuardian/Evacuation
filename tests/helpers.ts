@@ -1,3 +1,4 @@
+import { baseStats } from '../src/sim/stats';
 import { emptyResources } from '../src/data/resources';
 import { createReport } from '../src/sim/report';
 import { EMPTY_MISSION, FIRST_MISSION, type MissionConfig } from '../src/data/missions';
@@ -76,6 +77,11 @@ export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Un
     kills: 0,
     heal: null,
     search: null,
+    facing: 0,
+    lastHitTick: null,
+    lastShotTick: null,
+    look: STARTING_SQUAD[0].look,
+    stats: baseStats(over.roleId ?? 'assault'),
     ...over,
   };
 }
@@ -101,6 +107,9 @@ export function makeZombie(id: number, pos: Vec2, over: Partial<Zombie> = {}): Z
     idle: 'standing',
     patrol: null,
     resumeIn: 0,
+    facing: 0,
+    lastHitTick: null,
+    origin: 'street',
     ...over,
   };
 }
@@ -126,6 +135,7 @@ export function testWorld(rows: string[], units: Unit[], zombies: Zombie[] = [],
     containers: [],
     stash: emptyResources(),
     found: emptyResources(),
+    foundGear: [],
     explored: [],
     exploredCount: 0,
     reveals: [],

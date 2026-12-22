@@ -5,6 +5,7 @@ import { disclosure, riskRow, sectionTitle } from '../components/card';
 import { toast } from '../components/toast';
 import { el } from '../dom';
 import { icon } from '../theme/icons';
+import { openRunSheet } from './runSheet';
 import { journey, resourceCurves, runEndVM } from '../viewmodels/runVM';
 import { curvesChart } from './curvesChart';
 import { copyText, loadRunLogs } from './runStore';
@@ -50,7 +51,7 @@ export function runEndScreen(run: RunState, actions: RunEndActions): HTMLElement
   if (vm.survivors.length === 0) roster.append(el('li', 'muted', E.nobody));
   for (const s of vm.survivors) {
     const li = el('li');
-    li.append(el('strong', '', s.callsign), el('span', 'muted', s.line));
+    li.append(sheetLink(s.callsign, () => openRunSheet(run, null, s.id)), el('span', 'muted', s.line));
     roster.append(li);
   }
   main.append(roster);
@@ -59,8 +60,7 @@ export function runEndScreen(run: RunState, actions: RunEndActions): HTMLElement
     const memorial = el('ul', 'run-roll run-roll--fallen');
     for (const f of vm.fallen) {
       const li = el('li');
-      const name = el('strong');
-      name.append(icon('kia'), document.createTextNode(f.callsign));
+      const name = sheetLink(f.callsign, () => openRunSheet(run, null, f.id, true), true);
       li.append(name, el('span', 'muted', f.line), el('span', 'muted', f.where));
       memorial.append(li);
     }
@@ -93,4 +93,15 @@ export function runEndScreen(run: RunState, actions: RunEndActions): HTMLElement
   column.append(main, footer);
   root.append(column);
   return root;
+}
+
+/** A name that opens the character sheet (TASK 11e). */
+function sheetLink(callsign: string, open: () => void, fallen = false): HTMLElement {
+  const b = el('button', 'sheet-link');
+  b.type = 'button';
+  b.setAttribute('aria-label', t.soldier.sheet.openSheet(callsign));
+  if (fallen) b.append(icon('kia'));
+  b.append(el('strong', '', callsign));
+  b.addEventListener('click', open);
+  return b;
 }

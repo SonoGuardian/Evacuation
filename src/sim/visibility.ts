@@ -1,4 +1,3 @@
-import { getRole } from '../data/roles';
 import { blocksSight } from './map';
 import { hasLineOfSight, tilesOnSegment } from './los';
 import { type Vec2, tileCenter } from './types';
@@ -8,7 +7,7 @@ import type { World } from './world';
 /** Can this soldier see the point (within sight range and with clear line of sight)? */
 export function soldierSees(world: World, unit: Unit, p: Vec2): boolean {
   if (!isAlive(unit)) return false;
-  const range = getRole(unit.roleId).sightRange;
+  const range = unit.stats.sightRange;
   if (Math.hypot(p.x - unit.pos.x, p.y - unit.pos.y) > range) return false;
   return hasLineOfSight(world.map, unit.pos, p);
 }
@@ -28,7 +27,7 @@ export function visibleTiles(world: World): Uint8Array {
   const seen = new Uint8Array(map.width * map.height);
   for (const u of world.units) {
     if (!isAlive(u)) continue;
-    const r = getRole(u.roleId).sightRange;
+    const r = u.stats.sightRange;
     const x0 = Math.max(0, Math.floor(u.pos.x - r));
     const x1 = Math.min(map.width - 1, Math.ceil(u.pos.x + r));
     const y0 = Math.max(0, Math.floor(u.pos.y - r));

@@ -50,10 +50,10 @@ export function stepZombie(world: World, z: Zombie, dt: number): void {
     z.moveTarget = null;
     if (z.attackCooldown === 0) {
       const before = target.hp;
-      applyDamage(world, target, def.attackDamage);
+      applyDamage(world, target, Math.round(def.attackDamage * target.stats.damageTakenMul));
       world.stats.damageTaken += before - target.hp;
       reportSoldierDamage(world, target, z, before - target.hp);
-      pushEvent(world, isAlive(target) ? 'SoldierHit' : 'SoldierDown', { unitId: target.id, zombieId: z.id });
+      pushEvent(world, isAlive(target) ? 'SoldierHit' : 'SoldierDown', { unitId: target.id, zombieId: z.id, ...(isAlive(target) ? {} : { params: { victimId: target.id } }) });
       z.lastAttackTick = world.tick;
       z.attackCooldown = def.attackInterval;
     }
@@ -80,7 +80,7 @@ export function stepZombie(world: World, z: Zombie, dt: number): void {
 function wakeBySoldier(world: World, z: Zombie, def: ZombieDef): boolean {
   for (const u of world.units) {
     if (!isAlive(u)) continue;
-    const r = def.wakeRadius * (u.gait === 'sneak' ? POPULATION.sneakWakeFactor : 1);
+    const r = def.wakeRadius * (u.gait === 'sneak' ? POPULATION.sneakWakeFactor : 1) * u.stats.wakeRadiusMul;
     if (distance(z, u) > r) continue;
     const goal = tileOf(u.pos);
     const path = findPath(world.map, tileOf(z.pos), goal);

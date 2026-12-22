@@ -132,6 +132,12 @@ function shuffle<T>(items: readonly T[], rng: Rng): T[] {
   return a;
 }
 
+/** 'street' outside buildings, else the building's type id (TASK 10a). */
+function originAt(world: World, tile: TilePos): string {
+  const b = world.map.buildingId[tile.y * world.map.width + tile.x];
+  return b >= 0 ? (world.map.buildings[b]?.type ?? 'street') : 'street';
+}
+
 /**
  * Create a zombie of `type` on `tile` (or the nearest walkable tile). Returns it, or null if no room.
  * Zombies added during play (waves, dev) default to `standing`.
@@ -159,6 +165,9 @@ export function addZombie(world: World, type: ZombieTypeId, tile: TilePos, idle:
     idle,
     patrol: null,
     resumeIn: 0,
+    facing: 0,
+    lastHitTick: null,
+    origin: originAt(world, spot),
   };
   world.zombies.push(zombie);
   return zombie;

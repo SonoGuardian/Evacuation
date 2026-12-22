@@ -1,6 +1,6 @@
+import { pushEvent } from './events';
 import { addTimeline, reportShot } from './report';
 import { COMBAT } from '../data/combat';
-import { getRole } from '../data/roles';
 import { getWeapon } from '../data/weapons';
 import { applyDamage, damageAt, distance, hitChance, rollHit, tickDown } from './combat';
 import { hasLineOfSight, isBehindCover } from './los';
@@ -13,13 +13,14 @@ import { type World, findZombie } from './world';
  * visible zombie that their fire mode allows.
  */
 export function stepSoldierCombat(world: World, unit: Unit, dt: number): void {
-  const weapon = getWeapon(unit.weaponId);
   unit.cooldown = tickDown(unit.cooldown, dt);
   if (unit.reloadLeft > 0) {
     unit.reloadLeft = tickDown(unit.reloadLeft, dt);
     if (unit.reloadLeft === 0) {
-      unit.ammo = weapon.magazine;
+      unit.ammo = unit.stats.magazine;
       unit.spareMags--;
+      // Last magazine loaded (TASK 12a): once per time the spares run out.
+      if (unit.spareMags === 0) pushEvent(world, 'LowAmmo', { unitId: unit.id });
     }
   }
 
@@ -39,8 +40,9 @@ export function stepSoldierCombat(world: World, unit: Unit, dt: number): void {
 /** Begin a reload when the magazine is empty and a spare one is left. */
 export function startReloadIfEmpty(world: World, unit: Unit): void {
   if (unit.ammo === 0 && unit.reloadLeft === 0 && unit.spareMags > 0) {
-    unit.reloadLeft = getWeapon(unit.weaponId).reloadTime;
+    unit.reloadLeft = unit.stats.reloadTime;
     addTimeline(world, { kind: 'Reload', unitId: unit.id });
+    pushEvent(world, 'ReloadStart', { unitId: unit.id });
   }
 }
 
@@ -49,7 +51,7 @@ export function isOutOfAmmo(unit: Unit): boolean {
 }
 
 function engageRange(unit: Unit): number {
-  return Math.min(getWeapon(unit.weaponId).range, getRole(unit.roleId).sightRange);
+  return Math.min(unit.stats.range, unit.stats.sightRange);
 }
 
 function canEngage(world: World, unit: Unit, z: Zombie): boolean {
@@ -96,12 +98,15 @@ function fire(world: World, unit: Unit, target: Zombie): void {
     distance: d,
     targetInCover: isBehindCover(world.map, unit.pos, target.pos, COMBAT.coverReach),
     shooterMoving: unit.path.length > 0,
+    accuracyMul: unit.stats.accuracyMul,
+    longRangeAccuracyMul: unit.stats.longRangeAccuracyMul,
   });
   const hit = rollHit(world.rng, chance);
   world.stats.shotsFired++;
   world.stats.roundsSpent++;
   unit.ammo--;
   unit.cooldown = weapon.fireInterval;
+  unit.lastShotTick = world.tick;
   world.shots.push({
     tick: world.tick,
     shooterId: unit.id,
@@ -114,7 +119,7 @@ function fire(world: World, unit: Unit, target: Zombie): void {
   if (hit) {
     world.stats.hits++;
     const before = target.hp;
-    applyDamage(world, target, damageAt(weapon, d));
+    applyDamage(world, target, damageAt(weapon, d) * unit.stats.damageMul);
     dealt = before - target.hp;
     if (!isAlive(target)) {
       world.stats.kills++;
@@ -122,5 +127,5 @@ function fire(world: World, unit: Unit, target: Zombie): void {
     }
   }
   reportShot(world, unit, target, dealt, hit && !isAlive(target));
-  emitNoise(world, unit.pos, weapon.noiseRadius, 'shot');
+  emitNoise(world, unit.pos, unit.stats.weaponNoiseRadius, 'shot');
 }

@@ -81,9 +81,9 @@ describe('rewards', () => {
 
   it('cache offers a survivor only while the roster has room', () => {
     const run = createRun('c');
-    expect(cacheOptions(run, 2).map((o) => o.kind)).toEqual(['ammo', 'medkits', 'survivor']);
+    expect(cacheOptions(run, 2).map((o) => o.kind)).toEqual(['ammo', 'medkits', 'item', 'survivor']);
     const full = applyReward(run, { kind: 'survivor', amount: 2 }, 'y');
-    expect(cacheOptions(full, 2).map((o) => o.kind)).toEqual(['ammo', 'medkits']);
+    expect(cacheOptions(full, 2).map((o) => o.kind)).toEqual(['ammo', 'medkits', 'item']);
   });
 
   it('cache pick pays the bundle and moves on', () => {

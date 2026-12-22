@@ -1,7 +1,7 @@
+import { pushEvent } from './events';
 import { createExploreReport, type ExploreReport } from './reportExplore';
 import { REPORT } from '../data/report';
 import { SIM_CONFIG } from '../data/sim';
-import { getWeapon } from '../data/weapons';
 import type { ZombieTypeId } from '../data/zombies';
 import type { Unit, Zombie } from './unit';
 import { isAlive } from './unit';
@@ -29,6 +29,10 @@ export interface UnitStats {
   hpAtStart: number;
   hpAtEnd: number;
   maxHp: number;
+  /** Containers this soldier searched (TASK 11d XP). */
+  searched?: number;
+  /** Objective items this soldier carried out at extraction (TASK 11d XP). */
+  carried?: number;
 }
 
 export interface HistorySample {
@@ -116,7 +120,7 @@ function structuredCloneJson<T>(v: T): T {
 const seconds = (tick: number) => Math.round((tick / SIM_CONFIG.ticksPerSecond) * 10) / 10;
 
 export function roundsOf(u: Unit): number {
-  return u.ammo + u.spareMags * getWeapon(u.weaponId).magazine;
+  return u.ammo + u.spareMags * u.stats.magazine;
 }
 
 export function createReport(units: readonly Unit[]): MissionReport {
@@ -126,6 +130,7 @@ export function createReport(units: readonly Unit[]): MissionReport {
     unitStats[u.id] = {
       shots: 0, hits: 0, kills: 0, damageDealt: 0, damageTaken: 0, roundsSpent: 0, distanceMoved: 0,
       timeAlive: 0, diedAt: null, killedBy: null, damageByType: {}, hpAtStart: u.hp, hpAtEnd: u.hp, maxHp: u.maxHp,
+      searched: 0, carried: 0,
     };
     lastPos[u.id] = { ...u.pos };
   }
@@ -207,6 +212,10 @@ export function stepReport(world: World): void {
   if (r.recentShotTicks.length >= REPORT.noiseBurstShots && (r.lastBurstTick === null || world.tick - r.lastBurstTick >= window)) {
     r.lastBurstTick = world.tick;
     addTimeline(world, { kind: 'NoiseBurst', value: r.recentShotTicks.length });
+    // The soldier who fired last answers for it (TASK 12a barks).
+    let shooter: (typeof world.units)[number] | undefined;
+    for (const u of world.units) if (isAlive(u) && u.lastShotTick !== null && (!shooter || u.lastShotTick > (shooter.lastShotTick ?? -1))) shooter = u;
+    pushEvent(world, 'NoiseBurst', shooter ? { unitId: shooter.id } : {});
   }
   if ((world.tick + 1) % tps === 0) sample(world);
 }

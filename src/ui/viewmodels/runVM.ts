@@ -71,8 +71,8 @@ export interface RunEndVM {
   headline: string;
   summary: string;
   totals: [string, string][];
-  survivors: { callsign: string; line: string }[];
-  fallen: { callsign: string; line: string; where: string }[];
+  survivors: { id: number; callsign: string; line: string }[];
+  fallen: { id: number; callsign: string; line: string; where: string }[];
 }
 
 export function runEndVM(run: RunState): RunEndVM {
@@ -97,10 +97,11 @@ export function runEndVM(run: RunState): RunEndVM {
       [R.found, String(missions.reduce((a, m) => a + (m.found ?? 0), 0))],
       [R.paid, String(missions.reduce((a, m) => a + (m.paid ?? 0), 0))],
     ],
-    survivors: run.roster.map((s) => ({ callsign: s.callsign, line: E.soldierLine(t.roles[s.role].name, s.missions, s.kills) })),
+    survivors: run.roster.map((s) => ({ id: s.id, callsign: s.callsign, line: `${t.soldier.ranks[s.rank]}, ${E.soldierLine(t.roles[s.role].name, s.missions, s.kills)}` })),
     fallen: run.fallen.map((f) => ({
+      id: f.soldier.id,
       callsign: f.soldier.callsign,
-      line: E.memorialLine(t.roles[f.soldier.role].name, f.soldier.missions, f.soldier.kills),
+      line: `${t.soldier.ranks[f.soldier.rank]}, ${E.memorialLine(t.roles[f.soldier.role].name, f.soldier.missions, f.soldier.kills)}`,
       where: E.diedAt(nodeName(run, f.nodeId)),
     })),
   };

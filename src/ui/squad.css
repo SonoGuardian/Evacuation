@@ -298,3 +298,8 @@
     font-size: var(--fs-small);
   }
 }
+
+/* TASK 12e: squad colour bar on top of each card. */
+.squad-card {
+  border-top: 3px solid var(--squad);
+}

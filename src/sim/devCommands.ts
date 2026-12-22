@@ -16,7 +16,7 @@ export function applyDevCommand(world: World, cmd: DevCommand): void {
     case 'DevRefillAmmo':
       for (const unit of living(world, cmd.unitIds)) {
         const weapon = getWeapon(unit.weaponId);
-        unit.ammo = weapon.magazine;
+        unit.ammo = unit.stats.magazine;
         unit.spareMags = weapon.spareMagazines;
         unit.reloadLeft = 0;
         unit.outOfAmmoReported = false;

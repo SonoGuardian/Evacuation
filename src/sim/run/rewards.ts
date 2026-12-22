@@ -3,6 +3,8 @@ import { ammoResource } from '../../data/resources';
 import type { WeaponId } from '../../data/weapons';
 import { makeSurvivor, weaponOf } from './roster';
 import { tierConfig } from './runMap';
+import { pick } from './seed';
+import type { GearId } from '../../data/items';
 import type { MissionResult, Reward, RunNode, RunState, SoldierState } from './types';
 
 /** Was this mission silent (success with at most `silentShotsThreshold` shots)? */
@@ -46,6 +48,11 @@ export function applyReward(run: RunState, reward: Reward, ...seedParts: readonl
     }
     case 'medkits':
       return { ...run, reserve: { ...run.reserve, medkit: run.reserve.medkit + reward.amount } };
+    case 'item': {
+      const items: GearId[] = [];
+      for (let i = 0; i < reward.amount; i++) items.push(i === 0 && reward.itemId ? reward.itemId : rollGear(run, ...seedParts, i));
+      return { ...run, armory: [...run.armory, ...items] };
+    }
     case 'survivor': {
       let next = run;
       let extraMedkits = 0;
@@ -62,15 +69,25 @@ export function applyReward(run: RunState, reward: Reward, ...seedParts: readonl
 }
 
 /** A mission node's advertised end reward: tier amount x endRewardFactor (min 1); survivors unscaled. */
-export function endRewardAmount(kind: RewardKind, tier: number): number {
+export function endRewardAmount(kind: Exclude<RewardKind, 'item'>, tier: number): number {
   const base = tierConfig(tier).reward[kind];
   return kind === 'survivor' ? base : Math.max(1, Math.round(base * RUN.endRewardFactor));
 }
 
-/** Cache bundles for a node of this tier: ammo, medkits, and a survivor while the roster has room. */
+/** One piece of gear from RUN.cacheGear, derived from the run seed and what it is for. */
+export function rollGear(run: RunState, ...seedParts: readonly (string | number)[]): GearId {
+  return pick(RUN.cacheGear, run.seed, 'gear', ...seedParts);
+}
+
+/**
+ * Cache bundles for a node of this tier: ammo, medkits, one piece of gear (TASK 11c, shown by name),
+ * and a survivor while the roster has room.
+ */
 export function cacheOptions(run: RunState, tier: number): Reward[] {
   const amounts = tierConfig(tier).reward;
-  const kinds: RewardKind[] = ['ammo', 'medkits'];
+  const kinds: RewardKind[] = ['ammo', 'medkits', 'item'];
   if (run.roster.length < RUN.maxRoster) kinds.push('survivor');
-  return kinds.map((kind) => ({ kind, amount: amounts[kind] }));
+  return kinds.map((kind) =>
+    kind === 'item' ? { kind, amount: 1, itemId: rollGear(run, 'cache', run.position.layer) } : { kind, amount: amounts[kind as keyof typeof amounts] },
+  );
 }

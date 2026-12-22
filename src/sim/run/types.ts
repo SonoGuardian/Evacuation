@@ -1,4 +1,12 @@
+import type { AttributeId, Attributes } from '../../data/attributes';
+import type { BackgroundId } from '../../data/backgrounds';
+import type { GearId, ItemId, ItemSlot } from '../../data/items';
+import type { TraitId } from '../../data/traits';
+import type { ServiceRecord } from './record';
+import type { FireMode } from '../../data/fireModes';
+import type { XpAward } from './xp';
 import type { PublicReport } from '../report';
+import type { SoldierLook } from '../../data/units/looks';
 import type { RoleId } from '../../data/roles';
 import type { RunNodeKind, RewardKind } from '../../data/run';
 import type { Resources } from '../../data/resources';
@@ -9,6 +17,8 @@ export interface SoldierState {
   id: number;
   name: string;
   callsign: string;
+  /** The callsign the soldier came with (TASK 12d, for Reset). Absent = never renamed. */
+  defaultCallsign?: string;
   role: RoleId;
   hp: number;
   maxHp: number;
@@ -16,10 +26,31 @@ export interface SoldierState {
   ammo: { loaded: number; spare: number };
   kills: number;
   missions: number;
+  /** Appearance (TASK 10d). Older saves get it derived on load (migrateRun). */
+  look: SoldierLook;
+  /** TASK 11: 1..10 each, 5 = no change. */
+  attributes: Attributes;
+  rank: number;
+  xp: number;
+  traits: TraitId[];
+  equipment: Equipment;
+  record: ServiceRecord;
+  background: BackgroundId;
+  /** Personal fire mode at mission start (TASK 11e); absent = the game default. */
+  fireMode?: FireMode;
+}
+
+/** What a soldier carries (TASK 11c). `utility` always has RANKS' max utility slots, null = empty. */
+export interface Equipment {
+  weapon: ItemId;
+  armor: ItemId | null;
+  utility: (ItemId | null)[];
 }
 
 export interface Reward {
   kind: RewardKind;
+  /** `item` rewards: which piece of gear. */
+  itemId?: GearId;
   amount: number;
 }
 
@@ -57,6 +88,8 @@ export interface MissionResult {
   stash?: Partial<Resources>;
   /** Items found in containers this mission (magazines taken by searchers included), TASK 8h. */
   foundItems?: number;
+  /** Gear found this mission (TASK 11c). Added to the armory on success only. */
+  gear?: GearId[];
   /** Detailed report (TASK 7b). Not kept in the saved run state (see reducer). */
   report?: PublicReport;
 }
@@ -94,34 +127,50 @@ export type RunLogEntry =
       paid?: number;
     }
   | { type: 'camp'; rest: boolean; medkitsUsed: number }
+  | { type: 'equip'; soldierId: number; itemId: ItemId; slot: ItemSlot; on: boolean }
+  | { type: 'gear'; itemId: GearId; from: 'mission' | 'cache' | 'camp' }
+  | { type: 'xp'; soldierId: number; gained: number; rankFrom: number; rankTo: number }
   | { type: 'cache'; picked: RewardKind }
+  /** A callsign changed (TASK 12d). Names are not logged, only that it happened. */
+  | { type: 'rename' }
   | { type: 'end'; outcome: 'won' | 'lost' | 'abandoned'; missionsCleared: number; fallenCount: number; seed: string };
 
 export type RunPhase = 'map' | 'briefing' | 'mission' | 'result' | 'camp' | 'cache' | 'won' | 'lost';
 
 export interface RunState {
-  version: 2;
+  version: 3;
   seed: string;
   /** Living soldiers only. */
   roster: SoldierState[];
   fallen: { soldier: SoldierState; nodeId: string }[];
   /** Run resources by id (src/data/resources.ts): magazines per weapon class, medkits... */
   reserve: Resources;
+  /** Unequipped items (TASK 11c). Stackables stay in `reserve`. */
+  armory: ItemId[];
   map: RunNode[][];
   /** nodeId = chosen node of the current layer (null while choosing). */
   position: { layer: number; nodeId: string | null };
   phase: RunPhase;
   log: RunLogEntry[];
   /** Last mission's result and earned reward, for the result screen (null otherwise). */
-  lastResult: { result: MissionResult; reward: Reward | null; silent: boolean; fallen: number[] } | null;
+  lastResult: { result: MissionResult; reward: Reward | null; silent: boolean; fallen: number[]; xp?: XpAward[] } | null;
   /** Camp: rest already taken at this camp; medkits used here (for the log). */
-  camp: { rested: boolean; medkitsUsed: number } | null;
+  camp: { rested: boolean; medkitsUsed: number; item?: GearId | null } | null;
   /** Roster snapshot taken at StartMission (for the log's start percentages and resume). */
   missionStart: { ammoPct: number; hpPct: number } | null;
+  /** Squad name and colour (TASK 12e). Absent in older saves: defaults apply (squadIdentity). */
+  squad?: SquadIdentity;
+}
+
+export interface SquadIdentity {
+  name: string;
+  colorId: string;
 }
 
 export type RunAction =
-  | { type: 'StartRun'; seed: string }
+  | { type: 'StartRun'; seed: string; callsigns?: Readonly<Record<string, string>>; squad?: Partial<SquadIdentity> }
+  | { type: 'SetSquadIdentity'; name?: string; colorId?: string }
+  | { type: 'RenameSoldier'; soldierId: number; callsign: string }
   | { type: 'ChooseNode'; nodeId: string }
   | { type: 'Back' }
   | { type: 'StartMission' }
@@ -131,6 +180,13 @@ export type RunAction =
   | { type: 'CachePick'; option: RewardKind }
   | { type: 'Continue' }
   | { type: 'Abandon' }
+  | { type: 'Equip'; soldierId: number; slot: ItemSlot; index?: number; itemId: ItemId }
+  | { type: 'Unequip'; soldierId: number; slot: ItemSlot; index?: number }
+  | { type: 'SetFireMode'; soldierId: number; mode: FireMode }
   | { type: 'DevAddMedkits' }
   | { type: 'DevAddAmmo' }
-  | { type: 'DevSkipToFinal' };
+  | { type: 'DevSkipToFinal' }
+  | { type: 'DevAddXp'; soldierId: number; amount: number }
+  | { type: 'DevPromote'; soldierId: number }
+  | { type: 'DevGiveItem'; itemId: GearId }
+  | { type: 'DevSetAttribute'; soldierId: number; attribute: AttributeId; value: number };

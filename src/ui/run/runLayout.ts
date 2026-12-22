@@ -5,6 +5,7 @@ import { openSheet } from '../components/sheet';
 import { el } from '../dom';
 import { icon } from '../theme/icons';
 import { squadSummary } from '../viewmodels/runVM';
+import type { SheetDispatch } from './runSheet';
 import { type SoldierExtra, squadPanel } from './squadPanel';
 
 export interface RunLayout {
@@ -17,19 +18,19 @@ export interface RunLayout {
  * Run screen frame: content, a sticky footer for the primary action, and the squad: a sidebar on
  * wide screens, a summary strip that opens a bottom sheet on narrow ones.
  */
-export function runLayout(run: RunState, prev: RunState | null, extra?: SoldierExtra): RunLayout {
+export function runLayout(run: RunState, prev: RunState | null, extra?: SoldierExtra, dispatch?: SheetDispatch): RunLayout {
   const root = el('div', 'run-screen');
   const column = el('div', 'run-column');
   const main = el('main', 'run-main');
   const footer = el('div', 'run-footer');
-  column.append(main, footer, summaryStrip(run, prev, extra));
+  column.append(main, footer, summaryStrip(run, prev, extra, dispatch));
   const side = el('aside', 'run-side');
-  side.append(squadPanel(run, prev, extra));
+  side.append(squadPanel(run, prev, extra, dispatch));
   root.append(column, side);
   return { root, main, footer };
 }
 
-function summaryStrip(run: RunState, prev: RunState | null, extra?: SoldierExtra): HTMLElement {
+function summaryStrip(run: RunState, prev: RunState | null, extra?: SoldierExtra, dispatch?: SheetDispatch): HTMLElement {
   const S = t.run.ui.strip;
   const sum = squadSummary(run);
   const b = el('button', 'run-strip');
@@ -43,6 +44,6 @@ function summaryStrip(run: RunState, prev: RunState | null, extra?: SoldierExtra
   const hp = el('span', 'run-strip__hp');
   hp.append(bar('hp', sum.hpPct, 100, S.hp(sum.hpPct)));
   b.append(item('soldier', S.alive(sum.alive)), hp, item('ammo', S.mags(sum.mags)), item('medkit', String(sum.medkits)), icon('chevron', 'icon run-strip__chev'));
-  b.addEventListener('click', () => openSheet(t.run.squad.title, squadPanel(run, prev, extra)));
+  b.addEventListener('click', () => openSheet(t.run.squad.title, squadPanel(run, prev, extra, dispatch)));
   return b;
 }

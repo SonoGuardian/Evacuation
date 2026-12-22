@@ -8,6 +8,7 @@ import { el } from '../dom';
 import { icon } from '../theme/icons';
 import { areaLabel, briefingWarnings } from '../viewmodels/runVM';
 import { briefingIntel } from '../../sim/run/lootEstimate';
+import { rewardText } from './rewardText';
 
 export type RunDispatch = (a: RunAction | RunAction[]) => void;
 
@@ -30,7 +31,7 @@ export function briefingSheet(run: RunState, node: RunNode, canChoose: boolean, 
     const area = areaLabel(node);
     if (area) rows.push([t.report.map.title, area]);
   }
-  if (node.reward) rows.push([t.run.briefing.reward, t.run.rewards[node.reward.kind](node.reward.amount)]);
+  if (node.reward) rows.push([t.run.briefing.reward, rewardText(node.reward)]);
   if (node.mission) {
     const B = t.run.briefing;
     const intel = briefingIntel(node.mission);

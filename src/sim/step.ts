@@ -3,6 +3,7 @@ import { stepPressure } from './pressure';
 import { addTimeline, stepReport } from './report';
 import { COMBAT } from '../data/combat';
 import { stepDoors } from './doors';
+import { stepFacing } from './facing';
 import { stepEvents } from './events';
 import { stepFieldMedic } from './fieldMedic';
 import { stepMovement } from './movement';
@@ -27,6 +28,7 @@ export function stepWorld(world: World, dt: number): void {
   for (const u of world.units) if (isAlive(u)) stepSoldierMovement(world, u, dt);
   for (const u of world.units) if (isAlive(u)) stepFieldMedic(world, u, dt);
   for (const u of world.units) if (isAlive(u)) stepSearch(world, u, dt);
+  stepFacing(world);
   stepDoors(world);
   stepExplore(world);
   const keepShots = Math.round(COMBAT.shotLogSeconds / dt);
@@ -42,7 +44,16 @@ export function stepWorld(world: World, dt: number): void {
   stepReport(world);
   if (!ended && world.outcome) addTimeline(world, { kind: OUTCOME_MILESTONE[world.outcome] });
   if (world.outcome === 'extracted' && world.objective.need > 0 && carriedCount(world.objective) >= world.objective.need) world.stats.itemRecovered = true;
+  if (!ended && world.outcome === 'extracted') creditCarriers(world);
   world.tick++;
+}
+
+/** Who carried objective items out (TASK 11d XP). */
+function creditCarriers(world: World): void {
+  for (const item of world.objective.items) {
+    const us = item.carriedBy === null ? undefined : world.report.unitStats[item.carriedBy];
+    if (us) us.carried = (us.carried ?? 0) + 1;
+  }
 }
 
 const OUTCOME_MILESTONE = { extracted: 'Extraction', cleared: 'AreaClear', failed: 'SquadLost' } as const;

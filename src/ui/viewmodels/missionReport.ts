@@ -1,3 +1,4 @@
+import { type XpRowVM, xpRow } from './xpVM';
 import { resourceList } from '../resourceText';
 import { AWARDS, INSIGHTS, MAX_AWARDS, MAX_INSIGHTS } from '../../data/reportRules';
 import { RUN } from '../../data/run';
@@ -38,6 +39,8 @@ export interface SquadRowVM {
   accuracy: string;
   rounds: number;
   damageTaken: number;
+  /** Run mode (TASK 11d): XP gained and promotion; null in single missions or for the dead. */
+  xp: XpRowVM | null;
 }
 
 export interface MissionEndVM {
@@ -156,6 +159,7 @@ function squadRows(input: MissionEndInput): SquadRowVM[] {
       accuracy: formatPct(st?.hits ?? 0, st?.shots ?? 0),
       rounds: st?.roundsSpent ?? 0,
       damageTaken: st?.damageTaken ?? 0,
+      xp: xpRow(input.run?.after.lastResult?.xp?.find((a) => a.soldierId === s.id)),
     };
   });
 }
@@ -167,7 +171,7 @@ export function summaryText(vm: MissionEndVM): string {
   if (vm.awards.length) lines.push('', ...vm.awards.map((a) => `* ${a.text}: ${a.reason}`));
   lines.push('', `${R.squad.title}:`);
   for (const s of vm.squad) {
-    lines.push(`- ${s.callsign} (${s.role}): ${s.status}; HP ${s.hpBefore}->${s.hpAfter}; ${s.kills} kills; accuracy ${s.accuracy}; ${s.rounds} rounds`);
+    lines.push(`- ${s.callsign} (${s.role}): ${s.status}; HP ${s.hpBefore}->${s.hpAfter}; ${s.kills} kills; accuracy ${s.accuracy}; ${s.rounds} rounds${s.xp ? `; ${s.xp.total}` : ''}${s.xp?.promotion ? `; ${s.xp.promotion}` : ''}`);
   }
   if (vm.insights.length) lines.push('', ...vm.insights.map((i) => `> ${i}`));
   lines.push('', R.seed(vm.seed));

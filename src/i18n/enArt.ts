@@ -84,5 +84,13 @@ export const enArt = {
     markers: 'Markers',
     summary: (sprites: number, kinds: number) => `${sprites}/${kinds} kinds have sprites`,
     source: { sprite: 'sprite', partial: 'partial', procedural: 'procedural' } as Record<'sprite' | 'partial' | 'procedural', string>,
+  },  /** Dev unit board (?screen=unitboard). */
+  unitBoard: {
+    title: 'Unit board',
+    speed: 'Speed',
+    pause: 'Pause',
+    play: 'Play',
+    outfits: 'Zombie outfits by origin',
+    looks: 'Generated soldier looks (19-24: civilians)',
   },
 };

@@ -31,7 +31,7 @@ export function applyUseMedkit(world: World, cmd: UseMedkitCommand): void {
   const medic = findUnit(world, cmd.medicId);
   const target = findUnit(world, cmd.targetId);
   if (!medic || !target || !canTreat(world, medic, target)) return;
-  medic.heal = { targetId: target.id, approaching: true, left: MEDKIT.channelSeconds, hpAtStart: medic.hp };
+  medic.heal = { targetId: target.id, approaching: true, left: medic.stats.medkitSeconds, hpAtStart: medic.hp };
   medic.stance = 'normal';
   approach(world, medic, target);
 }

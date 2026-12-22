@@ -1,22 +1,29 @@
 import { RUN } from '../../data/run';
 import { addResources, ammoResource, emptyResources } from '../../data/resources';
 import { ammoPct, heal, hpPct, startingRoster, topUpAmmo, weaponOf } from './roster';
-import { applyReward, cacheOptions, earnedReward, isSilent } from './rewards';
+import { applyReward, cacheOptions, earnedReward, isSilent, rollGear } from './rewards';
+import { equip, unequip } from './equip';
+import { renameSoldier } from './rename';
+import { cleanIdentity, setSquadIdentity } from './squadIdentity';
+import { applyDevAction } from './devRun';
+import { awardMissionXp } from './xp';
+import { updateRecord } from './serviceRecord';
 import { generateRunMap } from './runMap';
-import type { MissionResult, RunAction, RunLogEntry, RunNode, RunState, SoldierState } from './types';
+import type { MissionResult, RunAction, RunLogEntry, RunNode, RunState, SoldierState, SquadIdentity } from './types';
 
 /** A fresh run: the starting four, 2 medkits, 2 reserve magazines per weapon class in the squad. */
-export function createRun(seed: string): RunState {
-  const roster = startingRoster();
+export function createRun(seed: string, callsigns: Readonly<Record<string, string>> = {}, squad: Partial<SquadIdentity> = {}): RunState {
+  const roster = startingRoster(seed, callsigns);
   const reserve = emptyResources();
   for (const s of roster) reserve[ammoResource(weaponOf(s))] = RUN.startReserveMagsPerClass;
   reserve.medkit = RUN.startMedkits;
   return {
-    version: 2,
+    version: 3,
     seed,
     roster,
     fallen: [],
     reserve,
+    armory: [],
     map: generateRunMap(seed),
     position: { layer: 0, nodeId: null },
     phase: 'map',
@@ -24,6 +31,7 @@ export function createRun(seed: string): RunState {
     lastResult: null,
     camp: null,
     missionStart: null,
+    squad: cleanIdentity(squad),
   };
 }
 
@@ -44,7 +52,11 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
   const over = run.phase === 'won' || run.phase === 'lost';
   switch (action.type) {
     case 'StartRun':
-      return createRun(action.seed);
+      return createRun(action.seed, action.callsigns, action.squad);
+    case 'SetSquadIdentity':
+      return setSquadIdentity(run, action);
+    case 'RenameSoldier':
+      return renameSoldier(run, action.soldierId, action.callsign);
     case 'ChooseNode':
       return run.phase === 'map' || run.phase === 'briefing' ? chooseNode(run, action.nodeId) : run;
     case 'Back':
@@ -71,7 +83,8 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
       const option = node && cacheOptions(run, node.tier).find((o) => o.kind === action.option);
       if (run.phase !== 'cache' || !node || !option) return run;
       const paid = applyReward(run, option, 'cache', run.position.layer);
-      return advance(addLog(paid, { type: 'cache', picked: option.kind }));
+      const logged = addLog(paid, { type: 'cache', picked: option.kind });
+      return advance(option.itemId ? addLog(logged, { type: 'gear', itemId: option.itemId, from: 'cache' }) : logged);
     }
     case 'Continue':
       if (run.phase === 'result') return advance(run);
@@ -81,6 +94,19 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
       return run;
     case 'Abandon':
       return over ? run : end(run, 'abandoned');
+    case 'Equip': {
+      const next = equip(run, action.soldierId, action.slot, action.index ?? 0, action.itemId);
+      return next === run ? run : addLog(next, { type: 'equip', soldierId: action.soldierId, itemId: action.itemId, slot: action.slot, on: true });
+    }
+    case 'Unequip': {
+      const before = run.roster.find((s) => s.id === action.soldierId)?.equipment;
+      const itemId = action.slot === 'armor' ? before?.armor : before?.utility[action.index ?? 0];
+      const next = unequip(run, action.soldierId, action.slot, action.index ?? 0);
+      return next === run || !itemId ? run : addLog(next, { type: 'equip', soldierId: action.soldierId, itemId, slot: action.slot, on: false });
+    }
+    case 'SetFireMode':
+      if (over || !run.roster.some((s) => s.id === action.soldierId)) return run;
+      return { ...run, roster: run.roster.map((s) => (s.id === action.soldierId ? { ...s, fireMode: action.mode } : s)) };
     case 'DevAddMedkits':
       return over ? run : { ...run, reserve: { ...run.reserve, medkit: run.reserve.medkit + 3 } };
     case 'DevAddAmmo': {
@@ -89,6 +115,11 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
       for (const s of run.roster) reserve[ammoResource(weaponOf(s))] += 2;
       return { ...run, reserve };
     }
+    case 'DevAddXp':
+    case 'DevPromote':
+    case 'DevGiveItem':
+    case 'DevSetAttribute':
+      return applyDevAction(run, action);
     case 'DevSkipToFinal':
       if (run.phase !== 'map') return run;
       return { ...run, position: { layer: run.map.length - 1, nodeId: null } };
@@ -102,7 +133,12 @@ function chooseNode(run: RunState, nodeId: string): RunState {
   const position = { layer: run.position.layer, nodeId };
   if (node.kind === 'mission' || node.kind === 'final') return { ...run, position, phase: 'briefing' };
   const chosen = addLog({ ...run, position }, nodeLog(run, node));
-  if (node.kind === 'camp') return { ...chosen, phase: 'camp', camp: { rested: false, medkitsUsed: 0 } };
+  if (node.kind === 'camp') {
+    // The quartermaster hands out one piece of gear on arrival (TASK 11c).
+    const item = RUN.campGivesItem ? rollGear(run, 'camp', run.position.layer) : null;
+    const camp = { ...chosen, phase: 'camp' as const, camp: { rested: false, medkitsUsed: 0, item } };
+    return item ? addLog({ ...camp, armory: [...camp.armory, item] }, { type: 'gear', itemId: item, from: 'camp' }) : camp;
+  }
   return { ...chosen, phase: 'cache' };
 }
 
@@ -137,18 +173,24 @@ function completeMission(run: RunState, result: MissionResult): RunState {
     const back = { ...s, hp: r.hp, ammo: { ...r.ammo }, kills: s.kills + r.kills, missions: s.missions + 1 };
     roster.push(heal(back, RUN.postMissionHealPct));
   }
+  const silentRun = isSilent(result);
+  const xp = awardMissionXp(roster, result, node.tier, silentRun);
+  const ctx = { missionIndex: run.log.filter((e) => e.type === 'mission').length + 1, nodeId: node.id, result, silent: silentRun, awards: xp.awards };
+  const withRecords = xp.roster.map((s) => ({ ...s, record: updateRecord(run.roster.find((b) => b.id === s.id) ?? s, s, ctx) }));
   const fallen = [
     ...run.fallen,
-    ...run.roster.filter((s) => fallenIds.includes(s.id)).map((s) => ({ soldier: { ...s, hp: 0 }, nodeId: node.id })),
+    ...run.roster.filter((s) => fallenIds.includes(s.id)).map((s) => ({ soldier: { ...s, hp: 0, record: updateRecord(s, null, ctx) }, nodeId: node.id })),
   ];
   const medkit = result.medkitsLeft ?? run.reserve.medkit;
   let reserve = { ...run.reserve, medkit };
   // The stash is only brought home on success (TASK 8c).
   if (result.outcome === 'success' && result.stash) reserve = addResources(reserve, result.stash);
-  let next: RunState = { ...run, roster, fallen, reserve };
+  // Gear found comes home on success too; a fallen soldier's equipment is lost with them (TASK 11c).
+  const gear = result.outcome === 'success' ? (result.gear ?? []) : [];
+  let next: RunState = { ...run, roster: withRecords, fallen, reserve, armory: [...run.armory, ...gear] };
   const reward = earnedReward(node, result);
   if (reward) next = applyReward(next, reward, node.id);
-  const silent = isSilent(result);
+  const silent = silentRun;
   next = addLog(next, {
     type: 'mission',
     nodeId: node.id,
@@ -164,7 +206,9 @@ function completeMission(run: RunState, result: MissionResult): RunState {
     found: result.outcome === 'success' ? (result.foundItems ?? 0) : 0,
     paid: reward && reward.kind !== 'survivor' ? reward.amount : 0,
   });
-  next = { ...next, missionStart: null, lastResult: { result: withoutReport(result), reward, silent, fallen: fallenIds } };
+  for (const itemId of gear) next = addLog(next, { type: 'gear', itemId, from: 'mission' });
+  for (const a of xp.awards) next = addLog(next, { type: 'xp', soldierId: a.soldierId, gained: a.gained.total, rankFrom: a.rankFrom, rankTo: a.rankTo });
+  next = { ...next, missionStart: null, lastResult: { result: withoutReport(result), reward, silent, fallen: fallenIds, xp: xp.awards } };
   if (result.outcome === 'failed' || roster.length === 0) return end(next, 'lost');
   if (node.kind === 'final') return end(next, 'won');
   return { ...next, phase: 'result' };

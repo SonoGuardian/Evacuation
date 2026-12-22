@@ -6,7 +6,7 @@ import { FINAL } from '../../data/finalMission';
 import { deriveSeed, pick, roll } from './seed';
 import type { MissionSpec, Reward, RunNode } from './types';
 
-const REWARD_KINDS: readonly RewardKind[] = ['ammo', 'medkits', 'survivor'];
+const REWARD_KINDS: readonly Exclude<RewardKind, 'item'>[] = ['ammo', 'medkits', 'survivor'];
 
 export function tierConfig(tier: number): TierConfig {
   return RUN_TIERS[Math.min(RUN_TIERS.length, Math.max(1, tier)) - 1];

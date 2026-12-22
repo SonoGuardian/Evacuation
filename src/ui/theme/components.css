@@ -221,3 +221,10 @@
   .ui-table td:first-child { font-weight: 600; font-size: var(--fs-body); }
   .ui-table td:first-child::before { content: none; }
 }
+
+/* Rank chevrons and XP bar (TASK 11d) */
+.rank-chevrons { display: inline-flex; gap: 1px; align-items: center; vertical-align: middle; }
+.rank-chev { width: 7px; height: 9px; background: currentColor; opacity: 0.18; clip-path: polygon(0 40%, 50% 0, 100% 40%, 100% 75%, 50% 35%, 0 75%); }
+.rank-chev--on { opacity: 1; color: var(--accent); }
+.xp-bar { height: 2px; background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden; margin-top: 2px; }
+.xp-bar__fill { height: 100%; background: var(--accent); opacity: 0.55; }

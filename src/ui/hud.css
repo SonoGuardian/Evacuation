@@ -266,8 +266,37 @@ body {
   text-shadow: none;
 }
 
+.event-bar {
+  display: none;
+  gap: 6px;
+}
+
+.event-log.expanded .event-bar,
 .event-log.expanded .event-toggle {
-  display: block;
+  display: flex;
+  align-items: center;
+}
+
+.event-chip {
+  min-height: var(--touch);
+  padding: 0 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+
+.event-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.event-line.ev-Voice {
+  color: var(--text-secondary);
+  font-style: italic;
 }
 
 /* Panels opened from the HUD. */
@@ -443,3 +472,18 @@ body {
 .artboard-sizes { display: flex; gap: 6px; align-items: flex-end; }
 .artboard-sizes canvas { image-rendering: auto; outline: 1px solid #2a2e32; }
 .artboard-cell figcaption { font-size: 0.7rem; color: #9aa2a8; font-family: ui-monospace, monospace; }
+
+.dev-barks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dev-select {
+  min-height: var(--touch);
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--r-2);
+  font: inherit;
+}

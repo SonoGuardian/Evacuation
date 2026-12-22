@@ -1,3 +1,4 @@
+import { openMissionSheet } from './sheets/missionSheet';
 import { resourceList } from './resourceText';
 import { nextReinforcementIn } from '../sim/pressure';
 import { formatTime } from './format/time';
@@ -45,7 +46,7 @@ export class Hud {
   private readonly clearBtn: HTMLButtonElement;
   private readonly reason = el('span', 'hud-paused-reason');
   private readonly jumpBtn: HTMLButtonElement;
-  private readonly log = new EventLog();
+  private readonly log: EventLog;
   private readonly squad: SquadList;
   private readonly commands: CommandBar;
   private readonly devMenu: DevMenu;
@@ -72,7 +73,7 @@ export class Hud {
     this.pauseBtn = new IconButton('pause', 'pause', t.hud.pause, () => controller.togglePause());
     this.speedBtn = new IconButton('speed', 'speed', t.hud.speed(controller.speed), () => controller.cycleSpeed());
     const helpBtn = new IconButton('help', 'help', t.hud.help, () => openHelpMenu(controller, actions.menu));
-    this.devMenu = new DevMenu(controller, dev);
+    this.devMenu = new DevMenu(controller, dev, view);
     const devOn = DEV_TOOLS.enabled && loadUiSettings().devTools;
     this.devMenu.toggle.classList.toggle('hidden', !devOn);
     this.top.append(this.pauseBtn.root, this.speedBtn.root, this.tracker.root, this.devMenu.toggle, helpBtn.root);
@@ -86,6 +87,7 @@ export class Hud {
     this.jumpBtn = button('hud-paused-btn jump', t.hud.jumpTo, () => this.jumpToReason());
     this.paused.append(el('strong', 'hud-paused-chip', t.hud.pausedBanner), this.queued, this.clearBtn, this.reason, this.jumpBtn);
 
+    this.log = new EventLog(view);
     this.squad = new SquadList(controller, selection, view);
     this.commands = new CommandBar(controller, selection, {
       all: () => selectAll(controller, selection),
@@ -141,6 +143,18 @@ export class Hud {
     this.commands.update();
     this.devMenu.update();
     this.watchEvents();
+    if (this.view.sheetFor !== null) {
+      if (!sheetOpen()) {
+        openMissionSheet(c, this.actions.run, this.view.sheetFor, {
+          select: (id) => this.selection.set([id]),
+          center: (id) => {
+            const u = c.world.units.find((x) => x.id === id);
+            if (u) this.view.centerOn = { ...u.pos };
+          },
+        });
+      }
+      this.view.sheetFor = null;
+    }
     if (this.view.notice) {
       toast(this.view.notice);
       this.view.notice = null;

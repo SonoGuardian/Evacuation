@@ -1,11 +1,14 @@
 import type { ContainerKind } from '../data/containers';
 import type { ResourceId } from '../data/resources';
 import { enArt } from './enArt';
+import { enSoldier } from './enSoldier';
+import { enSquad } from './enSquad';
 import { enHelp } from './enHelp';
 import { enReport } from './enReport';
 import { enRun } from './enRun';
 import type { WeaponId } from '../data/weapons';
-import type { GameEventType } from '../data/events';
+import type { LogEventType } from '../data/events';
+import { enBarks } from './enBarks';
 import type { FormationId } from '../data/formations';
 import type { MissionId } from '../data/missions';
 import type { RoleId } from '../data/roles';
@@ -15,6 +18,8 @@ import type { ZombieTypeId } from '../data/zombies';
 export const en = {
   run: enRun,
   art: enArt,
+  soldier: enSoldier,
+  squad: enSquad,
   report: enReport,
   help: enHelp,
   title: 'Evacuation',
@@ -112,6 +117,7 @@ export const en = {
   intel: {
     ghostMark: '?',
   },
+  barks: enBarks,
   events: {
     Contact: (zombie: string) => `Contact: ${zombie}`,
     SoldierHit: (name: string) => `${name} is hit`,
@@ -139,7 +145,7 @@ export const en = {
       Looted: 'Container searched',
       IntelFound: 'Intel found',
       Reinforcements: 'Reinforcements arrive',
-    } satisfies Record<GameEventType, string>,
+    } satisfies Record<LogEventType, string>,
   },
   objective: {
     clear: 'Clear the area',
@@ -198,6 +204,7 @@ export const en = {
     more: 'More',
     groups: { stance: 'Stance', movement: 'Movement', actions: 'Actions' },
     logMore: (n: number) => `Show last ${n}`,
+    logVoices: 'Voices',
     logLess: 'Show less',
     objectiveDistance: (n: number) => `${n} tiles`,
     selectHint: 'Select soldiers to give orders',
@@ -244,6 +251,9 @@ export const en = {
   ammo: (rounds: number, mags: number) => `${rounds} | ${mags}`,
   magsLabel: (mags: number) => (mags === 1 ? ' mag' : ' mags'),
   dev: {
+    barkKind: 'Bark kind',
+    triggerBark: 'Trigger bark (selected)',
+    spamEvents: (n: number) => `Spam ${n} bark events`,
     open: 'Dev',
     title: 'Dev tools',
     placeZombie: (name: string) => `Place ${name}`,

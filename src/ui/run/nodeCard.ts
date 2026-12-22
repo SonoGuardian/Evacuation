@@ -4,10 +4,10 @@ import { chip, riskRow } from '../components/card';
 import { el } from '../dom';
 import { icon } from '../theme/icons';
 import { areaLabel, NODE_ICONS } from '../viewmodels/runVM';
+import { REWARD_ICONS, rewardText } from './rewardText';
 
 export type NodeState = 'open' | 'chosen' | 'past' | 'locked';
 
-const REWARD_ICONS = { ammo: 'ammo', medkits: 'medkit', survivor: 'soldier' } as const;
 
 /** A node on the run map: icon + kind, risk skulls, objective, area size, reward. Tap opens details. */
 export function nodeCard(node: RunNode, state: NodeState, onOpen?: () => void): HTMLElement {
@@ -29,7 +29,7 @@ export function nodeCard(node: RunNode, state: NodeState, onOpen?: () => void): 
   } else {
     card.append(el('span', 'run-node-line muted', node.kind === 'camp' ? t.run.map.campText : t.run.map.cacheText));
   }
-  if (node.reward) card.append(chip(t.run.rewards[node.reward.kind](node.reward.amount), REWARD_ICONS[node.reward.kind], 'accent'));
+  if (node.reward) card.append(chip(rewardText(node.reward), REWARD_ICONS[node.reward.kind], 'accent'));
   if (state === 'chosen') {
     const mark = el('span', 'run-node-state');
     mark.append(icon('check'), document.createTextNode(t.run.ui.chosen));

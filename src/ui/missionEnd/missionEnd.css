@@ -131,3 +131,15 @@
   .me-squad-table td:nth-child(n + 4) { flex-direction: column-reverse; align-items: flex-start; text-align: left; font-size: var(--fs-body); }
   .me-squad-table td:nth-child(n + 4)::before { font-size: var(--fs-caption); }
 }
+
+/* XP column (TASK 11d) */
+.me-xp summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-variant-numeric: tabular-nums; }
+.me-xp div { font-size: var(--fs-caption); color: var(--text-secondary); }
+.me-promotion { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--accent); font-weight: 600; }
+.me-promotion .icon { transform: rotate(-90deg); width: 14px; height: 14px; }
+.me-promotion small { flex-basis: 100%; font-weight: 400; color: var(--text-secondary); }
+.me-promotion { white-space: nowrap; } .me-promotion small { white-space: normal; max-width: 12em; }
+
+/* TASK 12e: squad colour on the table header line. */
+.me-squad-table thead tr { border-bottom: 2px solid var(--squad); }
+.me-squad-table { border-top: 2px solid var(--squad); }

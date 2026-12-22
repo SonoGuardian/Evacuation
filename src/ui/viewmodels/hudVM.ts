@@ -1,3 +1,4 @@
+import { isLogEvent } from '../../data/events';
 import type { FireMode } from '../../data/fireModes';
 import { HUD } from '../../data/hud';
 import type { Gait } from '../../data/noise';
@@ -138,9 +139,12 @@ export function queuedOrderCount(pending: readonly Command[]): number {
 export interface LogLine {
   /** Seq of the newest event in the group (stable key). */
   key: number;
-  type: GameEvent['type'];
+  /** 'Voice' = a bark copied to the log (TASK 12c). */
+  type: GameEvent['type'] | 'Voice';
   text: string;
   count: number;
+  /** Tick of the newest event in the group. */
+  tick: number;
 }
 
 /**
@@ -154,14 +158,16 @@ export function groupLog(
 ): LogLine[] {
   const lines: LogLine[] = [];
   for (const e of events) {
+    if (!isLogEvent(e.type)) continue;
     if (opts.maxAgeTicks !== null && opts.tick - e.tick > opts.maxAgeTicks) continue;
     const text = textOf(e);
     const last = lines.at(-1);
     if (last && last.type === e.type && last.text === text) {
       last.count++;
       last.key = e.seq;
+      last.tick = e.tick;
     } else {
-      lines.push({ key: e.seq, type: e.type, text, count: 1 });
+      lines.push({ key: e.seq, type: e.type, text, count: 1, tick: e.tick });
     }
   }
   return lines.slice(-opts.limit);

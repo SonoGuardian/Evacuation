@@ -1,4 +1,5 @@
 import { CONTAINERS, type ContainerKind, SEARCH } from '../data/containers';
+import type { GearId } from '../data/items';
 import { type LootEntry, getLootTable } from '../data/loot';
 import { type ResourceId, type Resources, ammoResource, getResource } from '../data/resources';
 import type { WeaponId } from '../data/weapons';
@@ -23,6 +24,8 @@ export interface Container {
   contents: Partial<Resources>;
   /** Holds intel (TASK 8d): reveals part of the map and tightens a hint when searched. */
   intel: boolean;
+  /** A piece of gear (TASK 11c) that goes to the run armory on success, or null. */
+  item: GearId | null;
 }
 
 /**
@@ -38,8 +41,9 @@ export function createContainers(map: GridMap, rng: Rng, squadWeapons: readonly 
     const rolled = rollContents(rng, tableId, kind, squadWeapons);
     const kept = rng.chance(fill);
     const intel = kept && rolled === INTEL;
-    const contents = kept && rolled !== INTEL ? rolled : {};
-    out.push({ id: out.length, x, y, kind, table: tableId, buildingId, state: 'closed', contents, intel });
+    const item = kept && isItemRoll(rolled) ? rolled.item : null;
+    const contents = kept && rolled !== INTEL && !isItemRoll(rolled) ? rolled : {};
+    out.push({ id: out.length, x, y, kind, table: tableId, buildingId, state: 'closed', contents, intel, item });
   };
   for (const m of map.markers) {
     if (m.kind !== 'loot') continue;
@@ -56,15 +60,24 @@ export function createContainers(map: GridMap, rng: Rng, squadWeapons: readonly 
 /** Marker result of a roll that came up intel. */
 export const INTEL: Partial<Resources> = Object.freeze({});
 
+/** Result of a roll that came up a piece of gear (TASK 11c). */
+export interface ItemRoll {
+  item: GearId;
+}
+
+export function isItemRoll(r: Partial<Resources> | ItemRoll): r is ItemRoll {
+  return 'item' in r;
+}
+
 /** Entry weight with the container kind's bias (intel is not biased). */
 function biasedWeight(e: LootEntry, kind: ContainerKind): number {
   const bias = CONTAINERS[kind].bias;
-  if (e.resource === 'intel') return e.weight;
+  if (e.resource === 'intel' || e.resource === 'item') return e.weight;
   return e.weight * (e.resource === 'ammo' || getResource(e.resource).kind === 'ammo' ? bias.ammo : bias.medical);
 }
 
 /** One weighted roll on the table, biased by the container kind. Returns INTEL for an intel roll. */
-export function rollContents(rng: Rng, tableId: string, kind: ContainerKind, squadWeapons: readonly WeaponId[]): Partial<Resources> {
+export function rollContents(rng: Rng, tableId: string, kind: ContainerKind, squadWeapons: readonly WeaponId[]): Partial<Resources> | ItemRoll {
   const table = getLootTable(tableId);
   const weightOf = (e: LootEntry) => biasedWeight(e, kind);
   const total = table.emptyWeight + table.entries.reduce((s, e) => s + weightOf(e), 0);
@@ -73,6 +86,7 @@ export function rollContents(rng: Rng, tableId: string, kind: ContainerKind, squ
     roll -= weightOf(e);
     if (roll >= 0) continue;
     if (e.resource === 'intel') return INTEL;
+    if (e.resource === 'item') return e.items?.length ? { item: rng.pick(e.items) } : {};
     if (e.resource === 'ammo' && squadWeapons.length === 0) return {};
     const id: ResourceId = e.resource === 'ammo' ? ammoResource(rng.pick(squadWeapons)) : e.resource;
     return { [id]: rng.int(e.min, e.max) };
@@ -85,7 +99,7 @@ export function expectedItems(tableId: string, kind: ContainerKind): number {
   const table = getLootTable(tableId);
   const weightOf = (e: LootEntry) => biasedWeight(e, kind);
   const total = table.emptyWeight + table.entries.reduce((s, e) => s + weightOf(e), 0);
-  return table.entries.filter((e) => e.resource !== 'intel').reduce((s, e) => s + (weightOf(e) / total) * ((e.min + e.max) / 2), 0);
+  return table.entries.filter((e) => e.resource !== 'intel' && e.resource !== 'item').reduce((s, e) => s + (weightOf(e) / total) * ((e.min + e.max) / 2), 0);
 }
 
 /** Expected loot of a whole map (sum over containers x fill): what the briefing's loot band is based on. */

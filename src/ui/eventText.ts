@@ -1,3 +1,4 @@
+import { isLogEvent } from '../data/events';
 import { t } from '../i18n/en';
 import type { GameEvent } from '../sim/events';
 import { resourceList } from './resourceText';
@@ -19,7 +20,7 @@ export function eventText(world: World, e: GameEvent): string {
       return t.events.Looted(name, c ? t.containers[c.kind] : '', resourceList(c?.contents ?? {}));
     }
     default:
-      return t.events[e.type](name);
+      return isLogEvent(e.type) ? t.events[e.type](name) : '';
   }
 }
 

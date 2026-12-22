@@ -1,3 +1,4 @@
+import { isLogEvent } from '../data/events';
 import { AUTOPAUSE, type AutoPauseSettings } from '../data/autopause';
 import type { GameEvent } from './events';
 
@@ -27,7 +28,7 @@ export function checkAutoPause(
   for (const e of events) {
     if (e.seq <= state.lastSeq) continue;
     state.lastSeq = e.seq;
-    if (reason || !settings[e.type]) continue;
+    if (reason || !isLogEvent(e.type) || !settings[e.type]) continue;
     if (e.type === 'Contact') {
       const last = state.lastContactPauseTick;
       if (last !== null && e.tick - last < cooldown) continue;

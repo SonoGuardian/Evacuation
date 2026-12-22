@@ -65,7 +65,7 @@ describe('inspect card', () => {
 describe('zoom LOD', () => {
   it('lists unsearched seen containers and the objective', () => {
     const w = testWorld(rows2(), [makeSoldier(1, { x: 1.5, y: 1.5 })]);
-    w.containers.push({ id: 0, x: 2, y: 1, kind: 'crate', table: 'house', buildingId: -1, state: 'closed', contents: {}, intel: false });
+    w.containers.push({ id: 0, x: 2, y: 1, kind: 'crate', table: 'house', buildingId: -1, state: 'closed', contents: {}, intel: false, item: null });
     const seen = new Uint8Array(w.map.width * w.map.height).fill(1);
     expect(pointsOfInterest(w, seen).some((p) => p.key === 'poi.container')).toBe(true);
     w.containers[0].state = 'searched';

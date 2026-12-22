@@ -6,6 +6,7 @@ import { RENDER_CONFIG } from './config';
 import { tileToWorld } from './coords';
 import { PALETTE, ZOMBIE_STYLES } from './palette';
 import { LAYER } from './art/layers';
+import { muzzleOffset } from './units/poses';
 import type { ArtLibrary } from './art/library';
 import { EFFECTS, FOG, MARKER_COLORS } from '../data/visuals';
 import { SIM_CONFIG } from '../data/sim';
@@ -78,14 +79,14 @@ export class EffectsView {
     for (const s of world.shots) {
       if (s.hit && world.tick - s.tick <= EFFECTS.hitFlashTicks) this.hitFlash.add(s.targetId);
       if (s.tick <= this.lastShotTick) continue;
-      const a = tileToWorld(s.from);
+      const a = muzzle(world, s);
       let b = tileToWorld(s.to);
       if (!s.hit) b = missPoint(a, b, s.tick * 7919 + s.shooterId * 104729);
       const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
       const v = (s.tick + s.shooterId) % 3;
       // A shot briefly lights the ground around the shooter (TASK 9f).
       this.lights.spawn(LIGHT_KEY, a.x, a.y, FOG.shotLight.radius * 2 * T, s.tick, FOG.shotLight.ticks, { alpha: FOG.shotLight.alpha });
-      this.flashes.spawn(this.lib.key('effect.muzzle', v), a.x + Math.cos((angle * Math.PI) / 180) * T * 0.35, a.y + Math.sin((angle * Math.PI) / 180) * T * 0.35, T * 0.7, s.tick, EFFECTS.muzzleTicks, { angle });
+      this.flashes.spawn(this.lib.key('effect.muzzle', v), a.x + Math.cos((angle * Math.PI) / 180) * T * 0.12, a.y + Math.sin((angle * Math.PI) / 180) * T * 0.12, T * 0.7, s.tick, EFFECTS.muzzleTicks, { angle });
       if (s.hit ? visible.has(s.targetId) : true) this.flashes.spawn(this.lib.key('effect.impact', s.hit ? 0 : 1), b.x, b.y, T * 0.6, s.tick, EFFECTS.impactTicks, { angle: v * 40 });
     }
     for (const s of world.shots) this.lastShotTick = Math.max(this.lastShotTick, s.tick);
@@ -118,7 +119,7 @@ export class EffectsView {
       const age = world.tick - s.tick;
       if (age >= RENDER_CONFIG.tracerTicks) continue;
       const alpha = 0.8 * (1 - age / RENDER_CONFIG.tracerTicks);
-      const a = tileToWorld(s.from);
+      const a = muzzle(world, s);
       let b = tileToWorld(s.to);
       if (!s.hit) b = missPoint(a, b, s.tick * 7919 + s.shooterId * 104729);
       g.lineStyle(3, MARKER_COLORS.dark, alpha * 0.35).lineBetween(a.x, a.y, b.x, b.y);
@@ -149,4 +150,12 @@ function missPoint(a: { x: number; y: number }, b: { x: number; y: number }, see
     x: b.x + (dx / len) * over - (dy / len) * side,
     y: b.y + (dy / len) * over + (dx / len) * side,
   };
+}
+
+/** Tracer and flash origin: the shooter's weapon tip (TASK 10d), in world px. */
+function muzzle(world: World, s: World['shots'][number]): { x: number; y: number } {
+  const shooter = world.units.find((u) => u.id === s.shooterId);
+  const angle = Math.atan2(s.to.y - s.from.y, s.to.x - s.from.x);
+  const off = shooter ? muzzleOffset(shooter.weaponId, angle) : { dx: 0, dy: 0 };
+  return tileToWorld({ x: s.from.x + off.dx, y: s.from.y + off.dy });
 }
