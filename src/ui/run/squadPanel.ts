@@ -7,7 +7,7 @@ import { chip } from '../components/card';
 import { rankChevrons, xpBar } from '../components/rank';
 import { cssColor, el } from '../dom';
 import { icon } from '../theme/icons';
-import { type SheetDispatch, openRunSheet } from './runSheet';
+import { type SheetDispatch, canRename, openRunRename, openRunSheet } from './runSheet';
 import { nodeName, shownResources, squadChanges } from '../viewmodels/runVM';
 
 export type SoldierExtra = (s: SoldierState) => HTMLElement | null;
@@ -18,7 +18,10 @@ export function squadPanel(run: RunState, prev: RunState | null = null, extra?: 
   const panel = el('section', 'run-squad');
   panel.setAttribute('aria-label', t.run.squad.title);
   panel.append(el('h3', 'ui-section-title', t.run.squad.title));
-  for (const s of run.roster) panel.append(soldierRow(s, changes.soldiers[s.id] ?? [], extra?.(s) ?? null, () => openRunSheet(run, dispatch ?? null, s.id)));
+  for (const s of run.roster) {
+    const rename = dispatch && canRename(run) ? () => openRunRename(run, s.id, dispatch) : null;
+    panel.append(soldierRow(s, changes.soldiers[s.id] ?? [], extra?.(s) ?? null, () => openRunSheet(run, dispatch ?? null, s.id), rename));
+  }
   const reserve = el('div', 'run-reserve');
   reserve.append(el('strong', '', t.run.squad.reserve));
   for (const r of shownResources(run)) reserve.append(chip(t.run.squad.resource(t.resources[r.id].short, run.reserve[r.id]), r.icon));
@@ -39,7 +42,7 @@ export function squadPanel(run: RunState, prev: RunState | null = null, extra?: 
   return panel;
 }
 
-function soldierRow(s: SoldierState, changes: readonly string[], extra: HTMLElement | null, open: () => void): HTMLElement {
+function soldierRow(s: SoldierState, changes: readonly string[], extra: HTMLElement | null, open: () => void, rename: (() => void) | null): HTMLElement {
   const row = el('div', 'run-soldier');
   row.style.setProperty('--role', cssColor(roleColor(s.role)));
   const badge = el('span', 'squad-badge', t.roles[s.role].letter);
@@ -57,7 +60,16 @@ function soldierRow(s: SoldierState, changes: readonly string[], extra: HTMLElem
   info2.setAttribute('aria-label', t.soldier.sheet.openSheet(s.callsign));
   info2.append(icon('info'));
   info2.addEventListener('click', open);
-  row.append(badge, info, info2);
+  row.append(badge, info);
+  if (rename) {
+    const pen = el('button', 'ui-btn ui-btn--icon run-soldier-info-btn');
+    pen.type = 'button';
+    pen.setAttribute('aria-label', t.squad.rename.button(s.callsign));
+    pen.append(icon('pencil'));
+    pen.addEventListener('click', rename);
+    row.append(pen);
+  }
+  row.append(info2);
   if (extra) row.append(extra);
   return row;
 }

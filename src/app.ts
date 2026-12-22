@@ -3,6 +3,8 @@ import { t } from './i18n/en';
 import { type MissionConfig, findMission } from './data/missions';
 import { SIM_CONFIG } from './data/sim';
 import { STARTING_SQUAD } from './data/soldiers';
+import { applyCallsigns } from './sim/run/rename';
+import { loadSquadPrefs } from './ui/squadPrefs';
 import { DevState } from './input/devState';
 import { ViewRequests } from './input/viewRequests';
 import { loadAutoPause } from './ui/settings';
@@ -91,7 +93,7 @@ export class App {
     this.stopMission();
     this.menuRoot.replaceChildren();
     const setup = run ? { roster: run.m.roster, medkits: run.m.medkits } : {};
-    const controller = new SimController(createWorld(seed, mission, STARTING_SQUAD, setup), SIM_CONFIG);
+    const controller = new SimController(createWorld(seed, mission, applyCallsigns(STARTING_SQUAD, loadSquadPrefs().callsigns), setup), SIM_CONFIG);
     const selection = new Selection();
     const dev = new DevState();
     const view = new ViewRequests();

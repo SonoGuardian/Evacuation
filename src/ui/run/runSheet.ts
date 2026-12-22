@@ -1,6 +1,8 @@
 import { t } from '../../i18n/en';
 import { EQUIP_PHASES } from '../../sim/run/equip';
 import { applyRunAction } from '../../sim/run/reducer';
+import { otherCallsigns } from '../../sim/run/rename';
+import { openRenameSheet } from '../sheets/renameSheet';
 import type { RunAction, RunState } from '../../sim/run/types';
 import { type SheetData, openSoldierSheet } from '../sheets/soldierSheet';
 import { nodeName } from '../viewmodels/runVM';
@@ -36,5 +38,31 @@ export function openRunSheet(run: RunState, dispatch: SheetDispatch | null, sold
             local = applyRunAction(local, a);
             dispatch(a);
           },
+    rename:
+      memorial || !dispatch || !canRename(run)
+        ? undefined
+        : (id, done) =>
+            openRunRename(local, id, (a) => {
+              local = applyRunAction(local, a);
+              dispatch(a);
+              done();
+            }),
+  });
+}
+
+/** Can callsigns change on this run screen (TASK 12d)? Not during a mission or its result. */
+export function canRename(run: RunState): boolean {
+  return run.phase !== 'mission' && run.phase !== 'result';
+}
+
+/** Open the rename sheet for a living soldier of the run; `send` gets the RenameSoldier action. */
+export function openRunRename(run: RunState, soldierId: number, send: (a: RunAction) => void): void {
+  const s = run.roster.find((x) => x.id === soldierId);
+  if (!s) return;
+  openRenameSheet({
+    current: s.callsign,
+    original: s.defaultCallsign ?? s.callsign,
+    others: otherCallsigns(run, soldierId),
+    onSave: (callsign) => send({ type: 'RenameSoldier', soldierId, callsign }),
   });
 }

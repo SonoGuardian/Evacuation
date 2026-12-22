@@ -1,6 +1,7 @@
 import { getRole } from '../../data/roles';
 import { RUN, SURVIVOR_NAMES } from '../../data/run';
 import { STARTING_SQUAD } from '../../data/soldiers';
+import { applyCallsigns } from './rename';
 import { type Resources, ammoResource } from '../../data/resources';
 import { WEAPONS, type WeaponId, getWeapon } from '../../data/weapons';
 import { generateLook } from '../look';
@@ -19,14 +20,16 @@ export function weaponOf(s: SoldierState): WeaponId {
  * The starting four from src/data/soldiers.ts: full HP, full loadout, rank 0. Attributes, traits and
  * background are rolled from the run seed (TASK 11a).
  */
-export function startingRoster(runSeed = 'start'): SoldierState[] {
-  return STARTING_SQUAD.map((def, i) => {
+export function startingRoster(runSeed = 'start', callsigns: Readonly<Record<string, string>> = {}): SoldierState[] {
+  const named = applyCallsigns(STARTING_SQUAD, callsigns);
+  return named.map((def, i) => {
     const role = getRole(def.roleId);
     const weapon = getWeapon(role.weaponId);
     return fullHealth({
       id: i + 1,
       name: `${def.firstName} ${def.lastName}`,
       callsign: def.callsign,
+      ...(def.callsign !== STARTING_SQUAD[i].callsign ? { defaultCallsign: STARTING_SQUAD[i].callsign } : {}),
       role: def.roleId,
       hp: role.maxHp,
       maxHp: role.maxHp,

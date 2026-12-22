@@ -33,6 +33,8 @@ export interface SoldierSheetOptions {
   startId: number;
   /** Run actions (equip, fire mode). Absent = read-only. */
   act?: (a: RunAction) => void;
+  /** Offer a Rename (pencil) button for living soldiers (TASK 12d); absent = names are fixed here. */
+  rename?: (soldierId: number, done: () => void) => void;
   /** In a running mission: a Pause shortcut in the header. */
   onPause?: () => void;
   /** In a running mission: select the soldier / center the camera on them. */
@@ -84,7 +86,7 @@ export function openSoldierSheet(o: SoldierSheetOptions): SheetHandle | null {
         index = cycle(index, step, d.entries.length);
         render();
       }, o.onPause),
-      header(e, o.mode),
+      header(e, o.mode, o.rename && e.live?.alive !== false ? () => o.rename?.(e.soldier.id, render) : undefined),
       tabs(
         [
           def('overview', T.overview, () => overviewTab(overviewVM(e, o.mode, reserveMags), e, act, o.quick)),
@@ -122,12 +124,15 @@ function nav(count: number, step: (n: number) => void, onPause?: () => void): HT
   return row;
 }
 
-function header(e: SheetEntry, mode: SheetMode): HTMLElement {
+function header(e: SheetEntry, mode: SheetMode, rename?: () => void): HTMLElement {
   const vm = headerVM(e);
   const head = el('div', 'sheet-header');
   const id = el('div', 'sheet-identity');
   const names = el('div', 'sheet-names');
-  names.append(el('strong', 'sheet-callsign', vm.callsign), el('span', 'muted', vm.name), el('span', 'muted', `${vm.role} · ${vm.weapon}`));
+  const callsign = el('div', 'sheet-callsign-row');
+  callsign.append(el('strong', 'sheet-callsign', vm.callsign));
+  if (rename && mode === 'run') callsign.append(uiButton({ label: t.squad.rename.button(vm.callsign), icon: 'pencil', variant: 'icon', onPress: rename }).el);
+  names.append(callsign, el('span', 'muted', vm.name), el('span', 'muted', `${vm.role} · ${vm.weapon}`));
   const rank = el('div', 'sheet-rank');
   const xp = el('div', 'xp-bar');
   const fill = el('div', 'xp-bar__fill');

@@ -17,6 +17,8 @@ export interface SoldierState {
   id: number;
   name: string;
   callsign: string;
+  /** The callsign the soldier came with (TASK 12d, for Reset). Absent = never renamed. */
+  defaultCallsign?: string;
   role: RoleId;
   hp: number;
   maxHp: number;
@@ -129,6 +131,8 @@ export type RunLogEntry =
   | { type: 'gear'; itemId: GearId; from: 'mission' | 'cache' | 'camp' }
   | { type: 'xp'; soldierId: number; gained: number; rankFrom: number; rankTo: number }
   | { type: 'cache'; picked: RewardKind }
+  /** A callsign changed (TASK 12d). Names are not logged, only that it happened. */
+  | { type: 'rename' }
   | { type: 'end'; outcome: 'won' | 'lost' | 'abandoned'; missionsCleared: number; fallenCount: number; seed: string };
 
 export type RunPhase = 'map' | 'briefing' | 'mission' | 'result' | 'camp' | 'cache' | 'won' | 'lost';
@@ -157,7 +161,8 @@ export interface RunState {
 }
 
 export type RunAction =
-  | { type: 'StartRun'; seed: string }
+  | { type: 'StartRun'; seed: string; callsigns?: Readonly<Record<string, string>> }
+  | { type: 'RenameSoldier'; soldierId: number; callsign: string }
   | { type: 'ChooseNode'; nodeId: string }
   | { type: 'Back' }
   | { type: 'StartMission' }

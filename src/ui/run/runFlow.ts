@@ -1,3 +1,4 @@
+import { loadSquadPrefs } from '../squadPrefs';
 import { runMission, type RunMission } from '../../sim/run/missionSetup';
 import { createRun } from '../../sim/run/reducer';
 import type { RunAction, RunState } from '../../sim/run/types';
@@ -29,7 +30,7 @@ export class RunFlow {
   }
 
   static start(host: RunFlowHost, seed: string): RunFlow {
-    return new RunFlow(host, createRun(seed));
+    return new RunFlow(host, createRun(seed, loadSquadPrefs().callsigns));
   }
 
   show(): void {

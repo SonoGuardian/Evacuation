@@ -2,6 +2,7 @@ import type { ContainerKind } from '../data/containers';
 import type { ResourceId } from '../data/resources';
 import { enArt } from './enArt';
 import { enSoldier } from './enSoldier';
+import { enSquad } from './enSquad';
 import { enHelp } from './enHelp';
 import { enReport } from './enReport';
 import { enRun } from './enRun';
@@ -18,6 +19,7 @@ export const en = {
   run: enRun,
   art: enArt,
   soldier: enSoldier,
+  squad: enSquad,
   report: enReport,
   help: enHelp,
   title: 'Evacuation',

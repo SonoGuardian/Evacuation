@@ -930,3 +930,17 @@ Summary of the main choices (details per step below):
 - Settings: "Unit voices" Off / Important (default) / All and "Show voices in event log" (on).
 - The canvas is already outside the accessibility tree; voice lines reach screen readers through
   the event log's polite live region instead.
+
+### 12d: callsign rename
+- Validation (`src/sim/run/naming.ts`, pure): trim, collapse spaces, 2-12 characters (counted as
+  code points), letters/digits/space/hyphen/apostrophe (`\p{L}\p{N}`), unique ignoring case against
+  everyone else in the run, the fallen included, so a fallen soldier's name is never reused.
+- `SoldierState.defaultCallsign` is set on the first rename (absent = never renamed) and drives
+  "Reset to ...". No save version bump: the field is optional.
+- The run log gets `{ type: 'rename' }` entries without names; the count is the number of entries.
+- Where: pencil in the soldier sheet header (run screens), pencil on each row of the run squad panel,
+  and the squad setup screen (12e). Not offered during a mission or on the result screen; the reducer
+  rejects it there too. The in-mission squad card long-press keeps opening the sheet (read-only names)
+  so a long-press can't rename someone mid-fight.
+- Single missions and new runs use overrides from `evacuation.squad.v1` keyed by soldier def id.
+  Invalid or duplicate stored overrides are skipped, so the squad always loads.
