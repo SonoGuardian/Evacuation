@@ -944,3 +944,18 @@ Summary of the main choices (details per step below):
   so a long-press can't rename someone mid-fight.
 - Single missions and new runs use overrides from `evacuation.squad.v1` keyed by soldier def id.
   Invalid or duplicate stored overrides are skipped, so the squad always loads.
+
+### 12e: squad colour and name
+- 8 colours in `src/data/squadColors.ts` (steel blue default). All are light pastels: the test
+  checks 3:1 against every street/lot/grass ground colour and the fog. Mid-grey sidewalk is the
+  hardest background, which is why none of them is saturated or dark.
+- `RunState.squad` is optional (no save version bump); `squadIdentity()` fills defaults for old
+  saves. `SetSquadIdentity` ignores invalid parts and is allowed in every phase.
+- The colour is used for: selection ring (keeps its dark outline, so high contrast already gets
+  a dark edge), minimap dots (role colour in the centre), squad card top bar, run squad panel header
+  and name, mission-end squad table lines, sheet portrait frame and bark bubble outlines. It is set
+  once per screen through `applySquadTheme` (CSS `--squad` plus a render pref).
+- Soldier body outlines stay light grey (TASK 10 readability rule); the ring carries the colour.
+- The setup screen opens after "New run" (Start run / Back) and from Settings → Squad (saves as you
+  go). It edits the stored prefs that new runs and single missions start from; a run in progress
+  keeps its own copy. The squad name default "Squad" is content data in `src/data/naming.ts`.

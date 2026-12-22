@@ -139,3 +139,7 @@
 .me-promotion .icon { transform: rotate(-90deg); width: 14px; height: 14px; }
 .me-promotion small { flex-basis: 100%; font-weight: 400; color: var(--text-secondary); }
 .me-promotion { white-space: nowrap; } .me-promotion small { white-space: normal; max-width: 12em; }
+
+/* TASK 12e: squad colour on the table header line. */
+.me-squad-table thead tr { border-bottom: 2px solid var(--squad); }
+.me-squad-table { border-top: 2px solid var(--squad); }

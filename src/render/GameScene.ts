@@ -33,6 +33,7 @@ import { FogMemory } from './fogMemory';
 import { CONTAINERS } from '../data/containers';
 import { FOG } from '../data/visuals';
 import { UnitView } from './unitView';
+import { DISPLAY_PREFS } from './displayPrefs';
 import { BarkLayer } from './barkLayer';
 import { VisibilityCache } from './visibilityCache';
 import { ZombieView } from './zombieView';
@@ -145,7 +146,7 @@ export class GameScene extends Phaser.Scene {
     this.effects.draw(world, seen);
     this.objective.draw(world.objective, this.camera.zoom);
     this.lod.draw(world, this.memory.seen, this.roofs.visible, this.camera.zoom, delta);
-    this.barks.update(world, selection, view, this.camera.zoom, null);
+    this.barks.update(world, selection, view, this.camera.zoom, DISPLAY_PREFS.squadColor);
     this.guide.draw(world, this.camera, view, seen, dev.revealMap ? new Map() : this.ghosts.ghosts);
   }
 }

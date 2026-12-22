@@ -10,6 +10,7 @@ import { uiButton } from '../components/button';
 import { toast } from '../components/toast';
 import { HINTS_KEY } from '../../data/uiSettings';
 import { el } from '../dom';
+import { openSquadSetup } from './squadSetup';
 import { loadAutoPause, loadUiSettings, saveAutoPause, saveUiSettings } from '../settings';
 
 /** A labelled checkbox row with an optional hint (44px target). */
@@ -81,6 +82,11 @@ export function openSettings(controller: SimController | null = null): void {
     ...(DEV_TOOLS.enabled ? [toggleRow(S.devTools, s.devTools, set('devTools'), S.devToolsHint)] : []),
   );
 
+  body.append(
+    sectionTitle(t.squad.setup.title),
+    uiButton({ label: t.squad.setup.open, variant: 'secondary', onPress: () => openSquadSetup({ mode: 'settings' }) }).el,
+    el('p', 'ui-hint', t.squad.setup.openHint),
+  );
   body.append(sectionTitle(S.autoPause));
   const ap = controller?.autoPause ?? loadAutoPause();
   for (const type of AUTOPAUSE_OPTIONS) {

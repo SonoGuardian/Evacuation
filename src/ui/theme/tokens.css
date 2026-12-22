@@ -22,6 +22,7 @@
 
   /* Meaning */
   --accent: #d09a48; /* amber: orders, primary action */
+  --squad: #a8cdf0; /* squad colour (TASK 12e), set at run/mission start */
   --accent-strong: #e7b462;
   --accent-ink: #1a1206;
   --danger: #c45a4c;

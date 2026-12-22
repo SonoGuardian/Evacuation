@@ -158,10 +158,18 @@ export interface RunState {
   camp: { rested: boolean; medkitsUsed: number; item?: GearId | null } | null;
   /** Roster snapshot taken at StartMission (for the log's start percentages and resume). */
   missionStart: { ammoPct: number; hpPct: number } | null;
+  /** Squad name and colour (TASK 12e). Absent in older saves: defaults apply (squadIdentity). */
+  squad?: SquadIdentity;
+}
+
+export interface SquadIdentity {
+  name: string;
+  colorId: string;
 }
 
 export type RunAction =
-  | { type: 'StartRun'; seed: string; callsigns?: Readonly<Record<string, string>> }
+  | { type: 'StartRun'; seed: string; callsigns?: Readonly<Record<string, string>>; squad?: Partial<SquadIdentity> }
+  | { type: 'SetSquadIdentity'; name?: string; colorId?: string }
   | { type: 'RenameSoldier'; soldierId: number; callsign: string }
   | { type: 'ChooseNode'; nodeId: string }
   | { type: 'Back' }

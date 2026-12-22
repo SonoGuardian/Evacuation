@@ -1,4 +1,5 @@
 import { t } from '../../i18n/en';
+import { squadIdentity } from '../../sim/run/squadIdentity';
 import { roleColor } from '../../render/palette';
 import { weaponOf } from '../../sim/run/roster';
 import type { RunState, SoldierState } from '../../sim/run/types';
@@ -17,7 +18,7 @@ export function squadPanel(run: RunState, prev: RunState | null = null, extra?: 
   const changes = squadChanges(prev, run);
   const panel = el('section', 'run-squad');
   panel.setAttribute('aria-label', t.run.squad.title);
-  panel.append(el('h3', 'ui-section-title', t.run.squad.title));
+  panel.append(el('h3', 'ui-section-title', t.run.squad.title), el('span', 'run-squad-name', squadIdentity(run).name));
   for (const s of run.roster) {
     const rename = dispatch && canRename(run) ? () => openRunRename(run, s.id, dispatch) : null;
     panel.append(soldierRow(s, changes.soldiers[s.id] ?? [], extra?.(s) ?? null, () => openRunSheet(run, dispatch ?? null, s.id), rename));

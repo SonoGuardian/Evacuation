@@ -31,7 +31,6 @@ export const enSquad = {
     preview: 'Preview',
     open: 'Squad…',
     openHint: 'Name, colour and callsigns used by new runs and single missions.',
-    defaultName: 'Squad',
     grounds: { asphalt: 'Asphalt', grass: 'Grass', fog: 'Fog' },
   },
   colors: {

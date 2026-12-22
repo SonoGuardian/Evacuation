@@ -97,3 +97,28 @@
 .ui-sheet--small {
   max-width: min(94vw, 420px);
 }
+
+/* TASK 12e: squad colour accent on the portrait. */
+.sheet-identity .portrait,
+.sheet-identity canvas {
+  outline: 2px solid var(--squad);
+  outline-offset: 2px;
+}
+
+/* TASK 12e: squad setup */
+.ui-sheet--squad { max-width: min(96vw, 520px); }
+.squad-setup { display: flex; flex-direction: column; gap: 8px; }
+.squad-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.squad-swatch {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--panel-border);
+  background: var(--swatch);
+  cursor: pointer;
+}
+.squad-swatch[aria-checked='true'] { outline: 3px solid var(--text); outline-offset: 2px; }
+.squad-preview { max-width: 100%; border-radius: var(--r-2); }
+.squad-setup-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.squad-setup-soldier { display: flex; align-items: center; gap: 8px; min-height: var(--touch); }
+.squad-setup-soldier .muted { flex: 1; }

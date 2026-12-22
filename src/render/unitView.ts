@@ -1,3 +1,4 @@
+import { DISPLAY_PREFS } from './displayPrefs';
 import { markerStyle } from './displayPrefs';
 import Phaser from 'phaser';
 import { t } from '../i18n/en';
@@ -52,7 +53,7 @@ export class UnitView {
         g.fillStyle(PALETTE.focus, 0.35).fillCircle(p.x, p.y, r + 7);
         pen.ring(p.x, p.y, r + 8, PALETTE.focus, 2, 0.95);
       }
-      if (selected.has(u.id)) pen.ring(p.x, p.y, r + 5, PALETTE.selection, 2.5, 0.95);
+      if (selected.has(u.id)) pen.ring(p.x, p.y, r + 5, DISPLAY_PREFS.squadColor, 2.5, 0.95);
       if (u.stance === 'hold') pen.bracket(p.x, p.y, r + 4, PALETTE.hold, 0.9);
       g.fillStyle(PALETTE.unitOutline, 0.9).fillCircle(cx, cy, chip + pen.px);
       g.fillStyle(roleColor(u.roleId)).fillCircle(cx, cy, chip);

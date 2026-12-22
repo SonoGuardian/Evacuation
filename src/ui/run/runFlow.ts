@@ -1,4 +1,6 @@
 import { loadSquadPrefs } from '../squadPrefs';
+import { applySquadTheme } from '../squadTheme';
+import { squadIdentity } from '../../sim/run/squadIdentity';
 import { runMission, type RunMission } from '../../sim/run/missionSetup';
 import { createRun } from '../../sim/run/reducer';
 import type { RunAction, RunState } from '../../sim/run/types';
@@ -30,11 +32,12 @@ export class RunFlow {
   }
 
   static start(host: RunFlowHost, seed: string): RunFlow {
-    return new RunFlow(host, createRun(seed, loadSquadPrefs().callsigns));
+    return new RunFlow(host, createRun(seed, loadSquadPrefs().callsigns, loadSquadPrefs().squad));
   }
 
   show(): void {
     const run = this.store.run;
+    applySquadTheme(squadIdentity(run).colorId);
     const prev = this.shown;
     this.shown = run;
     const dispatch = (a: RunAction | RunAction[]) => {

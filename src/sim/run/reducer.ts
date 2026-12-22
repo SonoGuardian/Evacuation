@@ -4,14 +4,15 @@ import { ammoPct, heal, hpPct, startingRoster, topUpAmmo, weaponOf } from './ros
 import { applyReward, cacheOptions, earnedReward, isSilent, rollGear } from './rewards';
 import { equip, unequip } from './equip';
 import { renameSoldier } from './rename';
+import { cleanIdentity, setSquadIdentity } from './squadIdentity';
 import { applyDevAction } from './devRun';
 import { awardMissionXp } from './xp';
 import { updateRecord } from './serviceRecord';
 import { generateRunMap } from './runMap';
-import type { MissionResult, RunAction, RunLogEntry, RunNode, RunState, SoldierState } from './types';
+import type { MissionResult, RunAction, RunLogEntry, RunNode, RunState, SoldierState, SquadIdentity } from './types';
 
 /** A fresh run: the starting four, 2 medkits, 2 reserve magazines per weapon class in the squad. */
-export function createRun(seed: string, callsigns: Readonly<Record<string, string>> = {}): RunState {
+export function createRun(seed: string, callsigns: Readonly<Record<string, string>> = {}, squad: Partial<SquadIdentity> = {}): RunState {
   const roster = startingRoster(seed, callsigns);
   const reserve = emptyResources();
   for (const s of roster) reserve[ammoResource(weaponOf(s))] = RUN.startReserveMagsPerClass;
@@ -30,6 +31,7 @@ export function createRun(seed: string, callsigns: Readonly<Record<string, strin
     lastResult: null,
     camp: null,
     missionStart: null,
+    squad: cleanIdentity(squad),
   };
 }
 
@@ -50,7 +52,9 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
   const over = run.phase === 'won' || run.phase === 'lost';
   switch (action.type) {
     case 'StartRun':
-      return createRun(action.seed, action.callsigns);
+      return createRun(action.seed, action.callsigns, action.squad);
+    case 'SetSquadIdentity':
+      return setSquadIdentity(run, action);
     case 'RenameSoldier':
       return renameSoldier(run, action.soldierId, action.callsign);
     case 'ChooseNode':

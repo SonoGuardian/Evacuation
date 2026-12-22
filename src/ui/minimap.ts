@@ -1,3 +1,4 @@
+import { DISPLAY_PREFS } from '../render/displayPrefs';
 import { openLegend } from './sheets/legendSheet';
 import { t } from '../i18n/en';
 import type { ViewRequests } from '../input/viewRequests';
@@ -131,9 +132,13 @@ export class Minimap {
     this.drawObjective(g);
     for (const u of w.units) {
       if (!isAlive(u)) continue;
-      g.fillStyle = cssColor(roleColor(u.roleId));
+      g.fillStyle = cssColor(DISPLAY_PREFS.squadColor);
       g.beginPath();
       g.arc(u.pos.x * c, u.pos.y * c, Math.max(2, c * 0.9), 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = cssColor(roleColor(u.roleId));
+      g.beginPath();
+      g.arc(u.pos.x * c, u.pos.y * c, Math.max(1, c * 0.45), 0, Math.PI * 2);
       g.fill();
     }
     const v = this.view.cameraTiles;

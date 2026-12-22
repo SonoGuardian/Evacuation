@@ -16,6 +16,8 @@ export const DISPLAY_PREFS = {
   barks: 'important' as BarkSetting,
   /** Important barks are copied to the event log. */
   barkLog: true,
+  /** Squad colour (TASK 12e): selection ring, minimap dots, bubble outlines. */
+  squadColor: 0xa8cdf0,
 };
 
 export type VisualStyle = 'grim' | 'original';

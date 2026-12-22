@@ -3,6 +3,8 @@ import { t } from './i18n/en';
 import { DEV_TOOLS } from './data/dev';
 import { renderPreview } from './ui/dev/preview';
 import { applyUiSettings } from './ui/settings';
+import { loadSquadPrefs } from './ui/squadPrefs';
+import { applySquadTheme } from './ui/squadTheme';
 import { activePack } from './data/art';
 import { setLoadedPack, setLoadedUnitSheets } from './render/art/active';
 import { logCoverage } from './render/art/coverage';
@@ -12,6 +14,7 @@ document.title = t.title;
 const hud = document.getElementById('hud');
 const menu = document.getElementById('menu');
 applyUiSettings();
+applySquadTheme(loadSquadPrefs().squad.colorId);
 const params = new URLSearchParams(window.location.search);
 // Dev check (TASK 9g): ?grayscale=1 shows the whole game in greys, to test that shapes, not colours, carry meaning.
 if (params.get('grayscale') === '1') document.documentElement.style.filter = 'grayscale(1)';

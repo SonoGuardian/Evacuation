@@ -199,3 +199,6 @@ button.run-node:focus-visible { outline: 2px solid var(--accent-strong); outline
 .copy-fallback { width: 100%; min-height: 160px; font: 12px monospace; background: var(--surface-0); color: var(--text-primary); }
 .hud-btn.menu-run strong { color: var(--headline); }
 .run-main > * { flex-shrink: 0; }
+/* TASK 12e: squad colour and name in the run squad panel. */
+.run-squad > .ui-section-title { border-bottom: 2px solid var(--squad); padding-bottom: var(--s-1); }
+.run-squad-name { color: var(--squad); font-weight: 600; }
