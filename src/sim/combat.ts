@@ -45,6 +45,7 @@ export function rollHit(rng: Rng, chance: number): boolean {
 export function applyDamage(world: World, target: Combatant, amount: number): void {
   if (target.diedAt !== null) return;
   target.hp = Math.max(0, target.hp - amount);
+  target.lastHitTick = world.tick;
   if (target.hp === 0) {
     target.diedAt = world.tick;
     target.path = [];

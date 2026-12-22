@@ -153,6 +153,9 @@ export function createWorld(
       outOfAmmoReported: false,
       heal: null,
       search: null,
+      facing: 0,
+      lastHitTick: null,
+      lastShotTick: null,
     };
   });
   const world: World = {

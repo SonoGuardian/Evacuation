@@ -102,6 +102,7 @@ function fire(world: World, unit: Unit, target: Zombie): void {
   world.stats.roundsSpent++;
   unit.ammo--;
   unit.cooldown = weapon.fireInterval;
+  unit.lastShotTick = world.tick;
   world.shots.push({
     tick: world.tick,
     shooterId: unit.id,

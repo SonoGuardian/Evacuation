@@ -76,6 +76,9 @@ export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Un
     kills: 0,
     heal: null,
     search: null,
+    facing: 0,
+    lastHitTick: null,
+    lastShotTick: null,
     ...over,
   };
 }
@@ -101,6 +104,9 @@ export function makeZombie(id: number, pos: Vec2, over: Partial<Zombie> = {}): Z
     idle: 'standing',
     patrol: null,
     resumeIn: 0,
+    facing: 0,
+    lastHitTick: null,
+    origin: 'street',
     ...over,
   };
 }

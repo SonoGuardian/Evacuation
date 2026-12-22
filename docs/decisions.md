@@ -708,3 +708,18 @@ Summary of the main choices (details per step below):
 - [x] Zombie badges, ghost "?", selection and hold markers visible in combat.
 - [x] Grim / Original switch in Settings; art board renders every kind with no console errors.
 - [ ] Real phone check (DPR 3, low-end GPU): not possible here.
+
+## TASK 10
+- **No character pack:** `art-source/` has no packs, and the asset policy forbids downloading, so every
+  unit is drawn by the procedural fallback. The sprite path is implemented against the mapping format
+  and tested with fixtures; it lights up when a pack mapping is added.
+
+### 10a: sim additions
+- **Facing** is 0..15 (22.5 degrees), 0 = east, clockwise on screen. It is updated once per tick after
+  movement (`stepFacing`): a soldier faces the zombie it targets, else its next waypoint, else keeps it.
+  A zombie faces its next waypoint, else the soldier it is attacking. Nothing in the sim reads it, so
+  balance is unchanged (all earlier tests pass untouched).
+- **Timestamps:** `lastShotTick` (soldiers), `lastHitTick` (everyone), `lastAttackTick` (zombies, existed),
+  `diedAt` (existed). Reload, search and heal progress are already in the state (`reloadLeft`, `search`,
+  `heal`), so no extra start ticks were added.
+- **Origin:** a zombie records `'street'` or the building type of the tile it spawned on.

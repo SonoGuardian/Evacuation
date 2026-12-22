@@ -3,6 +3,7 @@ import { stepPressure } from './pressure';
 import { addTimeline, stepReport } from './report';
 import { COMBAT } from '../data/combat';
 import { stepDoors } from './doors';
+import { stepFacing } from './facing';
 import { stepEvents } from './events';
 import { stepFieldMedic } from './fieldMedic';
 import { stepMovement } from './movement';
@@ -27,6 +28,7 @@ export function stepWorld(world: World, dt: number): void {
   for (const u of world.units) if (isAlive(u)) stepSoldierMovement(world, u, dt);
   for (const u of world.units) if (isAlive(u)) stepFieldMedic(world, u, dt);
   for (const u of world.units) if (isAlive(u)) stepSearch(world, u, dt);
+  stepFacing(world);
   stepDoors(world);
   stepExplore(world);
   const keepShots = Math.round(COMBAT.shotLogSeconds / dt);

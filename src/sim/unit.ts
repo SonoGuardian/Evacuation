@@ -27,6 +27,13 @@ export interface Combatant extends Mover {
   maxHp: number;
   /** Tick of death, or null while alive. Dead bodies stay in the world (death markers). */
   diedAt: number | null;
+  /**
+   * Facing (TASK 10a): 0..15 in 22.5 degree steps, 0 = east (+x), increasing clockwise on screen
+   * (+y is down). Updated by stepFacing; render-only, no gameplay reads it.
+   */
+  facing: number;
+  /** Tick it last took damage, or null (animation: hit flash). */
+  lastHitTick: number | null;
 }
 
 /**
@@ -70,6 +77,8 @@ export interface Unit extends Combatant {
   search: SearchState | null;
   /** Per-order speed multiplier (formation synchronized arrival); 1 when not in a formation move. */
   orderSpeedFactor: number;
+  /** Tick of its last shot, or null (animation: shoot clip, recoil). */
+  lastShotTick: number | null;
 }
 
 export interface Zombie extends Combatant {
@@ -92,6 +101,8 @@ export interface Zombie extends Combatant {
   patrol: { waypoints: TilePos[]; legs: TilePos[][]; leg: number } | null;
   /** Seconds left before a wanderer that lost its target goes back to patrolling. */
   resumeIn: number;
+  /** Where it spawned: 'street' or the building type id (TASK 10a; outfits only, no behaviour). */
+  origin: string;
 }
 
 export function isAlive(c: Combatant): boolean {
