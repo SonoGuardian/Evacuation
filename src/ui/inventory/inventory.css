@@ -66,3 +66,38 @@
 .storage__sec { display: grid; gap: var(--s-2); }
 .storage__sec-title { display: flex; align-items: center; gap: var(--s-2); margin: var(--s-2) 0 0; font-size: 16px; }
 .storage__amount { display: inline-flex; align-items: center; gap: var(--s-1); font-variant-numeric: tabular-nums; text-transform: none; letter-spacing: 0; }
+
+/* Gear screen (TASK 15e). */
+.gear { display: grid; gap: var(--s-3); }
+.gear__switch { display: flex; gap: var(--s-1); overflow-x: auto; padding-bottom: 2px; }
+.gear__switch .ui-btn { flex: 0 0 auto; }
+.gear__main { display: grid; gap: var(--s-4); }
+@media (min-width: 900px) {
+  .gear__main { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+}
+.gear__dollcol { display: grid; gap: var(--s-2); justify-items: center; }
+.gear-doll { position: relative; touch-action: pan-y; }
+.gear-doll__svg { position: absolute; inset: 0; }
+.gear-doll__line { stroke: var(--border-strong); stroke-width: 1; }
+.gear-doll__line.is-off { stroke-dasharray: 3 3; opacity: 0.5; }
+.gear-doll__dot { fill: var(--accent); }
+.gear-doll__cell { position: absolute; width: 56px; height: 56px; }
+.gear-doll__label { position: absolute; font-size: 11px; color: var(--text-secondary); white-space: nowrap; pointer-events: none; }
+.gear__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--s-1); width: 100%; margin: 0; }
+.gear__stat { display: grid; gap: 2px; padding: var(--s-1) var(--s-2); border: 1px solid var(--border); border-radius: var(--r-1); background: var(--surface-2); }
+.gear__stat dt { font-size: 12px; color: var(--text-secondary); }
+.gear__stat dd { margin: 0; font-size: 16px; }
+.gear__delta { font-size: 12px; }
+.gear__stat--better .gear__delta { color: var(--success); }
+.gear__stat--worse .gear__delta { color: var(--danger); }
+.gear__dollcol .shelter-load { width: 100%; }
+.gear__packs { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
+.gear__tabs { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.gear__tools .ui-btn { flex: 1 1 120px; }
+.gear__presets summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.gear__preset-rows { display: grid; gap: var(--s-2); }
+.gear__preset { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); }
+.gear__preset-name { flex: 1 1 120px; }
+.gear__preset-input { min-height: 44px; flex: 1 1 140px; padding: 0 var(--s-2); background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: var(--r-1); font: inherit; }
+.gear-card { display: grid; gap: var(--s-2); justify-items: center; margin-bottom: var(--s-3); }
+.shelter-quick > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--text-secondary); }

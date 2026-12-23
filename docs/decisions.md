@@ -1242,3 +1242,14 @@ Summary of the main choices (details per step below):
 - Pins live in UI settings (`pinnedResources`). The shelter strip always shows every resource; pinned ones come first with a flag icon and an accent border.
 - Gear has no cap (as asked): the section shows 12 cells and grows one cell per item.
 - The "Equip…" action is wired by the Gear screen (15e); the Storage screen only shows it when a gear hook is given.
+
+### 15e
+- The Gear screen is a large sheet with a soldier switcher (buttons with callsign and role letter; swipe on the doll also switches), the paper doll with a stat strip and load bar, and pack tabs Soldier pack / Squad pack / Base storage (base only in Prepare). The tab choice is remembered while the page is open.
+- Paper doll: a procedural silhouette (no art pack; `gear.doll.*` keys reserved) with slot cells in two columns joined to body anchors by thin lines. Cells are pushed down so they never overlap. Head stays dimmed ("No items yet"); the weapon is shown but cannot be moved.
+- Stat strip: speed, footstep noise, capacity, accuracy and armor (armor = 100% minus damage taken) from `computeEffectiveStats`, with the change against the state when the screen opened (text, arrow and colour). The load bar is the same as in Prepare.
+- Base storage shows ammo and medkits as stacks (it is the source, often 10+); packs show one magazine or medkit per cell. Picking a stack takes 1; "Move…" in the details asks how many.
+- Presets: `BaseState.loadoutPresets` (A, B, C, optional name up to 16 characters), base save version 1 -> 2 with a migration that adds an empty list. A preset stores spare magazines and worn items by roster index plus the squad pack. Applying strips the soldiers to their weapons and then takes what the armory and stock still cover; the rest is listed in a toast.
+- Prepare: each soldier card opens the Gear screen. The TASK 13e steppers stay inside a collapsed "Quick mode".
+- Briefing and the run map: the Gear screen runs in transfer mode on the briefing preview. Every accepted move is logged as the existing reducer action (`ShiftMags`, `Equip`, `Unequip`); on close the log is added to the briefing draft, so Undo, Discard and Deploy work as before.
+- Character sheet Gear tab: shows the same paper doll and stat strip look-only; slot cards remain only where they carry an action (Unequip) or the weapon stats, and the armory list with Equip buttons stays. The run map uses the character sheet for its read-only view.
+- Storage "Equip…" from the shelter opens Prepare with that item picked on the first soldier who can wear it.

@@ -10,6 +10,7 @@ import { el } from '../dom';
 import { devSection } from './sheetDev';
 import { icon } from '../theme/icons';
 import type { GearVM } from '../viewmodels/sheetGearVM';
+import { dollCard } from '../gear/dollCard';
 import type { RecordVM } from '../viewmodels/sheetRecordVM';
 import { type AttributeRowVM, type DerivedRowVM, rankLines } from '../viewmodels/sheetStatsVM';
 import type { OverviewVM, SheetEntry } from '../viewmodels/sheetVM';
@@ -108,6 +109,7 @@ export function statsTab(attrs: readonly AttributeRowVM[], derived: readonly Der
 export function gearTab(vm: GearVM, e: SheetEntry, act: Act): HTMLElement {
   const root = el('div', 'sheet-tab');
   if (vm.disabledReason) root.append(el('p', 'run-note', vm.disabledReason));
+  root.append(dollCard(e.soldier));
   const slots = el('div', 'sheet-slots');
   for (const s of vm.slots) {
     const card = el('div', `sheet-slot${s.lock ? ' sheet-slot--locked' : ''}`);
@@ -120,7 +122,7 @@ export function gearTab(vm: GearVM, e: SheetEntry, act: Act): HTMLElement {
     } else card.append(el('span', 'muted', S().empty));
     if (s.slot === 'weapon') card.append(...vm.weapon.lines.map((l) => el('span', 'sheet-weapon-line', l)), el('span', 'muted', S().locks.weapon));
     if (s.canUnequip && act) card.append(uiButton({ label: S().unequip, onPress: () => act({ type: 'Unequip', soldierId: e.soldier.id, slot: s.slot, index: s.index }) }).el);
-    slots.append(card);
+    if ((s.canUnequip && act) || s.slot === 'weapon') slots.append(card);
   }
   root.append(slots, sectionTitle(S().armory));
   if (vm.armory.length === 0) root.append(el('p', 'muted', S().armoryEmpty));

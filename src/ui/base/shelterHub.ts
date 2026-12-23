@@ -16,6 +16,8 @@ import { type DevBaseAction, applyDevBaseAction } from '../../sim/base/dev';
 import { confirmDialog } from '../components/confirmDialog';
 import { costRow, pips, stockStrip } from './shelterParts';
 import { openStorage } from './storageScreen';
+import { setPendingPick } from '../gear/prepGear';
+import type { ItemId } from '../../data/items';
 import { openArmory, openBarracks, openBuild, openModule, openRecords, openWorkshop } from './shelterSheets';
 
 export interface ShelterHost {
@@ -89,7 +91,7 @@ function hubScreen(base: BaseState, host: ShelterHost, dispatch: ShelterDispatch
   const box = el('div', 'menu-box shelter-box');
   const head = el('div', 'shelter-head');
   head.append(el('h1', '', H.title), chip(H.ep(base.expansionPoints), 'ep', base.expansionPoints > 0 ? 'accent' : 'default', H.epHint));
-  const storage = (focus?: ResourceId) => openStorage({ base: () => (host.preview ? base : loadBase().base), dispatch, pinsChanged: () => showShelter(host) }, focus);
+  const storage = (focus?: ResourceId) => openStorage({ base: () => (host.preview ? base : loadBase().base), dispatch, pinsChanged: () => showShelter(host), equip: host.runActive ? undefined : (item) => { setPendingPick(item as ItemId); host.prepare(); } }, focus);
   box.append(head, el('p', 'menu-subtitle', H.subtitle), sectionTitle(H.stock), stockStrip(stockVM(base, loadUiSettings().pinnedResources), storage));
   box.append(sectionTitle(H.modules));
   const grid = el('div', 'shelter-grid');

@@ -18,6 +18,8 @@ import { showShelter } from '../base/shelterHub';
 import { openStorage } from '../base/storageScreen';
 import { useSandboxBase } from '../base/baseStore';
 import { storageFixture } from './storageFixtures';
+import { gearFixture } from './gearFixtures';
+import { openPrepGear } from '../gear/prepGear';
 import { showProvision } from '../base/provisionScreen';
 
 /**
@@ -94,6 +96,15 @@ export const PREVIEW_SCREENS: Record<string, Render> = {
     useSandboxBase(base);
     showShelter({ root, menu: noop('menu'), prepare: noop('prepare'), runActive: false, preview: base });
     openStorage({ base: () => base, dispatch: () => false });
+    return true;
+  },
+  gear: (root, fixture) => {
+    const fx = gearFixture(fixture);
+    let base = fx.base;
+    let plan = fx.plan;
+    useSandboxBase(base);
+    showShelter({ root, menu: noop('menu'), prepare: noop('prepare'), runActive: false, preview: base });
+    openPrepGear({ base: () => base, setBase: (b) => (base = b), plan: () => plan, setPlan: (p) => (plan = p) }, 0);
     return true;
   },
   shelter: (root, fixture) => {

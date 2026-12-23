@@ -8,17 +8,17 @@ import { flowStepper } from '../components/flowStepper';
 import { rankChevrons } from '../components/rank';
 import { cssColor, el } from '../dom';
 import { nodeFacts, type RunDispatch } from '../run/nodeSheet';
-import { openRunSheet } from '../run/runSheet';
 import { runLayout } from '../run/runLayout';
 import { icon } from '../theme/icons';
 import { briefingWarnings } from '../viewmodels/runVM';
+import { openRunGear } from '../gear/runGear';
 import { type BriefingDraft, addMove, deployAction, draftFor, isDeployMove, newDraft, previewRun, redo, setSquadFireMode, undo } from './briefingDraft';
 import { buildBriefingView } from './briefingView';
 import { fireModeRow, formationRow, gaitRow, openIdentity } from './briefingControls';
 import { loadDraft, saveDraft } from './draftStore';
 
 export interface BriefingHooks {
-  /** Open the gear screen for a soldier (TASK 15e); defaults to the character sheet. */
+  /** Open the gear screen for a soldier; defaults to the TASK 15e Gear screen in transfer mode. */
   openGear?: (preview: RunState, soldierId: number, send: (a: RunAction) => void) => void;
   /** Extra readiness lines (TASK 15f); defaults to the run's briefing warnings. */
   readiness?: (preview: RunState, draft: BriefingDraft) => HTMLElement;
@@ -127,5 +127,5 @@ function section(title: string): { root: HTMLElement; body: HTMLElement } {
 }
 
 function defaultGear(preview: RunState, soldierId: number, send: (a: RunAction) => void): void {
-  openRunSheet(preview, (a) => (Array.isArray(a) ? a : [a]).forEach(send), soldierId);
+  openRunGear(preview, soldierId, send);
 }

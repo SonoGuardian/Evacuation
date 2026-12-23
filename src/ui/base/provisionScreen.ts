@@ -17,6 +17,8 @@ import { provisionSummary } from '../viewmodels/provisionVM';
 import { loadBase, saveBase } from './baseStore';
 import { loadBar, openPlanGear } from './provisionGear';
 import { flowStepper } from '../components/flowStepper';
+import { openPrepGear, takePendingPick } from '../gear/prepGear';
+import { slotsFor } from '../gear/gearVM';
 
 export interface ProvisionHost {
   root: HTMLElement;
@@ -30,7 +32,7 @@ export interface ProvisionHost {
 
 /** Prepare expedition (TASK 13e/13g): Squad -> Loadout -> Review -> Start. */
 export function showProvision(host: ProvisionHost): void {
-  const base = host.preview ?? loadBase().base;
+  let base = host.preview ?? loadBase().base;
   const prefs = loadSquadPrefs();
   const seed = host.runSeed();
   const options = squadOptions(base, seed, prefs.callsigns);
@@ -38,6 +40,7 @@ export function showProvision(host: ProvisionHost): void {
   let chosen = drafting ? options.slice(0, Math.min(squadSizeCap(base), options.length)).map((s) => s.id) : options.map((s) => s.id);
   let plan: ExpeditionPlan = autoFill(base, options.filter((s) => chosen.includes(s.id)));
   let step = 0;
+  let quickOpen = false;
 
   const render = (keep = true) => {
     const P = t.base.provision;
@@ -118,16 +121,30 @@ export function showProvision(host: ProvisionHost): void {
     );
     box.append(tools);
     const sum = provisionSummary(base, plan);
+    const gearHost = {
+      base: () => base,
+      setBase: (b: BaseState) => {
+        base = b;
+        if (!host.preview) saveBase(b);
+      },
+      plan: () => plan,
+      setPlan,
+    };
+    const quick = el('details', 'shelter-quick');
+    quick.append(el('summary', '', t.inv.gear.quick));
     plan.soldiers.forEach((s, i) => {
       const row = sum.soldiers[i];
       const c = card('shelter-option');
       c.append(el('strong', '', `${s.callsign} · ${row.role}`), loadBar(row.kg, row.cap, row.level, row.levelLabel));
-      c.append(stepperRow(P.spareMags, plan.spareMags[i] ?? 0, 0, getWeapon(weaponOf(s)).spareMagazines, (v) => setPlan({ ...plan, spareMags: plan.spareMags.map((m, j) => (j === i ? v : m)) })));
       const worn = [s.equipment.armor, ...s.equipment.utility].filter(Boolean).map((id) => t.soldier.items[id!][0]);
-      c.append(uiButton({ label: P.gear, state: worn.length > 0 ? worn.join(', ') : t.soldier.sheet.empty, onPress: () => openPlanGear(base, plan, i, setPlan) }).el);
+      c.append(uiButton({ label: t.inv.gear.open, icon: 'soldier', state: worn.length > 0 ? worn.join(', ') : t.soldier.sheet.empty, onPress: () => openPrepGear(gearHost, i) }).el);
       box.append(c);
+      const q = card('shelter-option');
+      q.append(el('strong', '', s.callsign), stepperRow(P.spareMags, plan.spareMags[i] ?? 0, 0, getWeapon(weaponOf(s)).spareMagazines, (v) => setPlan({ ...plan, spareMags: plan.spareMags.map((m, j) => (j === i ? v : m)) })));
+      q.append(uiButton({ label: P.gear, onPress: () => openPlanGear(base, plan, i, setPlan) }).el);
+      quick.append(q);
     });
-    box.append(sectionTitle(P.packTitle));
+    quick.append(sectionTitle(P.packTitle));
     const pack = card('shelter-option');
     pack.append(stepperRow(P.medkits, plan.pack.medkit ?? 0, 0, base.stock.medkit, (v) => setPlan({ ...plan, pack: { ...plan.pack, medkit: v } })));
     const classes = [...new Set(plan.soldiers.map((s: SoldierState) => weaponOf(s)))] as WeaponId[];
@@ -135,7 +152,10 @@ export function showProvision(host: ProvisionHost): void {
       const id = ammoResource(w);
       pack.append(stepperRow(P.extraMags(t.soldier.items[w][0]), plan.pack[id] ?? 0, 0, base.stock[id], (v) => setPlan({ ...plan, pack: { ...plan.pack, [id]: v } })));
     }
-    box.append(pack);
+    quick.open = quickOpen;
+    quick.addEventListener('toggle', () => (quickOpen = quick.open));
+    quick.append(pack);
+    box.append(quick);
     takesList(box);
   }
 
@@ -159,6 +179,12 @@ export function showProvision(host: ProvisionHost): void {
   }
 
   render(false);
+  const picked = takePendingPick();
+  if (picked) {
+    go(1);
+    const i = Math.max(0, plan.soldiers.findIndex((x) => slotsFor(x, picked).length > 0));
+    openPrepGear({ base: () => base, setBase: (b) => { base = b; if (!host.preview) saveBase(b); }, plan: () => plan, setPlan }, i, picked);
+  }
 }
 
 /** Label with − value + (44 px targets). */

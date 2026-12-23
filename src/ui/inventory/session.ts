@@ -23,6 +23,8 @@ export interface InvSession {
   canUndo(): boolean;
   canRedo(): boolean;
   reset(m: InvModel): void;
+  /** Replace the model as one undoable step (Auto-fill, presets, Clear soldier). */
+  replace(m: InvModel): void;
 }
 
 export function invSession(start: InvModel, changed: (s: InvSession) => void, maxOf: (c: CellVM) => number = (c) => c.count ?? 1): InvSession {
@@ -91,6 +93,12 @@ export function invSession(start: InvModel, changed: (s: InvSession) => void, ma
     },
     canUndo: () => h.past.length > 0,
     canRedo: () => h.future.length > 0,
+    replace(m) {
+      if (m !== h.present) h = push(h, m);
+      tr = IDLE;
+      refusal = null;
+      changed(s);
+    },
     reset(m) {
       h = history(m);
       tr = IDLE;

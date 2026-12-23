@@ -18,6 +18,8 @@ import { el } from '../dom';
 import { resourceList } from '../resourceText';
 import { loadUiSettings } from '../settings';
 import { openStorage } from './storageScreen';
+import { setPendingPick } from '../gear/prepGear';
+import type { ItemId } from '../../data/items';
 import type { ResourceId } from '../../data/resources';
 import { stockStrip as stockVM } from '../viewmodels/shelterVM';
 import { loadBase, saveBase } from './baseStore';
@@ -74,7 +76,7 @@ export function showShelterView(host: ShelterHost & { scene: ShelterSceneControl
     refresh();
     return true;
   };
-  const storage = (focus?: ResourceId) => openStorage({ base: () => loadBase().base, dispatch, pinsChanged: refresh }, focus);
+  const storage = (focus?: ResourceId) => openStorage({ base: () => loadBase().base, dispatch, pinsChanged: refresh, equip: host.runActive ? undefined : (item) => { setPendingPick(item as ItemId); host.prepare(); } }, focus);
 
   const floatSpent = (spent: Partial<Record<string, number>>) => {
     const text = resourceList(Object.fromEntries(Object.entries(spent).map(([k, v]) => [k, v])) as never);
