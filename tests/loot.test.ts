@@ -149,29 +149,29 @@ describe('stash and the run reserve', () => {
     const after = applyRunAction(run, { type: 'CompleteMission', result: result('success') });
     const reward = after.lastResult?.reward;
     const rewardKits = reward?.kind === 'medkits' ? reward.amount : 0;
-    expect(after.reserve.medkit - run.reserve.medkit).toBe(2 + rewardKits);
-    expect(after.reserve['ammo.pdw'] - run.reserve['ammo.pdw']).toBeGreaterThanOrEqual(1);
+    expect(after.pack.resources.medkit - run.pack.resources.medkit).toBe(2 + rewardKits);
+    expect(after.pack.resources['ammo.pdw'] - run.pack.resources['ammo.pdw']).toBeGreaterThanOrEqual(1);
   });
 
   it('is lost on failure', () => {
     const run = started();
     const after = applyRunAction(run, { type: 'CompleteMission', result: result('failed') });
-    expect(after.reserve.medkit).toBe(run.reserve.medkit);
-    expect(after.reserve['ammo.pdw']).toBe(run.reserve['ammo.pdw']);
+    expect(after.pack.resources.medkit).toBe(run.pack.resources.medkit);
+    expect(after.pack.resources['ammo.pdw']).toBe(run.pack.resources['ammo.pdw']);
   });
 });
 
 describe('resource registry', () => {
   it('drives the reserve and the UI resource list', () => {
     const run = createRun('reg');
-    expect(Object.keys(run.reserve).sort()).toEqual([...RESOURCE_IDS].sort());
+    expect(Object.keys(run.pack.resources).sort()).toEqual([...RESOURCE_IDS].sort());
     expect(Object.keys(emptyResources()).sort()).toEqual([...RESOURCE_IDS].sort());
     const shown = shownResources(run).map((r) => r.id);
     expect(shown).toEqual(RESOURCE_IDS.filter((id) => shown.includes(id))); // registry order
     expect(shown).toContain('medkit');
     // A class nobody carries is listed only while it is held.
-    const noMedic = { ...run, roster: run.roster.filter((s) => s.role !== 'medic'), reserve: { ...run.reserve, 'ammo.pdw': 0 } };
+    const noMedic = { ...run, roster: run.roster.filter((s) => s.role !== 'medic'), pack: { ...run.pack, resources: { ...run.pack.resources, 'ammo.pdw': 0 } } };
     expect(shownResources(noMedic).map((r) => r.id)).not.toContain('ammo.pdw');
-    expect(shownResources({ ...noMedic, reserve: { ...noMedic.reserve, 'ammo.pdw': 1 } }).map((r) => r.id)).toContain('ammo.pdw');
+    expect(shownResources({ ...noMedic, pack: { ...noMedic.pack, resources: { ...noMedic.pack.resources, 'ammo.pdw': 1 } } }).map((r) => r.id)).toContain('ammo.pdw');
   });
 });

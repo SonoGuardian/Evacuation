@@ -30,7 +30,7 @@ export function fitBlock(s: SoldierState, slot: ItemSlot, index: number, itemId:
 export function equipBlock(run: RunState, soldierId: number, slot: ItemSlot, index: number, itemId: ItemId): EquipBlock | null {
   if (!EQUIP_PHASES.includes(run.phase)) return 'phase';
   const s = run.roster.find((x) => x.id === soldierId);
-  if (!s || !run.armory.includes(itemId)) return 'missing';
+  if (!s || !run.pack.items.includes(itemId)) return 'missing';
   return fitBlock(s, slot, index, itemId);
 }
 
@@ -55,14 +55,14 @@ function without(list: readonly ItemId[], item: ItemId): ItemId[] {
 /** Move an item from the armory into a slot; whatever was there goes back to the armory. */
 export function equip(run: RunState, soldierId: number, slot: ItemSlot, index: number, itemId: ItemId): RunState {
   if (equipBlock(run, soldierId, slot, index, itemId)) return run;
-  let armory = without(run.armory, itemId);
+  let armory = without(run.pack.items, itemId);
   const roster = run.roster.map((s) => {
     if (s.id !== soldierId) return s;
     const old = current(s, slot, index);
     if (old) armory = [...armory, old];
     return withSlot(s, slot, index, itemId);
   });
-  return { ...run, roster, armory };
+  return { ...run, roster, pack: { ...run.pack, items: armory } };
 }
 
 /** Take an item off into the armory. Weapons and empty slots: unchanged. */
@@ -71,5 +71,5 @@ export function unequip(run: RunState, soldierId: number, slot: ItemSlot, index:
   if (!EQUIP_PHASES.includes(run.phase) || !s || slot === 'weapon') return run;
   const old = current(s, slot, index);
   if (!old) return run;
-  return { ...run, roster: run.roster.map((x) => (x.id === soldierId ? withSlot(x, slot, index, null) : x)), armory: [...run.armory, old] };
+  return { ...run, roster: run.roster.map((x) => (x.id === soldierId ? withSlot(x, slot, index, null) : x)), pack: { ...run.pack, items: [...run.pack.items, old] } };
 }

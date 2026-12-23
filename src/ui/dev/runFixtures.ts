@@ -38,7 +38,7 @@ function fakeResult(run: RunState, index: number, s: Script): MissionResult {
     stats: { shots: s.shots, hits: Math.round(s.shots * 0.6), kills, damageTaken: s.damage * run.roster.length, roundsSpent: s.shots },
     survivors,
     itemRecovered: !wipe,
-    medkitsLeft: run.reserve.medkit,
+    medkitsLeft: run.pack.resources.medkit,
   };
 }
 
@@ -95,5 +95,5 @@ export function veteranRun(run: RunState): RunState {
   const roster = run.roster.map((s, i) =>
     i === 0 ? refreshMaxHp({ ...s, rank: 3, xp: 20, traits: ['steadyHands' as const], equipment: { ...s.equipment, armor: 'vest-light' as const, utility: ['suppressor' as const, null] } }) : s,
   );
-  return { ...run, roster, armory: ['scope', 'ext-mag', 'field-bandage', 'vest-heavy', 'scope'] };
+  return { ...run, roster, pack: { ...run.pack, items: ['scope', 'ext-mag', 'field-bandage', 'vest-heavy', 'scope'] } };
 }

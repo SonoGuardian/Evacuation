@@ -39,7 +39,7 @@ export function resultScreen(run: RunState, prev: RunState | null, dispatch: Run
 /** Camp: rest once (with the HP preview), spend medkits per soldier (before -> after), move on. */
 export function campScreen(run: RunState, prev: RunState | null, dispatch: RunDispatch): HTMLElement {
   const C = t.run.ui.camp;
-  const noMedkits = run.reserve.medkit <= 0;
+  const noMedkits = run.pack.resources.medkit <= 0;
   const heal = (s: SoldierState) => {
     const full = s.hp >= s.maxHp;
     const b = uiButton({
@@ -59,7 +59,7 @@ export function campScreen(run: RunState, prev: RunState | null, dispatch: RunDi
     uiButton({ label: rested ? t.run.camp.rested : t.run.camp.rest, icon: rested ? 'check' : 'camp', disabled: rested, onPress: () => dispatch({ type: 'CampRest' }) }).el,
     el('p', 'run-note', C.restPreview(Math.round(RUN.campRestHealPct * 100))),
   );
-  const kits = el('p', noMedkits ? 'run-warning' : 'run-note', noMedkits ? C.noMedkits : C.medkitsLeft(run.reserve.medkit));
+  const kits = el('p', noMedkits ? 'run-warning' : 'run-note', noMedkits ? C.noMedkits : C.medkitsLeft(run.pack.resources.medkit));
   layout.main.append(rest, kits);
   if (run.camp?.item) layout.main.append(el('p', 'run-note', t.run.camp.gear(t.soldier.items[run.camp.item][0])));
   const list = el('div', 'run-camp-list');

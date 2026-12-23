@@ -21,6 +21,6 @@ export function runMission(run: RunState): RunMission | null {
     mission: missionConfigFor(node.mission),
     seed: node.mission.seed,
     roster: run.roster.map((s) => ({ ...s, ammo: { ...s.ammo } })),
-    medkits: run.reserve.medkit,
+    medkits: run.pack.resources.medkit,
   };
 }

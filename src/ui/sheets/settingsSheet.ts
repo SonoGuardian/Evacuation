@@ -11,6 +11,8 @@ import { toast } from '../components/toast';
 import { HINTS_KEY } from '../../data/uiSettings';
 import { el } from '../dom';
 import { openSquadSetup } from './squadSetup';
+import { confirmDialog } from '../components/confirmDialog';
+import { resetBase } from '../base/baseStore';
 import { loadAutoPause, loadUiSettings, saveAutoPause, saveUiSettings } from '../settings';
 
 /** A labelled checkbox row with an optional hint (44px target). */
@@ -86,6 +88,15 @@ export function openSettings(controller: SimController | null = null): void {
     sectionTitle(t.squad.setup.title),
     uiButton({ label: t.squad.setup.open, variant: 'secondary', onPress: () => openSquadSetup({ mode: 'settings' }) }).el,
     el('p', 'ui-hint', t.squad.setup.openHint),
+  );
+  const B = t.base.reset;
+  body.append(
+    uiButton({
+      label: B.button,
+      variant: 'secondary',
+      onPress: () => confirmDialog({ title: B.title, message: B.message, confirmLabel: B.confirm, cancelLabel: B.cancel, danger: true, onConfirm: () => (resetBase(), toast(B.done)) }),
+    }).el,
+    el('p', 'ui-hint', B.hint),
   );
   body.append(sectionTitle(S.autoPause));
   const ap = controller?.autoPause ?? loadAutoPause();

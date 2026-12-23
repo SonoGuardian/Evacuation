@@ -11,7 +11,7 @@ import { createWorld } from '../src/sim/world';
 import { STARTING_SQUAD } from '../src/data/soldiers';
 import { FIRST_MISSION } from './helpers';
 
-const base = (over: Partial<RunState> = {}): RunState => ({ ...createRun('equip'), armory: ['suppressor', 'vest-light', 'field-bandage', 'scope'], ...over });
+const base = (over: Partial<RunState> = {}): RunState => ({ ...createRun('equip'), pack: { ...createRun('equip').pack, items: ['suppressor', 'vest-light', 'field-bandage', 'scope'] }, ...over });
 const idOf = (run: RunState, role: string) => run.roster.find((s) => s.role === role)!.id;
 
 describe('equipment (TASK 11c)', () => {
@@ -21,7 +21,7 @@ describe('equipment (TASK 11c)', () => {
     const next = applyRunAction(run, { type: 'Equip', soldierId: id, slot: 'utility', index: 0, itemId: 'suppressor' });
     const s = next.roster.find((x) => x.id === id)!;
     expect(s.equipment.utility[0]).toBe('suppressor');
-    expect(next.armory).toEqual(['vest-light', 'field-bandage', 'scope']);
+    expect(next.pack.items).toEqual(['vest-light', 'field-bandage', 'scope']);
     expect(computeEffectiveStats(s).stats.weaponNoiseRadius).toBeCloseTo(14 * 0.55);
     expect(next.log.at(-1)).toMatchObject({ type: 'equip', itemId: 'suppressor', on: true });
   });
@@ -31,10 +31,10 @@ describe('equipment (TASK 11c)', () => {
     const id = idOf(run, 'assault');
     run = applyRunAction(run, { type: 'Equip', soldierId: id, slot: 'utility', index: 0, itemId: 'suppressor' });
     run = applyRunAction(run, { type: 'Equip', soldierId: id, slot: 'utility', index: 0, itemId: 'scope' });
-    expect(run.armory.sort()).toEqual(['field-bandage', 'suppressor', 'vest-light']);
+    expect(run.pack.items.sort()).toEqual(['field-bandage', 'suppressor', 'vest-light']);
     run = applyRunAction(run, { type: 'Unequip', soldierId: id, slot: 'utility', index: 0 });
     expect(run.roster.find((x) => x.id === id)!.equipment.utility[0]).toBeNull();
-    expect(run.armory).toContain('scope');
+    expect(run.pack.items).toContain('scope');
   });
 
   it('gates by slot, rank and role', () => {
@@ -75,7 +75,7 @@ describe('equipment (TASK 11c)', () => {
   });
 
   it('gear found comes home on success only; a fallen soldier loses their gear', () => {
-    let run = base({ armory: [] });
+    let run = base({ pack: { ...createRun('equip').pack, items: [] } });
     run = { ...run, phase: 'briefing', position: { layer: 0, nodeId: run.map[0][0].id } };
     run = applyRunAction(run, { type: 'StartMission' });
     const dead = run.roster[0];
@@ -83,10 +83,10 @@ describe('equipment (TASK 11c)', () => {
     const survivors = geared.roster.slice(1).map((s) => ({ id: s.id, hp: s.hp, ammo: s.ammo, kills: 0 }));
     const result = { outcome: 'success' as const, durationSeconds: 60, stats: { shots: 0, hits: 0, kills: 0, damageTaken: 0, roundsSpent: 0 }, survivors, itemRecovered: false, medkitsLeft: null, gear: ['suppressor' as const] };
     const won = applyRunAction(geared, { type: 'CompleteMission', result });
-    expect(won.armory).toEqual(['suppressor']);
+    expect(won.pack.items).toEqual(['suppressor']);
     expect(won.fallen.find((f) => f.soldier.id === dead.id)!.soldier.equipment.utility[0]).toBe('scope');
     const lost = applyRunAction(geared, { type: 'CompleteMission', result: { ...result, outcome: 'failed' } });
-    expect(lost.armory).toEqual([]);
+    expect(lost.pack.items).toEqual([]);
   });
 
   it('caches offer a named piece of gear; camps hand one out', () => {
@@ -98,13 +98,13 @@ describe('equipment (TASK 11c)', () => {
     run = applyRunAction(run, { type: 'ChooseNode', nodeId: cacheId });
     const offered = cacheOptions(run, run.map[1].find((n) => n.id === cacheId)!.tier).find((o) => o.kind === 'item')!;
     const picked = applyRunAction(run, { type: 'CachePick', option: 'item' });
-    expect(picked.armory).toEqual([offered.itemId]);
+    expect(picked.pack.items).toEqual([offered.itemId]);
     let camp: RunState = { ...createRun('gear-camp'), position: { layer: 2, nodeId: null } };
     const campId = camp.map[2].find((n) => n.kind === 'camp')!.id;
     camp = applyRunAction(camp, { type: 'ChooseNode', nodeId: campId });
     expect(camp.phase).toBe('camp');
-    expect(camp.armory).toHaveLength(1);
-    expect(camp.camp?.item).toBe(camp.armory[0]);
+    expect(camp.pack.items).toHaveLength(1);
+    expect(camp.camp?.item).toBe(camp.pack.items[0]);
   });
 
   it('loot tables produce gear deterministically, more often in police stations', () => {
@@ -133,7 +133,7 @@ describe('dev run actions (TASK 11h)', () => {
     run = applyRunAction(run, { type: 'DevPromote', soldierId: id });
     expect(run.roster[0]).toMatchObject({ rank: 1, xp: 0 });
     run = applyRunAction(run, { type: 'DevGiveItem', itemId: 'scope' });
-    expect(run.armory).toEqual(['scope']);
+    expect(run.pack.items).toEqual(['scope']);
     const hp = run.roster[0].maxHp;
     run = applyRunAction(run, { type: 'DevSetAttribute', soldierId: id, attribute: 'toughness', value: 99 });
     expect(run.roster[0].attributes.toughness).toBe(10);

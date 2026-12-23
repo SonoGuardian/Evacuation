@@ -18,7 +18,7 @@ export function applyDevAction(run: RunState, a: DevAction): RunState {
     case 'DevPromote':
       return edit(a.soldierId, (s) => (s.rank >= MAX_RANK ? s : gainXp({ ...s, xp: 0 }, rankDef(s.rank).xpToNext ?? 0)));
     case 'DevGiveItem':
-      return { ...run, armory: [...run.armory, a.itemId] };
+      return { ...run, pack: { ...run.pack, items: [...run.pack.items, a.itemId] } };
     case 'DevSetAttribute':
       return edit(a.soldierId, (s) => refreshMaxHp({ ...s, attributes: { ...s.attributes, [a.attribute]: Math.max(1, Math.min(10, Math.round(a.value))) } }));
   }

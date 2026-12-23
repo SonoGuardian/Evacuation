@@ -25,7 +25,7 @@ export function squadPanel(run: RunState, prev: RunState | null = null, extra?: 
   }
   const reserve = el('div', 'run-reserve');
   reserve.append(el('strong', '', t.run.squad.reserve));
-  for (const r of shownResources(run)) reserve.append(chip(t.run.squad.resource(t.resources[r.id].short, run.reserve[r.id]), r.icon));
+  for (const r of shownResources(run)) reserve.append(chip(t.run.squad.resource(t.resources[r.id].short, run.pack.resources[r.id]), r.icon));
   for (const c of changes.reserve) reserve.append(el('span', 'run-change', c));
   panel.append(reserve);
   if (run.fallen.length > 0) {

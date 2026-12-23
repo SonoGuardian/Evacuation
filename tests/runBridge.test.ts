@@ -61,7 +61,7 @@ describe('mission <-> run bridge', () => {
   it('merges survivors, moves the dead to fallen (their ammo is gone) and heals survivors', () => {
     let run = createRun('merge');
     run = applyRunAction(applyRunAction(run, { type: 'ChooseNode', nodeId: 'L0N0' }), { type: 'StartMission' });
-    const reserveBefore = { ...run.reserve };
+    const reserveBefore = { ...run.pack.resources };
     run = applyRunAction(run, {
       type: 'CompleteMission',
       result: {
@@ -79,7 +79,7 @@ describe('mission <-> run bridge', () => {
     // Ammo reward (if any) is the only reserve change; the dead medic's magazines did not come back.
     const reward = run.lastResult?.reward;
     const added = reward?.kind === 'ammo' ? reward.amount : 0;
-    expect(totalAmmo(run.reserve) - totalAmmo(reserveBefore)).toBe(added);
+    expect(totalAmmo(run.pack.resources) - totalAmmo(reserveBefore)).toBe(added);
   });
 });
 

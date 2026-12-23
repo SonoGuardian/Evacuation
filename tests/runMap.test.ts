@@ -72,7 +72,7 @@ describe('rewards', () => {
     let run = createRun('s');
     run = applyReward(run, { kind: 'survivor', amount: 3 }, 'x');
     expect(run.roster).toHaveLength(RUN.maxRoster);
-    expect(run.reserve.medkit).toBe(RUN.startMedkits + RUN.survivorFallbackMedkits);
+    expect(run.pack.resources.medkit).toBe(RUN.startMedkits + RUN.survivorFallbackMedkits);
     const s = run.roster[4];
     expect(s.hp).toBe(Math.round(s.maxHp * RUN.survivorHpPct));
     expect(s.ammo).toEqual({ loaded: 0, spare: 0 });
@@ -93,7 +93,7 @@ describe('rewards', () => {
     run = applyRunAction(run, { type: 'ChooseNode', nodeId: cacheId });
     expect(run.phase).toBe('cache');
     run = applyRunAction(run, { type: 'CachePick', option: 'medkits' });
-    expect(run.reserve.medkit).toBe(RUN.startMedkits + tierConfig(2).reward.medkits);
+    expect(run.pack.resources.medkit).toBe(RUN.startMedkits + tierConfig(2).reward.medkits);
     expect(run.position).toEqual({ layer: 2, nodeId: null });
     expect(run.log.at(-1)).toEqual({ type: 'cache', picked: 'medkits' });
   });

@@ -41,8 +41,8 @@ describe('run state', () => {
   it('starts with the four soldiers, 2 medkits and 2 reserve mags per weapon class', () => {
     const run = createRun('alpha');
     expect(run.roster.map((s) => s.callsign)).toEqual(['Anvil', 'Rook', 'Kestrel', 'Patch']);
-    expect(run.reserve).toEqual({ medkit: 2, 'ammo.rifle': 2, 'ammo.dmr': 2, 'ammo.pdw': 2 });
-    expect(run.version).toBe(3);
+    expect(run.pack.resources).toEqual({ medkit: 2, 'ammo.rifle': 2, 'ammo.dmr': 2, 'ammo.pdw': 2, scrap: 0, parts: 0, rations: 0, intel: 0 });
+    expect(run.version).toBe(4);
     expect(run.phase).toBe('map');
   });
 
@@ -119,7 +119,7 @@ describe('run state', () => {
     run = applyRunAction(run, { type: 'CampHeal', soldierId: 1 });
     run = applyRunAction(run, { type: 'CampHeal', soldierId: 1 });
     expect(run.roster[0].hp).toBe(max);
-    expect(run.reserve.medkit).toBe(0);
+    expect(run.pack.resources.medkit).toBe(0);
     const healed = applyRunAction(run, { type: 'CampHeal', soldierId: 2 });
     expect(healed).toBe(run);
     run = applyRunAction(run, { type: 'Continue' });

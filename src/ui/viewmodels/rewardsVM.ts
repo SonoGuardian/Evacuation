@@ -32,7 +32,7 @@ export function buildRewards(before: RunState, after: RunState): RewardsVM {
     if (last?.silent) bonuses.push(R.silentBonus(result.stats.shots, RUN.silentShotsThreshold, RUN.silentMultiplier));
   }
   const rows: RewardRow[] = [];
-  for (const r of shownResources(after, before)) rows.push({ label: t.resources[r.id].short, before: before.reserve[r.id], after: after.reserve[r.id] });
+  for (const r of shownResources(after, before)) rows.push({ label: t.resources[r.id].short, before: before.pack.resources[r.id], after: after.pack.resources[r.id] });
   const joined = after.roster.find((s) => !before.roster.some((b) => b.id === s.id));
   const survivorAsMedkit = last?.reward?.kind === 'survivor' && !joined;
   return {

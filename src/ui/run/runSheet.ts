@@ -14,8 +14,8 @@ export function runSheetData(run: RunState, memorial: boolean): SheetData {
   const over = run.phase === 'won' || run.phase === 'lost';
   return {
     entries: memorial ? run.fallen.map((f) => ({ soldier: f.soldier, fallenAt: nodeName(run, f.nodeId) })) : run.roster.map((soldier) => ({ soldier })),
-    armory: run.armory,
-    reserve: run.reserve,
+    armory: run.pack.items,
+    reserve: run.pack.resources,
     equipBlocked: memorial || over ? t.soldier.sheet.locks.phase : EQUIP_PHASES.includes(run.phase) ? null : t.soldier.sheet.locks.phase,
   };
 }

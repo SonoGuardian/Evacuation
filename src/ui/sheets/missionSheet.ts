@@ -52,7 +52,7 @@ export function openMissionSheet(controller: SimController, run: RunState | unde
   openSoldierSheet({
     mode: 'mission',
     startId: unitId,
-    data: () => ({ entries: missionEntries(controller, run), armory: run?.armory ?? [], reserve: run?.reserve ?? null, equipBlocked: t.soldier.sheet.locks.phase }),
+    data: () => ({ entries: missionEntries(controller, run), armory: run?.pack.items ?? [], reserve: run?.pack.resources ?? null, equipBlocked: t.soldier.sheet.locks.phase }),
     quick,
     onPause: () => {
       if (!controller.paused) controller.togglePause();

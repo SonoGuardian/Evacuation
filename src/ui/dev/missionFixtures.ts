@@ -120,7 +120,7 @@ function runPreview(input: MissionEndInput): MissionEndInput['run'] {
     stats: { shots: stats.reduce((a, s) => a + s.shots, 0), hits: stats.reduce((a, s) => a + s.hits, 0), kills: stats.reduce((a, s) => a + s.kills, 0), damageTaken: stats.reduce((a, s) => a + s.damageTaken, 0), roundsSpent: stats.reduce((a, s) => a + s.roundsSpent, 0) },
     survivors: before.roster.filter((_, i) => input.soldiers[i]?.alive).map((s) => ({ id: s.id, hp: Math.max(1, s.hp - 10), ammo: s.ammo, kills: s.kills })),
     itemRecovered: input.itemRecovered,
-    medkitsLeft: before.reserve.medkit,
+    medkitsLeft: before.pack.resources.medkit,
   };
   return { before, after: applyRunAction(before, { type: 'CompleteMission', result }) };
 }

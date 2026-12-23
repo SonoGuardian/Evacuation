@@ -42,16 +42,16 @@ export function splitAmmo(roster: readonly SoldierState[], count: number): Parti
 export function applyReward(run: RunState, reward: Reward, ...seedParts: readonly (string | number)[]): RunState {
   switch (reward.kind) {
     case 'ammo': {
-      const reserve = { ...run.reserve };
+      const reserve = { ...run.pack.resources };
       for (const [w, n] of Object.entries(splitAmmo(run.roster, reward.amount)) as [WeaponId, number][]) reserve[ammoResource(w)] += n;
-      return { ...run, reserve };
+      return { ...run, pack: { ...run.pack, resources: reserve } };
     }
     case 'medkits':
-      return { ...run, reserve: { ...run.reserve, medkit: run.reserve.medkit + reward.amount } };
+      return { ...run, pack: { ...run.pack, resources: { ...run.pack.resources, medkit: run.pack.resources.medkit + reward.amount } } };
     case 'item': {
       const items: GearId[] = [];
       for (let i = 0; i < reward.amount; i++) items.push(i === 0 && reward.itemId ? reward.itemId : rollGear(run, ...seedParts, i));
-      return { ...run, armory: [...run.armory, ...items] };
+      return { ...run, pack: { ...run.pack, items: [...run.pack.items, ...items] } };
     }
     case 'survivor': {
       let next = run;
@@ -63,7 +63,7 @@ export function applyReward(run: RunState, reward: Reward, ...seedParts: readonl
         }
         next = { ...next, roster: [...next.roster, makeSurvivor(next, ...seedParts, i)] };
       }
-      return { ...next, reserve: { ...next.reserve, medkit: next.reserve.medkit + extraMedkits } };
+      return { ...next, pack: { ...next.pack, resources: { ...next.pack.resources, medkit: next.pack.resources.medkit + extraMedkits } } };
     }
   }
 }

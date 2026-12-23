@@ -56,7 +56,7 @@ describe('run view-models', () => {
 
   it('briefing warnings speak plainly about short magazines', () => {
     const run = RUN_FIXTURES.camp();
-    const starved = { ...run, reserve: { ...run.reserve, 'ammo.rifle': 0, 'ammo.dmr': 0, 'ammo.pdw': 0 } };
+    const starved = { ...run, pack: { ...run.pack, resources: { ...run.pack.resources, 'ammo.rifle': 0, 'ammo.dmr': 0, 'ammo.pdw': 0 } } };
     const w = briefingWarnings(starved);
     expect(w.some((x) => /^\w+ \(\w+\) starts with \d of \d magazines\.$/.test(x))).toBe(true);
   });

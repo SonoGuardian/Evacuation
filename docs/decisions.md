@@ -965,3 +965,24 @@ Summary of the main choices (details per step below):
   the bubble cap; "Spam bark events" feeds 8 made-up events through the full rules.
 - `src/sim` changed only in 12a (plus the run reducer's new actions, which live in `src/sim/run`).
 - Bubbles are clamped to the screen edge so a soldier at the edge of the view keeps a readable line.
+
+## TASK 13
+
+### 13a: shelter state, run v4, settlement
+- Work happens on branch `claude/base-resources` (maintainer's test branch for the shelter).
+- `BaseState` (`src/sim/base/types.ts`) is stored under `evacuation.base.v1`. `parseBase` validates
+  every field it relies on; anything else (wrong version, negative counts, unknown or missing core
+  modules, slots out of range) discards the base, a fresh one is made and the UI shows a notice once.
+- The base seed is made by the UI (`Date.now` + `Math.random`), never inside `src/sim`.
+- `RunState.reserve` and `RunState.armory` became `pack.resources` / `pack.items` (save version 4).
+  v2/v3 saves convert: reserve -> pack.resources, armory -> pack.items, no provisioned snapshot.
+- `runCounters` (Workshop ammo bench, Infirmary medkits) live on the base and reset at
+  StartExpedition.
+- Settlement (`settleRun`) is pure and idempotent through `run.settled`; the summary is also kept on
+  `run.settlement` so the debrief can be shown again after a reload.
+- A soldier brings home their spare magazines plus the loaded one if it is at least half full
+  (loose rounds are not tracked). The role weapon is not a stock item and never returns; armor and
+  utility items go to the base armory.
+- The resource registry already gets the 13b fields here (weight, banked, cap, category) because the
+  base stock needs them; 13b adds the loot side.
+- Watchpost L2/L3 costs were not specified: scrap 8 + parts 4, scrap 10 + parts 5.

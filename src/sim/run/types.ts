@@ -1,3 +1,4 @@
+import type { Settlement } from '../base/types';
 import type { AttributeId, Attributes } from '../../data/attributes';
 import type { BackgroundId } from '../../data/backgrounds';
 import type { GearId, ItemId, ItemSlot } from '../../data/items';
@@ -138,15 +139,27 @@ export type RunLogEntry =
 export type RunPhase = 'map' | 'briefing' | 'mission' | 'result' | 'camp' | 'cache' | 'won' | 'lost';
 
 export interface RunState {
-  version: 3;
+  version: 4;
   seed: string;
   /** Living soldiers only. */
   roster: SoldierState[];
   fallen: { soldier: SoldierState; nodeId: string }[];
   /** Run resources by id (src/data/resources.ts): magazines per weapon class, medkits... */
-  reserve: Resources;
-  /** Unequipped items (TASK 11c). Stackables stay in `reserve`. */
-  armory: ItemId[];
+  /**
+   * The squad pack (TASK 13a): medkits and magazines not on a soldier, and spare items. Replaces the
+   * TASK 6 reserve and the TASK 11 run armory.
+   */
+  pack: Pack;
+  /** What was taken from the base at StartExpedition (TASK 13e); absent for runs without a base. */
+  provisioned?: Provisioned;
+  /** Settlement done (TASK 13a/13f): the base already got what this run returns. */
+  settled?: boolean;
+  /** Materials banked to the base over this run's missions (13f), for the debrief. */
+  banked?: Partial<Resources>;
+  /** What the base got from this run (13f), set by settlement. */
+  settlement?: Settlement;
+  /** The player went home from the run map (13f). */
+  retreated?: boolean;
   map: RunNode[][];
   /** nodeId = chosen node of the current layer (null while choosing). */
   position: { layer: number; nodeId: string | null };
@@ -160,6 +173,20 @@ export interface RunState {
   missionStart: { ammoPct: number; hpPct: number } | null;
   /** Squad name and colour (TASK 12e). Absent in older saves: defaults apply (squadIdentity). */
   squad?: SquadIdentity;
+}
+
+export interface Pack {
+  resources: Resources;
+  items: ItemId[];
+}
+
+/** What a run took from the base (13e): squad pack plus each soldier's kit, for the debrief. */
+export interface Provisioned {
+  /** Everything taken from the stock: pack plus soldiers' spare magazines. */
+  resources: Resources;
+  items: ItemId[];
+  /** Rations paid as upkeep (13e). */
+  rations: number;
 }
 
 export interface SquadIdentity {

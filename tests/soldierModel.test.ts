@@ -12,7 +12,8 @@ import { rollAttributes, rollTraits } from '../src/sim/run/soldierGen';
 function v2Save(seed: string): unknown {
   const run = JSON.parse(JSON.stringify(createRun(seed)));
   run.version = 2;
-  delete run.armory;
+  run.reserve = run.pack.resources;
+  delete run.pack;
   for (const s of run.roster) for (const k of ['attributes', 'rank', 'xp', 'traits', 'equipment', 'record', 'background']) delete s[k];
   run.roster[0].kills = 7;
   run.roster[0].missions = 2;
@@ -45,7 +46,7 @@ describe('soldier model (TASK 11a)', () => {
 
   it('starts every soldier at rank 0 with default gear, a fresh record and a background', () => {
     const run = createRun('fresh');
-    expect(run.armory).toEqual([]);
+    expect(run.pack.items).toEqual([]);
     for (const s of run.roster) {
       expect(s.rank).toBe(0);
       expect(s.xp).toBe(0);
@@ -60,8 +61,8 @@ describe('soldier model (TASK 11a)', () => {
     const b = migrateRun(v2Save('old-run'));
     expect(a).not.toBeNull();
     expect(a).toEqual(b);
-    expect(a?.version).toBe(3);
-    expect(a?.armory).toEqual([]);
+    expect(a?.version).toBe(4);
+    expect(a?.pack.items).toEqual([]);
     const s = a!.roster[0];
     expect(s.rank).toBe(0);
     expect(s.traits).toEqual([]);

@@ -121,7 +121,7 @@ export interface SquadSummary {
 export function shownResources(run: RunState, ...others: readonly RunState[]): ResourceDef[] {
   const used = new Set(run.roster.map(weaponOf));
   return RESOURCES.filter(
-    (r) => r.kind !== 'ammo' || (r.weaponClass !== undefined && used.has(r.weaponClass)) || [run, ...others].some((s) => s.reserve[r.id] > 0),
+    (r) => !r.banked && (r.kind !== 'ammo' || (r.weaponClass !== undefined && used.has(r.weaponClass)) || [run, ...others].some((s) => s.pack.resources[r.id] > 0)),
   );
 }
 
@@ -130,8 +130,8 @@ export function squadSummary(run: RunState): SquadSummary {
   const hp = run.roster.reduce((a, s) => a + s.hp, 0);
   const max = run.roster.reduce((a, s) => a + s.maxHp, 0);
   const carried = run.roster.reduce((a, s) => a + s.ammo.spare + (s.ammo.loaded > 0 ? 1 : 0), 0);
-  const reserve = totalAmmo(run.reserve);
-  return { alive: run.roster.length, hpPct: max > 0 ? Math.round((100 * hp) / max) : 0, mags: carried + reserve, medkits: run.reserve.medkit };
+  const reserve = totalAmmo(run.pack.resources);
+  return { alive: run.roster.length, hpPct: max > 0 ? Math.round((100 * hp) / max) : 0, mags: carried + reserve, medkits: run.pack.resources.medkit };
 }
 
 /** What changed since the previous screen: per soldier HP, joined soldiers, reserve. */
@@ -145,7 +145,7 @@ export function squadChanges(prev: RunState | null, next: RunState): { soldiers:
     else if (s.hp !== before.hp) soldiers[s.id] = [U.change.hp(s.hp - before.hp)];
   }
   for (const r of RESOURCES) {
-    const d = next.reserve[r.id] - prev.reserve[r.id];
+    const d = next.pack.resources[r.id] - prev.pack.resources[r.id];
     if (d !== 0) reserve.push(U.change.resource(d, t.resources[r.id].short));
   }
   return { soldiers, reserve };
@@ -154,7 +154,7 @@ export function squadChanges(prev: RunState | null, next: RunState): { soldiers:
 /** Plain-word warnings for the briefing: magazines after the automatic top-up, badly hurt soldiers. */
 export function briefingWarnings(run: RunState): string[] {
   const out: string[] = [];
-  const after = topUpAmmo(run.roster, run.reserve).roster;
+  const after = topUpAmmo(run.roster, run.pack.resources).roster;
   for (const s of after) {
     const cap = getWeapon(weaponOf(s)).spareMagazines;
     if (s.ammo.spare < cap) out.push(U.shortMags(t.roles[s.role].name, s.callsign, s.ammo.spare, cap));

@@ -63,7 +63,7 @@ export function playRun(seed: string, style: Style): RunReport {
       case 'camp':
         run = applyRunAction(run, { type: 'CampRest' });
         for (const s of [...run.roster].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)) {
-          if (run.reserve.medkit > 0 && s.hp < s.maxHp * 0.6) run = applyRunAction(run, { type: 'CampHeal', soldierId: s.id });
+          if (run.pack.resources.medkit > 0 && s.hp < s.maxHp * 0.6) run = applyRunAction(run, { type: 'CampHeal', soldierId: s.id });
         }
         run = applyRunAction(run, { type: 'Continue' });
         break;

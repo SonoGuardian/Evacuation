@@ -3,6 +3,7 @@ import type { ResourceId } from '../data/resources';
 import { enArt } from './enArt';
 import { enSoldier } from './enSoldier';
 import { enSquad } from './enSquad';
+import { enBase } from './enBase';
 import { enHelp } from './enHelp';
 import { enReport } from './enReport';
 import { enRun } from './enRun';
@@ -20,6 +21,7 @@ export const en = {
   art: enArt,
   soldier: enSoldier,
   squad: enSquad,
+  base: enBase,
   report: enReport,
   help: enHelp,
   title: 'Evacuation',
@@ -63,6 +65,10 @@ export const en = {
     'ammo.dmr': { one: 'M14 magazine', many: 'M14 magazines', short: 'M14 mags' },
     'ammo.pdw': { one: 'MP7 magazine', many: 'MP7 magazines', short: 'MP7 mags' },
     medkit: { one: 'medkit', many: 'medkits', short: 'Medkits' },
+    scrap: { one: 'scrap', many: 'scrap', short: 'Scrap' },
+    parts: { one: 'part', many: 'parts', short: 'Parts' },
+    rations: { one: 'ration', many: 'rations', short: 'Rations' },
+    intel: { one: 'intel', many: 'intel', short: 'Intel' },
   } satisfies Record<ResourceId, { one: string; many: string; short: string }>,
   nothingFound: 'nothing',
   reinforcements: (time: string) => `Reinforcements: next in ${time}`,
