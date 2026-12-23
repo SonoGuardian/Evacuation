@@ -8,6 +8,13 @@ export interface BaseLoad {
   discarded: boolean;
 }
 
+/** Dev fixtures (TASK 14h): an in-memory base that loads and saves without touching the player's save. */
+let sandbox: BaseState | null = null;
+
+export function useSandboxBase(base: BaseState): void {
+  sandbox = base;
+}
+
 /** A fresh base seed (made by the UI once, outside the sim). */
 export function newBaseSeed(): string {
   return `base-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
@@ -18,6 +25,7 @@ export function newBaseSeed(): string {
  * data: discard it, start fresh and report it once (the caller shows a notice).
  */
 export function loadBase(): BaseLoad {
+  if (sandbox) return { base: sandbox, discarded: false };
   let raw: string | null = null;
   try {
     raw = localStorage.getItem(BASE.saveKey);
@@ -38,6 +46,10 @@ export function loadBase(): BaseLoad {
 }
 
 export function saveBase(base: BaseState): void {
+  if (sandbox) {
+    sandbox = base;
+    return;
+  }
   try {
     localStorage.setItem(BASE.saveKey, JSON.stringify(base));
   } catch {
@@ -47,6 +59,10 @@ export function saveBase(base: BaseState): void {
 
 /** Settings -> Reset base: wipe the shelter; the next load creates a new one. */
 export function resetBase(): void {
+  if (sandbox) {
+    sandbox = createBase(newBaseSeed());
+    return;
+  }
   try {
     localStorage.removeItem(BASE.saveKey);
   } catch {

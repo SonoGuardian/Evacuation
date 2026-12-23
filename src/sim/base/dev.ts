@@ -1,9 +1,14 @@
+import { BASE } from '../../data/base';
 import { RESOURCE_IDS } from '../../data/resources';
 import { stockCaps } from './effects';
 import type { BaseState } from './types';
 
 /** Dev-menu shelter actions (TASK 13h). Pure, like every base action. */
-export type DevBaseAction = { type: 'DevSetStock'; fill: 'full' | 'empty' } | { type: 'DevAddEp'; amount: number };
+export type DevBaseAction =
+  | { type: 'DevSetStock'; fill: 'full' | 'empty' }
+  | { type: 'DevAddEp'; amount: number }
+  /** Set the number of dug slots (TASK 14h), never below the start or the highest occupied slot. */
+  | { type: 'DevSetSlots'; slots: number };
 
 export function applyDevBaseAction(base: BaseState, a: DevBaseAction): BaseState {
   switch (a.type) {
@@ -15,5 +20,9 @@ export function applyDevBaseAction(base: BaseState, a: DevBaseAction): BaseState
     }
     case 'DevAddEp':
       return { ...base, expansionPoints: Math.max(0, base.expansionPoints + a.amount) };
+    case 'DevSetSlots': {
+      const used = Math.max(0, ...base.modules.map((m) => (typeof m.slot === 'number' ? m.slot : 0)));
+      return { ...base, slots: Math.max(BASE.startSlots, used, Math.min(BASE.maxSlots, a.slots)) };
+    }
   }
 }

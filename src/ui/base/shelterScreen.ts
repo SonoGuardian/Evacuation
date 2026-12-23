@@ -3,6 +3,7 @@ import { SHELTER_LAYOUT } from '../../data/shelterLayout';
 import { t } from '../../i18n/en';
 import type { ShelterFx } from '../../render/shelter/fx';
 import { shelterArt } from '../../render/shelter/shelterArt';
+import { viewDevRow } from './shelterViewDev';
 import type { ShelterSceneDeps } from '../../render/shelter/ShelterScene';
 import { shouldAnimate } from '../../render/shelter/ambientMath';
 import { DISPLAY_PREFS } from '../../render/displayPrefs';
@@ -135,7 +136,7 @@ export function showShelterView(host: ShelterHost & { scene: ShelterSceneControl
       const dev = el('details', 'shelter-dev');
       dev.open = devOpen;
       dev.addEventListener('toggle', () => (devOpen = dev.open));
-      dev.append(el('summary', '', t.dev.open), devRow(base, refresh));
+      dev.append(el('summary', '', t.dev.open), devRow(base, refresh), viewDevRow(base, refresh, () => fx));
       bottom.append(dev);
     }
     list.replaceChildren(

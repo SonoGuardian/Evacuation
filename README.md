@@ -181,6 +181,35 @@ The main menu opens **The shelter**: a persistent base that outlives runs. Each 
 - **Preview routes:** `?screen=shelter&fixture=start|built`, `?screen=provision`,
   `?screen=debrief&fixture=won|lost|retreated`.
 
+## Shelter view (TASK 14)
+
+The shelter hub is a side-on **cross-section** of the bunker (Phaser scene `shelter`): the surface
+and hatch on top, an elevator shaft on the left, and a 3 x 3 grid of rooms (Command post and Storage,
+then slots 1-7, the rest still rock).
+
+- **Controls:** tap / click a room to open it (empty -> Build, rock next in line -> Dig out for EP,
+  built -> module sheet). Tap a badge to jump to its action (Upgrade, Craft, Draft, Full...). The hatch
+  opens Prepare expedition. Drag or scroll to pan when the shelter is taller than the screen; arrow
+  keys move the focus frame and Enter opens. A hidden list mirrors every room for screen readers.
+- **What it shows:** rooms change by module level; Storage, Pantry, Command post, Infirmary and Barracks fill
+  up with the stock; figures work in the rooms; the surface follows time of day and weather (seeded
+  per run, cosmetic). Builds, upgrades, demolish, dig out and crafting play short animations; leaving
+  plays a departure (heavier packs when the squad is Heavy) and the debrief is preceded by the return.
+- **Settings:** "Shelter animations" (off = static rooms, actions finish at once; Reduce motion also
+  turns them off) and "Shelter as a list" (the TASK 13 card list). Both views stay available from
+  each other ("List view" / "Shelter view").
+- **Art:** everything is drawn procedurally; keys and the pack hook are in
+  `src/data/art/shelterPack.ts`. Art board: `?screen=shelterboard`. See `docs/art-style.md` -> Shelter.
+- **Fixtures:** `?screen=shelter&fixture=fresh|mid|full|nearcap|locked|night|rain` boots the real
+  shelter view with an in-memory base (your save is not touched). The card-list previews are still
+  `?screen=shelter&fixture=start|built`.
+- **Dev menu** (under Dev in the shelter view): Set slots, Time, Weather, Play departure, Play
+  return, Fallback art, plus the TASK 13 stock / EP / reset buttons.
+- **Adding a module room:** add the module to `src/data/modules.ts`, its props per level to `ROOMS`
+  (and optional `DRESSING`) in `src/data/shelterRooms.ts`, a drawer in
+  `src/render/shelter/propDrawers.ts` for any new prop shape, and its name in `src/i18n/enBase.ts`.
+  The art keys, the art board and the tests pick it up from the data.
+
 ## Soldiers: attributes, ranks, gear (TASK 11)
 
 - **Attributes** (1-10, 5 = no change): Aim +3% accuracy per point, Reflex -4% reload time, Toughness

@@ -67,6 +67,13 @@ export const enBase = {
     resetTitle: 'Reset the shelter?',
     resetMessage: 'Deletes the saved base. The next screen starts a new one.',
     cancel: 'Cancel',
+    setSlots: (n: number) => `Set slots: ${n}`,
+    auto: 'auto',
+    time: (v: string) => `Time: ${v}`,
+    weather: (v: string) => `Weather: ${v}`,
+    playDeparture: 'Play departure',
+    playReturn: 'Play return',
+    fallbackArt: (on: boolean) => `Fallback art: ${on ? 'on' : 'off'}`,
   },
   hub: {
     title: 'The shelter',

@@ -1193,3 +1193,16 @@ Summary of the main choices (details per step below):
 - Shelter art keys are generated from the room data (`shelterArtKeys()`), so adding a prop adds its key; there is no hand-kept key list to drift.
 - No shelter pack exists, so `ACTIVE_SHELTER_PACK = null` and everything is procedural. A pack maps keys to sheet rects; missing keys fall back per key. Surface, figures, fx, badges and the ghost state are fallback-only for now (animated or text-like, cheaper in code).
 - The shelter art board bakes rooms straight to canvases (no Phaser), so it loads instantly and screenshots are exact.
+
+### 14h
+- View fixtures boot the real game straight into the shelter scene with an in-memory ("sandbox") base, because the cross-section needs Phaser; the old `start|built` fixtures keep the static card list. The sandbox never writes the player's save.
+- Dev "Set slots" is a pure base action (`DevSetSlots`) that never drops below the start or below an occupied slot. Time, weather and fallback art are in-memory overrides only.
+- Dev "Play departure / return" use fixed parameters (4 figures, heavy; won with 3 crates and overflow) so every effect can be checked without playing a run.
+
+### TASK 14 manual checklist
+- [ ] Phone portrait and landscape, desktop: every room, badge and the hatch is tappable (>= 44 px) and opens the right sheet.
+- [ ] Build, upgrade, demolish, dig out, craft each play their effect once; with Shelter animations off they finish at once.
+- [ ] Prepare -> Start shows the departure, then the run map; finishing a run shows the return, then the debrief.
+- [ ] Fixtures fresh / mid / full / nearcap / locked / night / rain look right; `?screen=shelterboard` shows every room x level x stage.
+- [ ] Keyboard: arrows move the focus frame, Enter opens; the hidden list reads every room.
+- [ ] Frame rate on a real mid-range phone (not checked headless).
