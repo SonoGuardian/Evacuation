@@ -137,3 +137,14 @@
 .shelter-view .shelter-stock__btn { min-height: 44px; padding: 2px var(--s-2); gap: var(--s-1); }
 .shelter-stock__item.is-pinned { border-color: var(--accent); }
 .shelter-stock__pin { width: 12px; height: 12px; color: var(--accent); }
+
+/* Top bar on every non-mission screen (TASK 15f QoL 1). */
+.app-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); min-width: 0; }
+.app-top__row { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.app-top .app-top__title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--fs-title, 1.2rem); line-height: 1.2; letter-spacing: 0.08em; text-transform: uppercase; overflow-wrap: anywhere; }
+.app-top .shelter-stock { display: flex; flex-wrap: wrap; gap: var(--s-1); min-width: 0; }
+.app-top .shelter-stock__item { flex: 0 0 auto; }
+.app-top .shelter-stock__btn { padding: 2px var(--s-2); gap: var(--s-1); }
+.app-top .shelter-stock__label { display: none; }
+@media (min-width: 900px) { .app-top .shelter-stock__label { display: inline; } }
+.run-column > .app-top { padding: var(--s-2) var(--s-3) 0; }

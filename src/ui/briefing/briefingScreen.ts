@@ -10,8 +10,9 @@ import { cssColor, el } from '../dom';
 import { nodeFacts, type RunDispatch } from '../run/nodeSheet';
 import { runLayout } from '../run/runLayout';
 import { icon } from '../theme/icons';
-import { briefingWarnings } from '../viewmodels/runVM';
 import { openRunGear } from '../gear/runGear';
+import { readinessList } from '../components/readinessList';
+import { briefingInput, buildReadiness } from '../viewmodels/readinessVM';
 import { type BriefingDraft, addMove, deployAction, draftFor, isDeployMove, newDraft, previewRun, redo, setSquadFireMode, undo } from './briefingDraft';
 import { buildBriefingView } from './briefingView';
 import { fireModeRow, formationRow, gaitRow, openIdentity } from './briefingControls';
@@ -20,7 +21,7 @@ import { loadDraft, saveDraft } from './draftStore';
 export interface BriefingHooks {
   /** Open the gear screen for a soldier; defaults to the TASK 15e Gear screen in transfer mode. */
   openGear?: (preview: RunState, soldierId: number, send: (a: RunAction) => void) => void;
-  /** Extra readiness lines (TASK 15f); defaults to the run's briefing warnings. */
+  /** Readiness lines; defaults to the TASK 15f checklist for the draft preview. */
   readiness?: (preview: RunState, draft: BriefingDraft) => HTMLElement;
 }
 
@@ -93,8 +94,7 @@ export function briefingScreen(run: RunState, dispatch: RunDispatch, hooks: Brie
       ready.body.append(chip);
     }
     if (hooks.readiness) ready.body.append(hooks.readiness(preview, draft));
-    else for (const w of briefingWarnings(preview)) ready.body.append(el('p', 'run-warning', w));
-    if (vm.overloaded) ready.body.append(el('p', 'run-warning', B.overloaded));
+    else ready.body.append(readinessList(buildReadiness(briefingInput(preview)), (target) => target === 'gear' && (hooks.openGear ?? defaultGear)(preview, vm.soldiers[0]?.id ?? 0, send)));
     ready.body.append(el('p', 'run-note', B.deployHint));
     grid.append(mission.root, squad.root, ready.root);
     main.append(grid);

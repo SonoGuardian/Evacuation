@@ -1,3 +1,4 @@
+import { installHoldHelp } from './ui/components/tooltip';
 import { App } from './app';
 import { t } from './i18n/en';
 import { DEV_TOOLS } from './data/dev';
@@ -16,6 +17,7 @@ document.title = t.title;
 const hud = document.getElementById('hud');
 const menu = document.getElementById('menu');
 applyUiSettings();
+installHoldHelp();
 applySquadTheme(loadSquadPrefs().squad.colorId);
 const params = new URLSearchParams(window.location.search);
 // Dev check (TASK 9g): ?grayscale=1 shows the whole game in greys, to test that shapes, not colours, carry meaning.

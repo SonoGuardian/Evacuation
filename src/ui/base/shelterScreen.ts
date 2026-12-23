@@ -10,7 +10,6 @@ import { DISPLAY_PREFS } from '../../render/displayPrefs';
 import { applyBaseAction, type BaseAction } from '../../sim/base/actions';
 import type { BaseState } from '../../sim/base/types';
 import { uiButton } from '../components/button';
-import { chip } from '../components/card';
 import { confirmDialog } from '../components/confirmDialog';
 import { sheetOpen } from '../components/sheet';
 import { toast } from '../components/toast';
@@ -18,14 +17,13 @@ import { el } from '../dom';
 import { resourceList } from '../resourceText';
 import { loadUiSettings } from '../settings';
 import { openStorage } from './storageScreen';
+import { topBar } from '../components/topBar';
 import { setPendingPick } from '../gear/prepGear';
 import type { ItemId } from '../../data/items';
 import type { ResourceId } from '../../data/resources';
-import { stockStrip as stockVM } from '../viewmodels/shelterVM';
 import { loadBase, saveBase } from './baseStore';
 import { actionFx } from './shelterFxPlan';
 import type { ShelterHost } from './shelterHub';
-import { stockStrip } from './shelterParts';
 import { openArmory, openBarracks, openBuild, openModule, openRecords, openWorkshop } from './shelterSheets';
 import { type BadgeId, buildShelterView, type ShelterView } from './shelterView';
 import { markDraftSeen, markNew, markSeen, SHELTER_DEV, viewCtx } from './shelterViewPrefs';
@@ -125,9 +123,7 @@ export function showShelterView(host: ShelterHost & { scene: ShelterSceneControl
 
   function chrome(): void {
     const H = t.base.hub;
-    const head = el('div', 'shelter-head');
-    head.append(el('h1', '', H.title), chip(H.ep(base.expansionPoints), 'ep', base.expansionPoints > 0 ? 'accent' : 'default', H.epHint));
-    top.replaceChildren(head, stockStrip(stockVM(base, loadUiSettings().pinnedResources), storage));
+    top.replaceChildren(topBar({ title: H.title, base, storage }));
     const prepare = uiButton({ label: H.prepare, description: H.prepareHint, icon: 'shelter', variant: 'primary', disabled: host.runActive, onPress: hatch });
     const tools = el('div', 'ui-actions shelter-tools');
     tools.append(

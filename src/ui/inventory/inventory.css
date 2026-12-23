@@ -101,3 +101,17 @@
 .gear__preset-input { min-height: 44px; flex: 1 1 140px; padding: 0 var(--s-2); background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: var(--r-1); font: inherit; }
 .gear-card { display: grid; gap: var(--s-2); justify-items: center; margin-bottom: var(--s-3); }
 .shelter-quick > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--text-secondary); }
+
+/* Readiness checklist (TASK 15f): level as a word and an icon, not colour alone. */
+.readiness { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+.readiness__item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-2); border-left: 3px solid var(--border-strong); background: var(--surface-2); border-radius: var(--r-1); font-size: 14px; }
+.readiness__item .icon { width: 18px; height: 18px; flex: 0 0 auto; }
+.readiness__text { flex: 1 1 160px; }
+.readiness__level { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.readiness__item--error { border-left: 3px double var(--danger); }
+.readiness__item--error .readiness__level { color: var(--danger); }
+.readiness__item--warning { border-left-style: dashed; border-left-color: var(--warning); }
+.readiness__item--warning .readiness__level { color: var(--warning); }
+.readiness__item--info .readiness__level { color: var(--text-secondary); }
+.readiness__item--ok { border-left-color: var(--success); }
+.readiness__item .ui-btn { flex: 0 0 auto; }

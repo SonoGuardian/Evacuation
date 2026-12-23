@@ -8,6 +8,9 @@ import { squadSummary } from '../viewmodels/runVM';
 import type { SheetDispatch } from './runSheet';
 import { type SoldierExtra, squadPanel } from './squadPanel';
 import { squadStrip } from './squadStrip';
+import { topBar } from '../components/topBar';
+import { loadBase } from '../base/baseStore';
+import { openStorage } from '../base/storageScreen';
 
 export interface RunLayout {
   root: HTMLElement;
@@ -24,6 +27,11 @@ export function runLayout(run: RunState, prev: RunState | null, extra?: SoldierE
   const column = el('div', 'run-column');
   const main = el('main', 'run-main');
   const footer = el('div', 'run-footer');
+  // TASK 15f: shelter expeditions get the same top bar as the shelter (base stock is look-only here).
+  if (run.banked !== undefined) {
+    const base = loadBase().base;
+    column.append(topBar({ title: t.inv.top.expedition, base, storage: (f) => openStorage({ base: () => base, dispatch: () => false }, f) }));
+  }
   // TASK 15b: the run map has no squad panel, only the compact read-only strip.
   column.append(main, footer, compact ? squadStrip(run) : summaryStrip(run, prev, extra, dispatch));
   root.append(column);

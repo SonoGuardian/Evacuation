@@ -27,6 +27,10 @@ export interface UiSettings {
   shelterListView: boolean;
   /** Resources pinned in Storage (TASK 15d): shown first and marked on the shelter stock strip. */
   pinnedResources: string[];
+  /** Short vibration on inventory place / refuse (TASK 15f QoL 6), where supported. */
+  inventoryHaptics: boolean;
+  /** Last tab / filter per screen (TASK 15f QoL 3), e.g. `storage.filter`. UI only. */
+  screenMemory: Record<string, string>;
 }
 
 export const UI_SETTINGS_DEFAULTS: UiSettings = {
@@ -43,6 +47,8 @@ export const UI_SETTINGS_DEFAULTS: UiSettings = {
   shelterAnimations: true,
   shelterListView: false,
   pinnedResources: [],
+  inventoryHaptics: true,
+  screenMemory: {},
 };
 
 export const UI_SCALE_FACTORS: Record<UiScale, number> = { S: 0.9, M: 1, L: 1.15 };
@@ -50,3 +56,5 @@ export const UI_SCALE_FACTORS: Record<UiScale, number> = { S: 0.9, M: 1, L: 1.15
 export const UI_SETTINGS_KEY = 'evacuation.ui.v1';
 export const HINTS_KEY = 'evacuation.hints.v1';
 export const CASUALTY_VIBRATION_MS = 120;
+/** Inventory feedback patterns (ms). */
+export const INVENTORY_HAPTICS = { placed: [8], refused: [18, 40, 18] } as const;

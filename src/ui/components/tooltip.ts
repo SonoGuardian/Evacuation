@@ -64,3 +64,29 @@ export function attachTooltip(target: HTMLElement, text: string): void {
     true,
   );
 }
+
+/** Elements whose meaning lives in a title or `data-help`: chips, stock items, badges (TASK 15f QoL 2). */
+const HELP_SELECTOR = '.ui-chip[title], .shelter-stock__item[title], .squad-badge[title], [data-help]';
+
+/**
+ * Tap-and-hold help everywhere (TASK 15f): on touch, holding a chip, badge or stock item shows its
+ * title text, so nothing is hover-only. Installed once for the document; explicit tooltips win.
+ */
+export function installHoldHelp(root: Document = document): void {
+  let timer = 0;
+  root.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    const target = (e.target as Element | null)?.closest<HTMLElement>(HELP_SELECTOR);
+    if (!target || target.hasAttribute('aria-description')) return;
+    const text = target.dataset.help ?? target.title;
+    if (!text) return;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      show(target, text);
+      window.setTimeout(hide, 2500);
+    }, LONG_PRESS_MS);
+  });
+  const cancel = () => window.clearTimeout(timer);
+  root.addEventListener('pointerup', cancel);
+  root.addEventListener('pointercancel', cancel);
+}

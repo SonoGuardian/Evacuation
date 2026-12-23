@@ -4,6 +4,7 @@ import { uiButton } from '../components/button';
 import { openSheet } from '../components/sheet';
 import { toast } from '../components/toast';
 import { el } from '../dom';
+import { recall, remember } from '../settings';
 import { loadBar } from '../base/provisionGear';
 import { type CellVM, entryName, withPick } from '../inventory/cellView';
 import { itemDetail } from '../inventory/itemDetail';
@@ -11,6 +12,7 @@ import { itemGrid, type GridHandlers } from '../inventory/itemGrid';
 import type { InvModel } from '../inventory/model';
 import { askAmount } from '../inventory/moveSheet';
 import { invSession } from '../inventory/session';
+import { invFeedback } from '../inventory/feedback';
 import { setSlot } from '../../sim/run/equip';
 import { canPlace } from '../inventory/doll';
 import { applyMoves, baseCells, clearSoldierMoves, type PackTab, packTabs, soldierPackCells, squadPackCells } from './gearPacks';
@@ -34,15 +36,20 @@ export interface GearOptions {
   pickItem?: ItemId;
 }
 
-let tabMemory: PackTab = 'soldier';
 
 /** Gear screen (TASK 15e): soldier switcher, paper doll with stats and load, pack grids, tools. */
 export function openGear(o: GearOptions): void {
   let index = Math.max(0, Math.min(o.index, o.model.soldiers().length - 1));
+  let tabMemory: PackTab = recall('gear.tab', ['soldier', 'squad', 'base'] as const, 'soldier');
   const committed = o.model.soldiers().map((s) => s);
   const body = el('div', 'gear');
+  let lastModel = o.model;
   const session = invSession(o.model, () => {
-    o.changed?.(session.model());
+    const m = session.model();
+    if (m !== lastModel) invFeedback('placed');
+    else if (session.lastRefusal()) invFeedback('refused');
+    lastModel = m;
+    o.changed?.(m);
     render();
   });
   const sheet = openSheet(t.inv.gear.title(o.model.soldiers()[index]?.callsign ?? ''), body, () => o.done?.(session.model()));
@@ -82,11 +89,14 @@ export function openGear(o: GearOptions): void {
     const row = el('div', 'gear__switch');
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', t.inv.gear.switcher);
+    const n = session.model().soldiers().length;
+    row.append(uiButton({ label: t.soldier.sheet.prev, icon: 'back', variant: 'icon', disabled: n < 2, onPress: () => go(index - 1) }).el);
     session.model().soldiers().forEach((s, i) => {
       const b = uiButton({ label: s.callsign, state: t.roles[s.role].letter, variant: 'secondary', pressed: i === index, onPress: () => go(i) });
       b.el.setAttribute('aria-label', t.inv.gear.pick(s.callsign));
       row.append(b.el);
     });
+    row.append(uiButton({ label: t.soldier.sheet.next, icon: 'chevron', variant: 'icon', disabled: n < 2, onPress: () => go(index + 1) }).el);
     return row;
   }
 
@@ -129,7 +139,7 @@ export function openGear(o: GearOptions): void {
     if (!tabsList.includes(tabMemory)) tabMemory = 'soldier';
     const tabRow = el('div', 'gear__tabs');
     tabRow.setAttribute('role', 'group');
-    for (const tb of tabsList) tabRow.append(uiButton({ label: t.inv.gear.tabs[tb], variant: 'secondary', pressed: tb === tabMemory, onPress: () => { tabMemory = tb; render(); } }).el);
+    for (const tb of tabsList) tabRow.append(uiButton({ label: t.inv.gear.tabs[tb], variant: 'secondary', pressed: tb === tabMemory, onPress: () => { tabMemory = tb; remember('gear.tab', tb); render(); } }).el);
     const cells = withPick(tabMemory === 'soldier' ? soldierPackCells(m, index) : tabMemory === 'squad' ? squadPackCells(m) : baseCells(m), tr, m);
     cells.forEach((c) => lookup.set(c.key, c));
     const packs = el('div', 'gear__packs');

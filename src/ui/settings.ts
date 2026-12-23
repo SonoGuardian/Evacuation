@@ -36,14 +36,28 @@ export function loadUiSettings(): UiSettings {
     if (saved.uiScale === 'S' || saved.uiScale === 'M' || saved.uiScale === 'L') s.uiScale = saved.uiScale;
     if (saved.barks === 'off' || saved.barks === 'important' || saved.barks === 'all') s.barks = saved.barks;
     if (saved.visualStyle === 'grim' || saved.visualStyle === 'original') s.visualStyle = saved.visualStyle;
-    for (const k of ['reduceMotion', 'confirmAbandon', 'noiseRings', 'vibrateOnCasualty', 'highContrast', 'devTools', 'barkLog', 'shelterAnimations', 'shelterListView'] as const) {
+    for (const k of ['reduceMotion', 'confirmAbandon', 'noiseRings', 'vibrateOnCasualty', 'highContrast', 'devTools', 'barkLog', 'shelterAnimations', 'shelterListView', 'inventoryHaptics'] as const) {
       if (typeof saved[k] === 'boolean') s[k] = saved[k] as boolean;
     }
+    const mem = saved.screenMemory;
+    if (mem && typeof mem === 'object' && !Array.isArray(mem)) s.screenMemory = Object.fromEntries(Object.entries(mem).filter(([, v]) => typeof v === 'string')) as Record<string, string>;
     if (Array.isArray(saved.pinnedResources)) s.pinnedResources = saved.pinnedResources.filter((x): x is string => typeof x === 'string');
   } catch {
     // defaults
   }
   return s;
+}
+
+/** Last tab or filter of a screen; `fallback` when unknown or no longer valid. */
+export function recall<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+  const v = loadUiSettings().screenMemory[key];
+  return (allowed as readonly string[]).includes(v ?? '') ? (v as T) : fallback;
+}
+
+export function remember(key: string, value: string): void {
+  const s = loadUiSettings();
+  if (s.screenMemory[key] === value) return;
+  saveUiSettings({ ...s, screenMemory: { ...s.screenMemory, [key]: value } });
 }
 
 export function saveUiSettings(s: UiSettings): void {

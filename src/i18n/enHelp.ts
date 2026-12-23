@@ -34,6 +34,8 @@ export const enHelp = {
     barkLog: 'Show voices in event log',
     shelterAnimations: 'Shelter animations',
     shelterAnimationsHint: 'Figures, lamps, dust, weather and build effects in the shelter view. Off with reduced motion.',
+    inventoryHaptics: 'Inventory vibration',
+    inventoryHapticsHint: 'A short buzz when an item is placed or refused, on devices that support it.',
     shelterListView: 'Shelter as a list',
     shelterListViewHint: 'Open the shelter as cards instead of the cross-section view.',
     noiseRings: 'Show noise rings',

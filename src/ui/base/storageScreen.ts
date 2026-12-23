@@ -10,7 +10,7 @@ import { itemDetail } from '../inventory/itemDetail';
 import { itemGrid } from '../inventory/itemGrid';
 import { kgText } from '../inventory/model';
 import { GRID } from '../../data/itemDisplay';
-import { loadUiSettings, saveUiSettings } from '../settings';
+import { loadUiSettings, recall, remember, saveUiSettings } from '../settings';
 import { togglePin } from '../viewmodels/shelterVM';
 import { STORAGE_FILTERS, STORAGE_SORTS, type StorageFilter, type StorageSort, buildStorageView, craftsFor, neededFor } from '../viewmodels/storageVM';
 import type { ShelterDispatch } from './shelterHub';
@@ -26,11 +26,11 @@ export interface StorageHooks {
 }
 
 const WIDE = '(min-width: 760px)';
-let filter: StorageFilter = 'all';
-let sort: StorageSort = 'category';
 
 /** Storage (TASK 15d): capacity grid per resource section plus gear, filters, sort, details, pins. */
 export function openStorage(h: StorageHooks, focus?: ResourceId): void {
+  let filter: StorageFilter = recall('storage.filter', STORAGE_FILTERS, 'all');
+  let sort: StorageSort = recall('storage.sort', STORAGE_SORTS, 'category');
   const body = el('div', 'storage');
   const sheet = openSheet(t.inv.storage.title, body);
   sheet.el.classList.add('ui-sheet--wide');
@@ -86,10 +86,10 @@ export function openStorage(h: StorageHooks, focus?: ResourceId): void {
     const filters = el('div', 'storage__filters');
     filters.setAttribute('role', 'group');
     for (const f of STORAGE_FILTERS) {
-      const b = uiButton({ label: S.filters[f], variant: 'secondary', pressed: f === filter, onPress: () => { filter = f; render(); } });
+      const b = uiButton({ label: S.filters[f], variant: 'secondary', pressed: f === filter, onPress: () => { filter = f; remember('storage.filter', f); render(); } });
       filters.append(b.el);
     }
-    const sortBtn = uiButton({ label: S.sortLabel, state: S.sorts[sort], variant: 'secondary', onPress: () => { sort = STORAGE_SORTS[(STORAGE_SORTS.indexOf(sort) + 1) % STORAGE_SORTS.length]; render(); } });
+    const sortBtn = uiButton({ label: S.sortLabel, state: S.sorts[sort], variant: 'secondary', onPress: () => { sort = STORAGE_SORTS[(STORAGE_SORTS.indexOf(sort) + 1) % STORAGE_SORTS.length]; remember('storage.sort', sort); render(); } });
     filters.append(sortBtn.el);
     const cols = matchMedia(WIDE).matches ? GRID.columnsWide : GRID.columnsPhone;
     const lookup = new Map<string, CellVM>();

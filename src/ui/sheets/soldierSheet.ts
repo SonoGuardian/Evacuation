@@ -11,6 +11,7 @@ import { type SheetHandle, openSheet } from '../components/sheet';
 import { tabs } from '../components/tabs';
 import { attachTooltip } from '../components/tooltip';
 import { el } from '../dom';
+import { recall, remember } from '../settings';
 import { gearVM } from '../viewmodels/sheetGearVM';
 import { recordVM } from '../viewmodels/sheetRecordVM';
 import { attributeRows, derivedRows } from '../viewmodels/sheetStatsVM';
@@ -52,7 +53,7 @@ export function openSoldierSheet(o: SoldierSheetOptions): SheetHandle | null {
   const first = o.data();
   let index = Math.max(0, first.entries.findIndex((e) => e.soldier.id === o.startId));
   if (!first.entries[index]) return null;
-  let tab: TabId = 'overview';
+  let tab: TabId = recall('sheet.tab', ['overview', 'stats', 'gear', 'record'] as const, 'overview');
   const content = el('div', 'soldier-sheet');
   const handle = openSheet(t.soldier.sheet.title(first.entries[index].soldier.callsign), content);
   handle.el.classList.add('ui-sheet--soldier');
@@ -77,6 +78,7 @@ export function openSoldierSheet(o: SoldierSheetOptions): SheetHandle | null {
       label,
       render: () => {
         tab = id;
+        remember('sheet.tab', id);
         return body();
       },
     });

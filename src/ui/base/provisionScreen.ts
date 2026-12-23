@@ -19,6 +19,10 @@ import { loadBar, openPlanGear } from './provisionGear';
 import { flowStepper } from '../components/flowStepper';
 import { openPrepGear, takePendingPick } from '../gear/prepGear';
 import { slotsFor } from '../gear/gearVM';
+import { readinessList } from '../components/readinessList';
+import { topBar } from '../components/topBar';
+import { openStorage } from './storageScreen';
+import { type FixTarget, buildReadiness, prepareInput } from '../viewmodels/readinessVM';
 
 export interface ProvisionHost {
   root: HTMLElement;
@@ -46,15 +50,17 @@ export function showProvision(host: ProvisionHost): void {
     const P = t.base.provision;
     const root = el('div', 'main-menu shelter');
     const box = el('div', 'menu-box shelter-box');
-    box.append(el('h1', '', P.title), flowStepper(step === 0 ? 'squad' : 'loadout', (to) => go(to === 'squad' ? 0 : 1)));
+    box.append(topBar({ title: P.title, base, storage: (f) => openStorage({ base: () => base, dispatch: () => false }, f) }), flowStepper(step === 0 ? 'squad' : 'loadout', (to) => go(to === 'squad' ? 0 : 1)));
     const s = provisionSummary(base, plan);
     if (step === 0) squadStep(box);
     if (step === 1) loadoutStep(box);
     const summary = el('div', 'shelter-summary');
     summary.append(el('strong', 'num', s.loadText), el('span', 'num', s.freeText), el('span', 'num', s.medkitsText), el('span', 'num', s.rationsText));
     box.append(summary);
-    for (const e of s.errors) box.append(el('p', 'run-warning', e));
-    for (const w of s.warnings) box.append(el('p', 'shelter-warning', w));
+    const ready = buildReadiness(prepareInput(base, plan));
+    // Readiness (TASK 15f) covers overload, medic and rations; other plan errors (stock, items, spare cap) stay as lines.
+    for (const e of s.errors.filter((x) => x !== t.base.provision.errors.overloaded)) box.append(el('p', 'run-warning', e));
+    if (step === 1) box.append(sectionTitle(t.inv.ready.title), readinessList(ready, fixTo));
     const nav = el('div', 'ui-actions shelter-nav');
     nav.append(uiButton({ label: step === 0 ? P.cancel : P.back, onPress: () => (step === 0 ? host.cancel() : go(step - 1)) }).el);
     if (step < 1) nav.append(uiButton({ label: P.next, variant: 'primary', disabled: plan.soldiers.length === 0, onPress: () => go(step + 1) }).el);
@@ -66,6 +72,12 @@ export function showProvision(host: ProvisionHost): void {
   const go = (n: number) => {
     step = n;
     render(false);
+  };
+  const fixTo = (target: FixTarget) => {
+    if (target === 'squad') return go(0);
+    if (target === 'shelter' || target === 'storage') return host.cancel();
+    if (step !== 1) go(1);
+    openPrepGear({ base: () => base, setBase: (b) => { base = b; if (!host.preview) saveBase(b); }, plan: () => plan, setPlan }, 0);
   };
   const setPlan = (p: ExpeditionPlan) => {
     plan = p;
