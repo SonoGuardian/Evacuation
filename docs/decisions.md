@@ -1030,3 +1030,17 @@ Summary of the main choices (details per step below):
   limited to 1 (L2) or 3 (L3) per run.
 - Watchpost: the first reinforcement comes 20/40/60 s later; L3 makes the first group one zombie
   smaller (at least 1). Passed to the mission through `MissionSetup.watchpost`.
+
+### 13e: provisioning (sim side)
+- The loaded magazine comes from the stock too (one per soldier), so the stock is the whole truth about
+  ammo. Spare magazines per soldier are capped by the weapon's spare cap; extra goes in the pack.
+- Draft candidates: the first four cover every role (2 assault, marksman, medic, order shuffled by the
+  seed), extra candidates are random roles. Names come from the survivor name lists; callsigns unique.
+- Rations upkeep is paid after the pack's own rations are taken; each missing ration makes one soldier,
+  from the end of the roster, start at 70% HP ("Weak").
+- `lastLoadout` stores spare magazines and the pack by roster index; "Same as last run" applies it only
+  when the stock covers it (items are not re-equipped automatically: the armory may have changed).
+- Briefing redistribution is the `ShiftMags` run action (soldier <-> pack, same weapon class).
+  Medkits are pack-only, items move with the existing Equip/Unequip actions.
+- Module effects (Watchpost delay, Infirmary camp heal) are snapshotted into `run.provisioned.effects`
+  at the start, so building during a run can't change it.

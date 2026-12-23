@@ -14,6 +14,8 @@ export interface RunMission {
   shelter: boolean;
   /** Weight of the pack brought along, medkits excluded (they are counted live). */
   packKg: number;
+  /** Watchpost effect fixed at the expedition start (13d). */
+  watchpost?: { delaySec: number; firstSmaller: number };
 }
 
 /**
@@ -30,6 +32,7 @@ export function runMission(run: RunState): RunMission | null {
     medkits: run.pack.resources.medkit,
     shelter: run.provisioned !== undefined,
     packKg: packKgOf(run),
+    ...(run.provisioned?.effects ? { watchpost: { delaySec: run.provisioned.effects.reinforcementDelaySec, firstSmaller: run.provisioned.effects.firstGroupSmaller } } : {}),
   };
 }
 

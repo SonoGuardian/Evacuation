@@ -187,6 +187,8 @@ export interface Provisioned {
   items: ItemId[];
   /** Rations paid as upkeep (13e). */
   rations: number;
+  /** Shelter module effects for this run, fixed at the start (13d). */
+  effects?: { reinforcementDelaySec: number; firstGroupSmaller: number; campHealBonus: number };
 }
 
 export interface SquadIdentity {
@@ -210,6 +212,8 @@ export type RunAction =
   | { type: 'Equip'; soldierId: number; slot: ItemSlot; index?: number; itemId: ItemId }
   | { type: 'Unequip'; soldierId: number; slot: ItemSlot; index?: number }
   | { type: 'SetFireMode'; soldierId: number; mode: FireMode }
+  /** Briefing/map (13e): move spare magazines between a soldier and the pack (delta > 0 = to the soldier). */
+  | { type: 'ShiftMags'; soldierId: number; delta: number }
   | { type: 'DevAddMedkits' }
   | { type: 'DevAddAmmo' }
   | { type: 'DevSkipToFinal' }

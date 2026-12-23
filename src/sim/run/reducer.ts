@@ -1,8 +1,9 @@
+import { getWeapon } from '../../data/weapons';
 import { RUN } from '../../data/run';
 import { addResources, ammoResource, emptyResources } from '../../data/resources';
 import { ammoPct, heal, hpPct, startingRoster, topUpAmmo, weaponOf } from './roster';
 import { applyReward, cacheOptions, earnedReward, isSilent, rollGear } from './rewards';
-import { equip, unequip } from './equip';
+import { EQUIP_PHASES, equip, unequip } from './equip';
 import { renameSoldier } from './rename';
 import { cleanIdentity, setSquadIdentity } from './squadIdentity';
 import { applyDevAction } from './devRun';
@@ -64,9 +65,13 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
       return run.phase === 'briefing' ? startMission(run) : run;
     case 'CompleteMission':
       return run.phase === 'mission' ? completeMission(run, action.result) : run;
-    case 'CampRest':
+    case 'CampRest': {
       if (run.phase !== 'camp' || !run.camp || run.camp.rested) return run;
-      return { ...run, roster: run.roster.map((s) => heal(s, RUN.campRestHealPct)), camp: { ...run.camp, rested: true } };
+      const pct = RUN.campRestHealPct + (run.provisioned?.effects?.campHealBonus ?? 0); // Infirmary (13d)
+      return { ...run, roster: run.roster.map((s) => heal(s, pct)), camp: { ...run.camp, rested: true } };
+    }
+    case 'ShiftMags':
+      return shiftMags(run, action.soldierId, action.delta);
     case 'CampHeal': {
       const target = run.roster.find((s) => s.id === action.soldierId);
       if (run.phase !== 'camp' || !run.camp || !target || run.pack.resources.medkit <= 0 || target.hp >= target.maxHp) return run;
@@ -254,4 +259,20 @@ function round2(x: number): number {
 function withoutReport(result: MissionResult): MissionResult {
   const { report: _r, ...rest } = result;
   return rest;
+}
+
+/** Move whole spare magazines between a soldier and the pack (13e redistribution); totals are kept. */
+function shiftMags(run: RunState, soldierId: number, delta: number): RunState {
+  const s = run.roster.find((x) => x.id === soldierId);
+  if (!s || !EQUIP_PHASES.includes(run.phase) || !Number.isInteger(delta) || delta === 0) return run;
+  const id = ammoResource(weaponOf(s));
+  const cap = getWeapon(weaponOf(s)).spareMagazines;
+  const spare = s.ammo.spare + delta;
+  const pack = run.pack.resources[id] - delta;
+  if (spare < 0 || spare > cap || pack < 0) return run;
+  return {
+    ...run,
+    roster: run.roster.map((x) => (x.id === soldierId ? { ...x, ammo: { ...x.ammo, spare } } : x)),
+    pack: { ...run.pack, resources: { ...run.pack.resources, [id]: pack } },
+  };
 }

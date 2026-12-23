@@ -40,7 +40,8 @@ function current(s: SoldierState, slot: ItemSlot, index: number): ItemId | null 
   return null;
 }
 
-function withSlot(s: SoldierState, slot: ItemSlot, index: number, itemId: ItemId | null): SoldierState {
+/** A soldier with one slot set (max HP refreshed). */
+export function setSlot(s: SoldierState, slot: ItemSlot, index: number, itemId: ItemId | null): SoldierState {
   const equipment = { ...s.equipment, utility: [...s.equipment.utility] };
   if (slot === 'armor') equipment.armor = itemId;
   else equipment.utility[index] = itemId;
@@ -60,7 +61,7 @@ export function equip(run: RunState, soldierId: number, slot: ItemSlot, index: n
     if (s.id !== soldierId) return s;
     const old = current(s, slot, index);
     if (old) armory = [...armory, old];
-    return withSlot(s, slot, index, itemId);
+    return setSlot(s, slot, index, itemId);
   });
   return { ...run, roster, pack: { ...run.pack, items: armory } };
 }
@@ -71,5 +72,5 @@ export function unequip(run: RunState, soldierId: number, slot: ItemSlot, index:
   if (!EQUIP_PHASES.includes(run.phase) || !s || slot === 'weapon') return run;
   const old = current(s, slot, index);
   if (!old) return run;
-  return { ...run, roster: run.roster.map((x) => (x.id === soldierId ? withSlot(x, slot, index, null) : x)), pack: { ...run.pack, items: [...run.pack.items, old] } };
+  return { ...run, roster: run.roster.map((x) => (x.id === soldierId ? setSlot(x, slot, index, null) : x)), pack: { ...run.pack, items: [...run.pack.items, old] } };
 }
