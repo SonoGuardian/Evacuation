@@ -36,7 +36,7 @@ export function loadUiSettings(): UiSettings {
     if (saved.uiScale === 'S' || saved.uiScale === 'M' || saved.uiScale === 'L') s.uiScale = saved.uiScale;
     if (saved.barks === 'off' || saved.barks === 'important' || saved.barks === 'all') s.barks = saved.barks;
     if (saved.visualStyle === 'grim' || saved.visualStyle === 'original') s.visualStyle = saved.visualStyle;
-    for (const k of ['reduceMotion', 'confirmAbandon', 'noiseRings', 'vibrateOnCasualty', 'highContrast', 'devTools', 'barkLog'] as const) {
+    for (const k of ['reduceMotion', 'confirmAbandon', 'noiseRings', 'vibrateOnCasualty', 'highContrast', 'devTools', 'barkLog', 'shelterAnimations', 'shelterListView'] as const) {
       if (typeof saved[k] === 'boolean') s[k] = saved[k] as boolean;
     }
   } catch {

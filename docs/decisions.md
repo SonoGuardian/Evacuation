@@ -1141,3 +1141,37 @@ Summary of the main choices (details per step below):
 - Surface: time of day and weather from `deriveSeed(seed, 'shelter-fx', 'surface', runsStarted)`, so it
   changes between expeditions; weather is clear half of the time. Figures: squad size (4 without
   Barracks L2), one per room activity in shuffled rooms, the rest walk the corridors.
+
+### 14b: scene and screen
+- The shelter scene runs in the same Phaser game as missions (second scene key `shelter`); App stops it
+  before any other screen (provisioning, run, mission, menu). The DOM chrome is a transparent overlay:
+  top = title, EP chip and a one-line stock strip (labels hidden under 720 px, the icon and the title
+  attribute stay); bottom = Prepare expedition, Armory / Workshop / Records / List view / Main menu, and
+  the dev tools folded under "Dev". The canvas between them shows the cross-section.
+- Rooms are baked once per look into canvas textures (backdrop + props + dressing + light), so a frame
+  is about 9 room images + a few static layers + one Graphics each for ambient life and fx. Labels,
+  plaques and badges are Phaser text on top, sized so they are at least 11 css px at any scale.
+- Scale fits the width; on short screens it shrinks to fit the height only while cells stay >= 96 css
+  px; otherwise the view scrolls vertically (drag with inertia, mouse wheel).
+- Opening a cell uses the TASK 13 sheets: built/core room -> module sheet, empty -> build sheet,
+  next rubble -> expand confirmation (or a toast with the EP shortfall). Badges open the matching sheet
+  directly (craft -> Workshop, draft -> Barracks draft preview, others -> module sheet).
+- The selected cell is the one whose sheet is open (`sheetOpen()`); others dim and the camera nudges the
+  room above the sheet. Arrow keys move a focus frame, Enter opens it; Esc is the sheet's own.
+- A hidden list of buttons mirrors the rooms with full labels for screen readers.
+- List view: Settings "Shelter as a list" or the List view button (saved); the list has a "Shelter view"
+  button back.
+
+### 14c/14d: rooms and ambient
+- Props are data (`roomProps(module, level)`), each with a manifest key `shelter.prop.<module>.<level>.<n>`
+  and a procedural shape drawer. Every level lists its whole room, so levels add and swap props.
+- Dressing: up to 4 items per room, one per fill stage (crates in Storage, ammo boxes in the Command post,
+  cans in the Pantry, medkit boxes in the Infirmary, duffel bags in the Barracks).
+- Figures are light capsules in a neutral uniform tone with a dark rim (dark silhouettes vanished on the
+  dark walls). Walkers pace inside a room; others sit/lie at their room's spot.
+- Particles (dust, Pantry L3 steam, Workshop sparks while a craft is available) are budgeted per room and
+  capped at 40 in total. Lamp flicker dims a room for one 1/8 s slot now and then.
+- Surface: two baked ruins strips drift a few pixels, a flag sways, fog banks drift, rain streaks fall,
+  dusk/night tint, the hatch lamp blinks at night. The watchpost glows faint green at night.
+- New setting "Shelter animations" (default on). `shouldAnimate` = setting on and reduced motion off;
+  with it off the scene draws one static frame (no tweens, fx end at once).

@@ -1,3 +1,5 @@
+import { loadUiSettings, saveUiSettings } from '../settings';
+import { type ShelterSceneControl, showShelterView } from './shelterScreen';
 import { replaceKeepingScroll } from './keepScroll';
 import { t } from '../../i18n/en';
 import { applyBaseAction, type BaseAction } from '../../sim/base/actions';
@@ -22,6 +24,8 @@ export interface ShelterHost {
   runActive: boolean;
   /** Dev preview: show this base and change nothing. */
   preview?: BaseState;
+  /** The cross-section scene (TASK 14b); without it the card list is shown. */
+  scene?: ShelterSceneControl;
 }
 
 /** Apply a shelter action, save, and tell the caller whether anything changed. */
@@ -34,10 +38,35 @@ export function showShelter(host: ShelterHost): void {
     host.root.replaceChildren(hubScreen(base, host, (a) => applyBaseAction(base, a) !== base));
     return;
   }
+  const settings = loadUiSettings();
+  if (host.scene && !settings.shelterListView) {
+    const scene = host.scene;
+    const { discarded } = loadBase();
+    if (discarded) toast(t.base.discarded, 4000);
+    showShelterView({ ...host, scene }, () => {
+      saveUiSettings({ ...loadUiSettings(), shelterListView: true });
+      scene.stop();
+      showShelter(host);
+    }, DEV_TOOLS.enabled ? devRow : undefined);
+    return;
+  }
+  host.scene?.stop();
   const render = (keep = true) => {
     const { base, discarded } = loadBase();
     if (discarded) toast(t.base.discarded, 4000);
     const screen = hubScreen(base, host, dispatch);
+    if (host.scene) {
+      const scene = host.scene;
+      screen.querySelector('.shelter-box')?.append(
+        uiButton({
+          label: t.base.view.mapView,
+          onPress: () => {
+            saveUiSettings({ ...loadUiSettings(), shelterListView: false });
+            showShelter({ ...host, scene });
+          },
+        }).el,
+      );
+    }
     if (DEV_TOOLS.enabled) screen.querySelector('.shelter-box')?.append(devRow(base, render));
     replaceKeepingScroll(host.root, screen, keep);
   };

@@ -21,6 +21,10 @@ export interface UiSettings {
   barks: BarkSetting;
   /** Important barks also appear in the event log. */
   barkLog: boolean;
+  /** Shelter view ambient and feedback animations (TASK 14d); off under reduced motion anyway. */
+  shelterAnimations: boolean;
+  /** Shelter opens as the TASK 13 card list instead of the cross-section (TASK 14b). */
+  shelterListView: boolean;
 }
 
 export const UI_SETTINGS_DEFAULTS: UiSettings = {
@@ -34,6 +38,8 @@ export const UI_SETTINGS_DEFAULTS: UiSettings = {
   visualStyle: 'grim',
   barks: BARK_SETTING_DEFAULT,
   barkLog: true,
+  shelterAnimations: true,
+  shelterListView: false,
 };
 
 export const UI_SCALE_FACTORS: Record<UiScale, number> = { S: 0.9, M: 1, L: 1.15 };

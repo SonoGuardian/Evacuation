@@ -70,7 +70,7 @@ export function openSettings(controller: SimController | null = null): void {
     el('p', 'ui-hint', S.barksHint),
   );
 
-  const set = <K extends 'reduceMotion' | 'confirmAbandon' | 'noiseRings' | 'vibrateOnCasualty' | 'highContrast' | 'devTools' | 'barkLog'>(k: K) => (on: boolean) => {
+  const set = <K extends 'reduceMotion' | 'confirmAbandon' | 'noiseRings' | 'vibrateOnCasualty' | 'highContrast' | 'devTools' | 'barkLog' | 'shelterAnimations' | 'shelterListView'>(k: K) => (on: boolean) => {
     s[k] = on;
     saveUiSettings(s);
   };
@@ -78,6 +78,8 @@ export function openSettings(controller: SimController | null = null): void {
     toggleRow(S.reduceMotion, s.reduceMotion, set('reduceMotion'), S.reduceMotionHint),
     toggleRow(S.highContrast, s.highContrast, set('highContrast'), S.highContrastHint),
     toggleRow(S.barkLog, s.barkLog, set('barkLog')),
+    toggleRow(S.shelterAnimations, s.shelterAnimations, set('shelterAnimations'), S.shelterAnimationsHint),
+    toggleRow(S.shelterListView, s.shelterListView, set('shelterListView'), S.shelterListViewHint),
     toggleRow(S.noiseRings, s.noiseRings, set('noiseRings'), S.noiseRingsHint),
     toggleRow(S.confirmAbandon, s.confirmAbandon, set('confirmAbandon')),
     toggleRow(S.vibrate, s.vibrateOnCasualty, set('vibrateOnCasualty'), S.vibrateHint),

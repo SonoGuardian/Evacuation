@@ -1,3 +1,5 @@
+import { SHELTER_SCENE_KEY, ShelterScene } from './render/shelter/ShelterScene';
+import type { ShelterSceneControl } from './ui/base/shelterScreen';
 import Phaser from 'phaser';
 import { t } from './i18n/en';
 import { type MissionConfig, findMission } from './data/missions';
@@ -56,6 +58,7 @@ export class App {
       input: { activePointers: 3 },
     });
     this.game.scene.add(SCENE_KEY, GameScene, false);
+    this.game.scene.add(SHELTER_SCENE_KEY, ShelterScene, false);
     window.addEventListener('resize', () => this.game.scale.resize(cssW() * RENDER_DPR, cssH() * RENDER_DPR));
   }
 
@@ -139,17 +142,36 @@ export class App {
       root: this.menuRoot,
       menu: () => this.showMenu(),
       runActive: loadRun().run !== null,
-      prepare: () =>
+      scene: this.shelterScene(),
+      prepare: () => {
+        this.stopShelterScene();
         showProvision({
           root: this.menuRoot,
           cancel: () => this.showShelter(),
           runSeed: () => String(randomSeed()),
           started: (run) => new RunFlow(this.runHost(), run).show(),
-        }),
+        });
+      },
     });
   }
 
+  /** Start/stop control of the shelter cross-section scene (TASK 14b). */
+  private shelterScene(): ShelterSceneControl {
+    return {
+      start: (deps) => {
+        if (this.game.scene.isActive(SHELTER_SCENE_KEY)) this.game.scene.stop(SHELTER_SCENE_KEY);
+        this.game.scene.start(SHELTER_SCENE_KEY, deps);
+      },
+      stop: () => this.stopShelterScene(),
+    };
+  }
+
+  private stopShelterScene(): void {
+    if (this.game.scene.isActive(SHELTER_SCENE_KEY) || this.game.scene.isPaused(SHELTER_SCENE_KEY)) this.game.scene.stop(SHELTER_SCENE_KEY);
+  }
+
   private stopMission(): void {
+    this.stopShelterScene();
     this.hud?.destroy();
     this.hud = null;
     if (this.game.scene.isActive(SCENE_KEY) || this.game.scene.isPaused(SCENE_KEY)) this.game.scene.stop(SCENE_KEY);
