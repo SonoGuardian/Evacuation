@@ -6,8 +6,23 @@
  * Healed: a field medkit was used on a soldier. Looted: a soldier finished searching a container.
  * IntelFound: intel marked part of the map and narrowed a hint.
  * Reinforcements: a group of zombies arrived at the map edge (TASK 8g).
+ * TooHeavy: a search left items behind (params.left). LoadChanged: the squad's load level changed
+ * (params.level = index in LOAD_LEVELS). LootDropped: a pile was dropped (params.kg) (TASK 13c).
  */
-export type LogEventType = 'Contact' | 'SoldierHit' | 'SoldierDown' | 'OutOfAmmo' | 'ItemPickedUp' | 'ObjectiveReady' | 'Healed' | 'Looted' | 'IntelFound' | 'Reinforcements';
+export type LogEventType =
+  | 'Contact'
+  | 'SoldierHit'
+  | 'SoldierDown'
+  | 'OutOfAmmo'
+  | 'ItemPickedUp'
+  | 'ObjectiveReady'
+  | 'Healed'
+  | 'Looted'
+  | 'IntelFound'
+  | 'Reinforcements'
+  | 'TooHeavy'
+  | 'LoadChanged'
+  | 'LootDropped';
 
 /**
  * Events for unit barks only (TASK 12a), never shown as log lines:
@@ -42,6 +57,9 @@ export const EVENT_TYPES: readonly LogEventType[] = [
   'Looted',
   'IntelFound',
   'Reinforcements',
+  'TooHeavy',
+  'LoadChanged',
+  'LootDropped',
 ];
 
 export const EVENT_LOG = {

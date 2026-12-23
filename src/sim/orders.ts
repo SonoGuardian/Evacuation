@@ -1,3 +1,4 @@
+import { applyDropLoot } from './haul';
 import type { CommandKind } from '../data/events';
 import { pushEvent } from './events';
 import type { Command, FocusFireCommand, HoldPositionCommand, MoveToCommand } from './commands';
@@ -37,6 +38,9 @@ export function applyCommand(world: World, cmd: Command): void {
       break;
     case 'Search':
       applySearch(world, cmd);
+      break;
+    case 'DropLoot':
+      applyDropLoot(world, cmd);
       break;
     case 'SetFormation':
       world.formation = cmd.formation;

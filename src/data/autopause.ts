@@ -15,6 +15,9 @@ export const AUTOPAUSE_DEFAULTS: AutoPauseSettings = {
   Looted: false,
   IntelFound: false,
   Reinforcements: false,
+  TooHeavy: false,
+  LoadChanged: false,
+  LootDropped: false,
 };
 
 /** Events the player can toggle in the Help panel. Contact is left out for now. */

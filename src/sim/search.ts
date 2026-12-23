@@ -7,6 +7,7 @@ import type { SearchCommand } from './commands';
 import { type Container, containerAt } from './containers';
 import { pushEvent } from './events';
 import { applyIntel } from './explore';
+import { takeContents } from './haul';
 import { isWalkable } from './map';
 import { findPath } from './pathfinding';
 import { type TilePos, tileCenter, tileOf } from './types';
@@ -104,6 +105,10 @@ export function stepSearch(world: World, unit: Unit, dt: number): void {
  * the loadout cap; everything else (and the overflow) goes to the mission stash.
  */
 export function openContainer(world: World, unit: Unit, c: Container): void {
+  if (world.carryWeight) {
+    openWithWeight(world, unit, c);
+    return;
+  }
   c.state = 'searched';
   world.stats.containersSearched++;
   const us = world.report.unitStats[unit.id];
@@ -128,4 +133,21 @@ export function openContainer(world: World, unit: Unit, c: Container): void {
   const found = Object.values(c.contents).some((n) => (n ?? 0) > 0) || c.intel || c.item !== null;
   pushEvent(world, 'SearchDone', { unitId: unit.id, containerId: c.id, params: { found: found ? 1 : 0 } });
   if (c.intel) applyIntel(world, unit.id);
+}
+
+/** Shelter runs (TASK 13c): take what fits; a first search counts for stats, intel and the report. */
+function openWithWeight(world: World, unit: Unit, c: Container): void {
+  const first = c.state === 'closed' && c.kind !== 'pile' && c.kind !== 'cache';
+  const item = c.item;
+  const taken = takeContents(world, unit, c);
+  if (first) {
+    world.stats.containersSearched++;
+    const us = world.report.unitStats[unit.id];
+    if (us) us.searched = (us.searched ?? 0) + 1;
+    reportLoot(world, { ...c, contents: taken });
+  }
+  pushEvent(world, 'Looted', { unitId: unit.id, containerId: c.id });
+  const found = Object.values(taken).some((n) => (n ?? 0) > 0) || (first && c.intel) || (item !== null && c.item !== item);
+  pushEvent(world, 'SearchDone', { unitId: unit.id, containerId: c.id, params: { found: found ? 1 : 0 } });
+  if (first && c.intel) applyIntel(world, unit.id);
 }

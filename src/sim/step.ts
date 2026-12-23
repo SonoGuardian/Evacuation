@@ -1,3 +1,4 @@
+import { stepLoad } from './haul';
 import { stepExploreReport } from './reportExplore';
 import { stepPressure } from './pressure';
 import { addTimeline, stepReport } from './report';
@@ -37,6 +38,7 @@ export function stepWorld(world: World, dt: number): void {
   world.noises = world.noises.filter((n) => world.tick - n.tick < keepNoise);
   stepObjective(world, dt);
   stepPressure(world, dt);
+  stepLoad(world);
   stepEvents(world);
   const ended = world.outcome;
   world.outcome = checkOutcome(world);

@@ -1,3 +1,4 @@
+import type { CarryState } from './load';
 import type { FireMode } from '../data/fireModes';
 import type { Gait } from '../data/noise';
 import type { RoleId } from '../data/roles';
@@ -85,6 +86,8 @@ export interface Unit extends Combatant {
   look: SoldierLook;
   /** Effective stats for this mission (TASK 11b, computeEffectiveStats). */
   stats: EffectiveStats;
+  /** Carry weight data (TASK 13c); only used when the mission tracks weight. */
+  carry: CarryState;
 }
 
 export interface Zombie extends Combatant {

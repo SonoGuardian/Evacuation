@@ -42,4 +42,6 @@ export const CONTAINER_ART: Readonly<Record<ContainerKind, ArtKind>> = {
   shelf: 'container.shelf',
   trunk: 'container.trunk',
   dumpster: 'container.dumpster',
+  pile: 'container.pile',
+  cache: 'container.cache',
 };

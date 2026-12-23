@@ -998,3 +998,21 @@ Summary of the main choices (details per step below):
   intel resource.
 - Mission-end rewards stay ammo/medkits/survivors/gear for now (the spec allows scrap/parts; left out
   to keep the reward screen unchanged until the bots show whether income needs it).
+
+### 13c: carry weight
+- Weight is tracked only in shelter runs (`MissionSetup.shelter`, set when the run has a
+  `provisioned` snapshot). Single missions and runs without a base move and sound exactly as before.
+- Encumbrance is squad-level: one load fraction (everything carried / capacity of the living
+  soldiers) gives one speed and footstep-noise factor for all of them, so formations stay in step and
+  the player manages one number. Speed factor multiplies the existing gait/formation speed.
+- Magazines weigh what one unit of their ammo resource weighs (rifle 0.5, DMR 0.6, PDW 0.35 kg);
+  loaded magazine counted as full. Medkits in the pack are counted live as the medic uses them.
+- Searching takes contents unit by unit in registry order while they fit, then gear. Leftovers stay
+  in the container (`partial`, still marked as unsearched on the map) and a "Too heavy" line is logged.
+  Stats, intel and the report count a container on its first search only; piles and caches never.
+- `DropLoot` drops at the first selected living soldier (or the first living one). Dropping onto a
+  tile that already has an open pile adds to it.
+- A fallen soldier's cache holds their spare magazines and worn gear (the loaded magazine is lost
+  with the weapon). Recovered gear goes home like found gear. If the survivors are then over capacity,
+  hauled resources are dropped heaviest first (ties by id), then found gear heaviest first.
+- The haul is `world.stash` (renamed in docs only, to keep TASK 8 code unchanged).

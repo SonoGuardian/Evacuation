@@ -10,4 +10,7 @@ export const enBase = {
     done: 'Shelter reset.',
   },
   discarded: 'The saved shelter could not be read and was replaced by a new one.',
+  load: {
+    levels: { light: 'Light', normal: 'Normal', heavy: 'Heavy', overloaded: 'Overloaded' },
+  },
 };

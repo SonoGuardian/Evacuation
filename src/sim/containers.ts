@@ -19,13 +19,19 @@ export interface Container {
   table: string;
   /** Building it stands in, or -1 outdoors. */
   buildingId: number;
-  state: 'closed' | 'searched';
+  /**
+   * 'partial' (TASK 13c): searched, but some contents were too heavy to take; `contents` then holds
+   * only what is left and it can be searched again.
+   */
+  state: 'closed' | 'partial' | 'searched';
   /** What it holds (kept after the search, as a record of what was found). */
   contents: Partial<Resources>;
   /** Holds intel (TASK 8d): reveals part of the map and tightens a hint when searched. */
   intel: boolean;
   /** A piece of gear (TASK 11c) that goes to the run armory on success, or null. */
   item: GearId | null;
+  /** Piles and caches (TASK 13c): extra gear beyond `item`. */
+  items?: GearId[];
 }
 
 /**

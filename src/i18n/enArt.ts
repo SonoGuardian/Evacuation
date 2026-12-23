@@ -40,6 +40,8 @@ export const enArt = {
       'container.shelf': ['Store shelf', 'Search it for supplies.'],
       'container.trunk': ['Car trunk', 'Search it from beside the car.'],
       'container.dumpster': ['Dumpster', 'Search it; rarely holds much.'],
+      'container.pile': ['Dropped loot', 'Left behind to save weight. Search it to pick it up again.'],
+      'container.cache': ['Fallen soldier\'s kit', 'Their spare magazines and gear. Search it to recover them.'],
       'badge.sleeping': ['Sleeping', 'Will not notice you unless you are loud or very close.'],
       'badge.wandering': ['Wandering', 'Moving around; notices soldiers nearby.'],
       'badge.chasing': ['Chasing', 'Has seen a soldier and is coming for them.'],

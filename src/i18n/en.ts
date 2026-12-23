@@ -87,6 +87,8 @@ export const en = {
     shelf: 'a shelf',
     trunk: 'a car trunk',
     dumpster: 'a dumpster',
+    pile: 'dropped loot',
+    cache: 'a fallen soldier\'s kit',
   } satisfies Record<ContainerKind, string>,
   fireMode: {
     caption: 'Fire',
@@ -135,6 +137,9 @@ export const en = {
     Looted: (name: string, container: string, what: string) => `${name} searched ${container}: ${what}`,
     IntelFound: (name: string) => `${name} found intel: area marked on the map`,
     Reinforcements: () => 'More of them are coming in from the edge of the area',
+    TooHeavy: (name: string, left: number) => `${name}: too heavy. ${left} ${left === 1 ? 'item' : 'items'} left behind`,
+    LoadChanged: (level: string) => `Squad load: ${level}`,
+    LootDropped: (name: string, kg: string) => `${name} dropped ${kg} kg of loot`,
   },
   autoPause: {
     banner: (reason: string) => `Auto-paused: ${reason}`,
@@ -151,6 +156,9 @@ export const en = {
       Looted: 'Container searched',
       IntelFound: 'Intel found',
       Reinforcements: 'Reinforcements arrive',
+      TooHeavy: 'Loot left behind (too heavy)',
+      LoadChanged: 'Squad load level changes',
+      LootDropped: 'Loot dropped',
     } satisfies Record<LogEventType, string>,
   },
   objective: {

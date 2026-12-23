@@ -9,7 +9,25 @@ import type { TilePos } from './types';
  * Every player action is a Command. Input code builds these and hands them to the
  * SimController; only the sim applies them. Future: UseAbility, Retreat.
  */
-export type Command = MoveToCommand | HoldPositionCommand | FocusFireCommand | SetFireModeCommand | SetGaitCommand | SetFormationCommand | UseMedkitCommand | SearchCommand | DevCommand;
+export type Command =
+  | MoveToCommand
+  | HoldPositionCommand
+  | FocusFireCommand
+  | SetFireModeCommand
+  | SetGaitCommand
+  | SetFormationCommand
+  | UseMedkitCommand
+  | SearchCommand
+  | DropLootCommand
+  | DevCommand;
+
+/** Leave part of the haul as a pile at the lead selected soldier's feet (TASK 13c, shelter runs). */
+export interface DropLootCommand {
+  type: 'DropLoot';
+  unitIds: number[];
+  resourceId: ResourceId;
+  amount: number;
+}
 
 /** A soldier searches a container (walks next to it first). Silent; interrupted by a hit or a new order. */
 export interface SearchCommand {

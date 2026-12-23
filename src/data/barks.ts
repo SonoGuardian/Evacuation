@@ -72,6 +72,9 @@ export const EVENT_BARKS: Record<GameEventType, readonly BarkKind[] | 'silent'> 
   Looted: 'silent',
   IntelFound: 'silent',
   Reinforcements: 'silent',
+  TooHeavy: 'silent',
+  LoadChanged: 'silent',
+  LootDropped: 'silent',
 };
 
 export const BARK_RULES = {

@@ -9,6 +9,8 @@ import { MEDKIT } from '../data/medkit';
 import type { MissionConfig } from '../data/missions';
 import type { ObjectiveType } from '../data/objectives';
 import { getRole } from '../data/roles';
+import { CARRY, type LoadLevel } from '../data/load';
+import { carryOf } from './load';
 import type { SoldierDef } from '../data/soldiers';
 import { baseStats, computeEffectiveStats } from './stats';
 import type { SoldierState } from './run/types';
@@ -104,6 +106,12 @@ export interface World {
   /** Set once when every zombie or every soldier is dead; the sim stops advancing. */
   outcome: MissionOutcome | null;
   missionId: string;
+  /** Shelter runs (TASK 13c): carry weight and encumbrance apply. Off = TASK 1-12 behaviour. */
+  carryWeight: boolean;
+  /** Fixed weight of the run pack brought along (medkits are counted from `medkits`). */
+  packKg: number;
+  /** Load level last reported (LoadChanged event). */
+  loadLevel: LoadLevel;
   nextId: number;
   rng: Rng;
 }
@@ -116,6 +124,8 @@ export interface MissionSetup {
   medkits?: number | null;
   /** Shelter run (TASK 13): containers also roll banked materials. */
   shelter?: boolean;
+  /** Shelter runs: weight of the pack (spare ammo, items) brought along, without medkits. */
+  packKg?: number;
 }
 
 export function createWorld(
@@ -165,6 +175,7 @@ export function createWorld(
       lastShotTick: null,
       look: soldier.look,
       stats,
+      carry: state ? carryOf(state, role.weaponId) : { capacityKg: CARRY.capacityKg[soldier.roleId], kitKg: CARRY.baseKitKg + CARRY.weaponKg[role.weaponId], gear: [] },
     };
   });
   const world: World = {
@@ -205,6 +216,9 @@ export function createWorld(
     visitedBuildings: [],
     outcome: null,
     missionId: mission.id,
+    carryWeight: setup.shelter ?? false,
+    packKg: setup.packKg ?? 0,
+    loadLevel: 'light',
     nextId: Math.max(0, ...units.map((u) => u.id)) + 1,
     rng,
   };
@@ -260,6 +274,8 @@ export function snapshot(world: World): string {
     visitedBuildings: world.visitedBuildings,
     containers: world.containers,
     stash: world.stash,
+    foundGear: world.foundGear,
+    loadLevel: world.loadLevel,
     explored: world.explored,
     reveals: world.reveals,
   });

@@ -95,7 +95,7 @@ export class App {
   start(mission: MissionConfig, seed: number, run?: { m: RunMission; store: RunStore; back: () => void }): void {
     this.stopMission();
     this.menuRoot.replaceChildren();
-    const setup = run ? { roster: run.m.roster, medkits: run.m.medkits } : {};
+    const setup = run ? { roster: run.m.roster, medkits: run.m.medkits, shelter: run.m.shelter, packKg: run.m.packKg } : {};
     applySquadTheme(run ? squadIdentity(run.store.run).colorId : loadSquadPrefs().squad.colorId);
     const controller = new SimController(createWorld(seed, mission, applyCallsigns(STARTING_SQUAD, loadSquadPrefs().callsigns), setup), SIM_CONFIG);
     const selection = new Selection();

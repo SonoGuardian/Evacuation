@@ -1,4 +1,5 @@
 import { isLogEvent } from '../data/events';
+import { LOAD_LEVELS } from '../data/load';
 import { t } from '../i18n/en';
 import type { GameEvent } from '../sim/events';
 import { resourceList } from './resourceText';
@@ -19,6 +20,12 @@ export function eventText(world: World, e: GameEvent): string {
       const c = e.containerId !== undefined ? world.containers[e.containerId] : undefined;
       return t.events.Looted(name, c ? t.containers[c.kind] : '', resourceList(c?.contents ?? {}));
     }
+    case 'TooHeavy':
+      return t.events.TooHeavy(name, Number(e.params?.left ?? 0));
+    case 'LoadChanged':
+      return t.events.LoadChanged(t.base.load.levels[LOAD_LEVELS[Number(e.params?.level ?? 0)] ?? 'light']);
+    case 'LootDropped':
+      return t.events.LootDropped(name, Number(e.params?.kg ?? 0).toFixed(1));
     default:
       return isLogEvent(e.type) ? t.events[e.type](name) : '';
   }

@@ -1,3 +1,4 @@
+import { CARRY } from '../src/data/load';
 import { baseStats } from '../src/sim/stats';
 import { emptyResources } from '../src/data/resources';
 import { createReport } from '../src/sim/report';
@@ -82,6 +83,7 @@ export function makeSoldier(id: number, pos: Vec2, over: Partial<Unit> = {}): Un
     lastShotTick: null,
     look: STARTING_SQUAD[0].look,
     stats: baseStats(over.roleId ?? 'assault'),
+    carry: { capacityKg: CARRY.capacityKg[role.id], kitKg: CARRY.baseKitKg + CARRY.weaponKg[role.weaponId], gear: [] },
     ...over,
   };
 }
@@ -144,6 +146,9 @@ export function testWorld(rows: string[], units: Unit[], zombies: Zombie[] = [],
     eventSeq: 0,
     outcome: null,
     missionId: 'test',
+    carryWeight: false,
+    packKg: 0,
+    loadLevel: 'light',
     nextId: 1000,
     rng: new Rng(seed),
   };

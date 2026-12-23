@@ -112,6 +112,30 @@ const dumpster: Drawer = (c, p) => {
   mark(c, p);
 };
 
+/** Dropped loot (TASK 13c): a tarp-wrapped bundle and a couple of boxes. */
+const pile: Drawer = (c, p) => {
+  const open = p.state === 'searched';
+  rrect(c, 5, 9, U - 10, U - 15, 3, open ? 0x2a2d26 : 0x4c5440);
+  rect(c, 8, 6, 8, 7, open ? 0x2b2a24 : 0x6b5a3e);
+  rect(c, U - 15, 13, 8, 6, open ? 0x26282a : 0x5b5f62);
+  if (open) return;
+  rim(c, p, 4, 5, U - 8, U - 10);
+  mark(c, p);
+};
+
+/** A fallen soldier's kit (TASK 13c): backpack with webbing straps. */
+const cache: Drawer = (c, p) => {
+  const open = p.state === 'searched';
+  const bag = open ? 0x262b24 : 0x47523d;
+  rrect(c, 7, 6, U - 14, U - 12, 4, bag);
+  rect(c, 7, U / 2 - 1, U - 14, 2, shade(bag, -0.4));
+  rect(c, 11, 6, 2, U - 12, shade(bag, -0.35));
+  rect(c, U - 13, 6, 2, U - 12, shade(bag, -0.35));
+  if (open) return;
+  rim(c, p, 6, 5, U - 12, U - 10);
+  mark(c, p);
+};
+
 export const CONTAINER_DRAWERS = {
   'container.crate': crate,
   'container.cabinet': cabinet,
@@ -120,5 +144,7 @@ export const CONTAINER_DRAWERS = {
   'container.shelf': shelf,
   'container.trunk': trunk,
   'container.dumpster': dumpster,
+  'container.pile': pile,
+  'container.cache': cache,
 } as const;
 

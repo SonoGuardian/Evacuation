@@ -11,6 +11,8 @@ const CONTAINER_PLURAL: Record<ContainerKind, string> = {
   shelf: 'shelves',
   trunk: 'car trunks',
   dumpster: 'dumpsters',
+  pile: 'dropped piles',
+  cache: 'fallen soldiers\' kits',
 };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

@@ -97,6 +97,8 @@ export const ART_KINDS = {
   'container.shelf': k('container', 1, CONTAINER_STATES, 'containers'),
   'container.trunk': k('container', 1, CONTAINER_STATES, 'containers'),
   'container.dumpster': k('container', 1, CONTAINER_STATES, 'containers'),
+  'container.pile': k('container', 1, CONTAINER_STATES, 'containers'),
+  'container.cache': k('container', 1, CONTAINER_STATES, 'containers'),
   'effect.muzzle': k('effect', 3),
   'effect.impact': k('effect', 2),
   'effect.stain': k('effect', 3),

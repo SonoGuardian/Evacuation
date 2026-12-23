@@ -25,7 +25,7 @@ const HEAL_BELOW = 0.5;
 
 export function playMission(m: RunMission): MissionResult {
   const ctl = new SimController(
-    createWorld(m.seed, m.mission, STARTING_SQUAD, { roster: m.roster, medkits: m.medkits }),
+    createWorld(m.seed, m.mission, STARTING_SQUAD, { roster: m.roster, medkits: m.medkits, shelter: m.shelter, packKg: m.packKg }),
     SIM_CONFIG,
   );
   const w = ctl.world;
