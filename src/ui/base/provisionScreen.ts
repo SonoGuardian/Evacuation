@@ -1,0 +1,178 @@
+import { WEAPONS, type WeaponId, getWeapon } from '../../data/weapons';
+import { ammoResource } from '../../data/resources';
+import { t } from '../../i18n/en';
+import { type ExpeditionPlan, autoFill, fromLastLoadout, squadOptions, startExpedition } from '../../sim/base/provision';
+import { candidateCount, squadSizeCap } from '../../sim/base/effects';
+import { soldierCapacity } from '../../sim/load';
+import type { BaseState } from '../../sim/base/types';
+import { weaponOf } from '../../sim/run/roster';
+import type { RunState, SoldierState } from '../../sim/run/types';
+import { uiButton } from '../components/button';
+import { card, chip, sectionTitle } from '../components/card';
+import { toast } from '../components/toast';
+import { el } from '../dom';
+import { loadSquadPrefs } from '../squadPrefs';
+import { provisionSummary } from '../viewmodels/provisionVM';
+import { loadBase, saveBase } from './baseStore';
+import { loadBar, openPlanGear } from './provisionGear';
+
+export interface ProvisionHost {
+  root: HTMLElement;
+  cancel: () => void;
+  /** The expedition started: the base is saved, play the run. */
+  started: (run: RunState) => void;
+  runSeed: () => string;
+  /** Dev preview: plan against this base, never save. */
+  preview?: BaseState;
+}
+
+/** Prepare expedition (TASK 13e/13g): Squad -> Loadout -> Review -> Start. */
+export function showProvision(host: ProvisionHost): void {
+  const base = host.preview ?? loadBase().base;
+  const prefs = loadSquadPrefs();
+  const seed = host.runSeed();
+  const options = squadOptions(base, seed, prefs.callsigns);
+  const drafting = candidateCount(base) > 0;
+  let chosen = drafting ? options.slice(0, Math.min(squadSizeCap(base), options.length)).map((s) => s.id) : options.map((s) => s.id);
+  let plan: ExpeditionPlan = autoFill(base, options.filter((s) => chosen.includes(s.id)));
+  let step = 0;
+
+  const render = () => {
+    const P = t.base.provision;
+    const root = el('div', 'main-menu shelter');
+    const box = el('div', 'menu-box shelter-box');
+    box.append(el('h1', '', P.title), stepper(step));
+    const s = provisionSummary(base, plan);
+    if (step === 0) squadStep(box);
+    if (step === 1) loadoutStep(box);
+    if (step === 2) reviewStep(box);
+    const summary = el('div', 'shelter-summary');
+    summary.append(el('strong', 'num', s.loadText), el('span', 'num', s.freeText), el('span', 'num', s.medkitsText), el('span', 'num', s.rationsText));
+    box.append(summary);
+    for (const e of s.errors) box.append(el('p', 'run-warning', e));
+    for (const w of s.warnings) box.append(el('p', 'shelter-warning', w));
+    const nav = el('div', 'ui-actions shelter-nav');
+    nav.append(uiButton({ label: step === 0 ? P.cancel : P.back, onPress: () => (step === 0 ? host.cancel() : go(step - 1)) }).el);
+    if (step < 2) nav.append(uiButton({ label: P.next, variant: 'primary', disabled: plan.soldiers.length === 0, onPress: () => go(step + 1) }).el);
+    else nav.append(uiButton({ label: P.start, variant: 'primary', disabled: !s.canStart, onPress: start }).el);
+    box.append(nav);
+    root.append(box);
+    host.root.replaceChildren(root);
+  };
+  const go = (n: number) => {
+    step = n;
+    render();
+    host.root.scrollTop = 0;
+  };
+  const setPlan = (p: ExpeditionPlan) => {
+    plan = p;
+    render();
+  };
+
+  function squadStep(box: HTMLElement): void {
+    const P = t.base.provision;
+    box.append(sectionTitle(P.squadTitle));
+    const cap = squadSizeCap(base);
+    if (!drafting) box.append(el('p', 'muted', P.starter));
+    else box.append(el('p', 'muted', P.pick(cap, chosen.length)));
+    const list = el('div', 'shelter-grid');
+    for (const s of options) {
+      const on = chosen.includes(s.id);
+      const c = card('shelter-option', on ? 'selected' : 'default');
+      c.append(el('strong', '', `${s.callsign} · ${t.roles[s.role].name}`), el('span', 'muted', s.name), chip(P.capacity(soldierCapacity(s)), 'weight'));
+      if (drafting) {
+        c.append(
+          uiButton({
+            label: on ? P.taken : P.take,
+            pressed: on,
+            description: s.name,
+            disabled: !on && chosen.length >= cap,
+            onPress: () => {
+              chosen = on ? chosen.filter((id) => id !== s.id) : [...chosen, s.id];
+              plan = autoFill(base, options.filter((o) => chosen.includes(o.id)));
+              render();
+            },
+          }).el,
+        );
+      }
+      list.append(c);
+    }
+    box.append(list);
+  }
+
+  function loadoutStep(box: HTMLElement): void {
+    const P = t.base.provision;
+    box.append(sectionTitle(P.loadoutTitle));
+    const tools = el('div', 'ui-actions');
+    tools.append(
+      uiButton({ label: P.autoFill, onPress: () => setPlan(autoFill(base, plan.soldiers)) }).el,
+      uiButton({
+        label: P.sameAsLast,
+        disabled: !base.lastLoadout,
+        onPress: () => {
+          const p = fromLastLoadout(base, plan.soldiers);
+          if (p) setPlan(p);
+          else toast(P.sameUnavailable);
+        },
+      }).el,
+    );
+    box.append(tools);
+    const sum = provisionSummary(base, plan);
+    plan.soldiers.forEach((s, i) => {
+      const row = sum.soldiers[i];
+      const c = card('shelter-option');
+      c.append(el('strong', '', `${s.callsign} · ${row.role}`), loadBar(row.kg, row.cap, row.level, row.levelLabel));
+      c.append(stepperRow(P.spareMags, plan.spareMags[i] ?? 0, 0, getWeapon(weaponOf(s)).spareMagazines, (v) => setPlan({ ...plan, spareMags: plan.spareMags.map((m, j) => (j === i ? v : m)) })));
+      const worn = [s.equipment.armor, ...s.equipment.utility].filter(Boolean).map((id) => t.soldier.items[id!][0]);
+      c.append(uiButton({ label: P.gear, state: worn.length > 0 ? worn.join(', ') : t.soldier.sheet.empty, onPress: () => openPlanGear(base, plan, i, setPlan) }).el);
+      box.append(c);
+    });
+    box.append(sectionTitle(P.packTitle));
+    const pack = card('shelter-option');
+    pack.append(stepperRow(P.medkits, plan.pack.medkit ?? 0, 0, base.stock.medkit, (v) => setPlan({ ...plan, pack: { ...plan.pack, medkit: v } })));
+    const classes = [...new Set(plan.soldiers.map((s: SoldierState) => weaponOf(s)))] as WeaponId[];
+    for (const w of (Object.keys(WEAPONS) as WeaponId[]).filter((x) => classes.includes(x))) {
+      const id = ammoResource(w);
+      pack.append(stepperRow(P.extraMags(t.soldier.items[w][0]), plan.pack[id] ?? 0, 0, base.stock[id], (v) => setPlan({ ...plan, pack: { ...plan.pack, [id]: v } })));
+    }
+    box.append(pack);
+  }
+
+  function reviewStep(box: HTMLElement): void {
+    const P = t.base.provision;
+    const s = provisionSummary(base, plan);
+    box.append(sectionTitle(P.reviewTitle));
+    for (const r of s.soldiers) box.append(el('p', '', `${r.name}: ${r.kg} / ${r.cap} kg, ${r.levelLabel}`));
+    box.append(sectionTitle(P.takes));
+    const list = el('ul', 'shelter-takes');
+    for (const x of s.takes) list.append(el('li', 'num', `${x.amount} ${t.resources[x.id].short}`));
+    box.append(list);
+  }
+
+  function start(): void {
+    const res = startExpedition(base, plan, seed, prefs.callsigns, prefs.squad);
+    if (!res || host.preview) return;
+    saveBase(res.base);
+    host.started(res.run);
+  }
+
+  render();
+}
+
+function stepper(step: number): HTMLElement {
+  const ol = el('ol', 'shelter-steps');
+  t.base.provision.steps.forEach((name, i) => ol.append(el('li', i === step ? 'is-current' : i < step ? 'is-done' : '', name)));
+  return ol;
+}
+
+/** Label with − value + (44 px targets). */
+function stepperRow(label: string, value: number, min: number, max: number, set: (v: number) => void): HTMLElement {
+  const row = el('div', 'shelter-stepper');
+  row.append(
+    el('span', '', label),
+    uiButton({ label: '−', description: label, disabled: value <= min, onPress: () => set(value - 1) }).el,
+    el('span', 'num shelter-stepper__value', String(value)),
+    uiButton({ label: '+', description: label, disabled: value >= max, onPress: () => set(value + 1) }).el,
+  );
+  return row;
+}

@@ -1,3 +1,5 @@
+import { runLoadFraction } from '../../sim/base/provision';
+import { loadLevel } from '../../sim/encumbrance';
 import { t } from '../../i18n/en';
 import { squadIdentity } from '../../sim/run/squadIdentity';
 import { roleColor } from '../../render/palette';
@@ -27,6 +29,7 @@ export function squadPanel(run: RunState, prev: RunState | null = null, extra?: 
   reserve.append(el('strong', '', t.run.squad.reserve));
   for (const r of shownResources(run)) reserve.append(chip(t.run.squad.resource(t.resources[r.id].short, run.pack.resources[r.id]), r.icon));
   for (const c of changes.reserve) reserve.append(el('span', 'run-change', c));
+  if (run.provisioned) reserve.append(chip(t.base.run.loadLevel(t.base.load.levels[loadLevel(runLoadFraction(run))]), 'weight'));
   panel.append(reserve);
   if (run.fallen.length > 0) {
     const fallen = el('div', 'run-fallen');

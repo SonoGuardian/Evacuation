@@ -42,7 +42,7 @@ export const enHelp = {
   },
   howTo: {
     title: 'How to play',
-    tabs: { basics: 'Basics', combat: 'Combat', stealth: 'Noise & stealth', exploring: 'Exploring', formations: 'Formations', run: 'Run' } satisfies Record<HelpTab, string>,
+    tabs: { basics: 'Basics', combat: 'Combat', stealth: 'Noise & stealth', exploring: 'Exploring', formations: 'Formations', run: 'Run', shelter: 'Shelter & weight' } satisfies Record<HelpTab, string>,
     showTouch: 'Show touch controls',
     showDesktop: 'Show mouse and keyboard',
     intro: {
@@ -52,6 +52,7 @@ export const enHelp = {
       exploring: 'The map is dark until your soldiers see it; what they have seen stays drawn, as it was when they last looked. Objectives are only roughly known: dashed circles mark where to look. Doors open when a soldier walks through them, and an opening door can be heard nearby.',
       formations: 'A formation decides where each selected soldier stands at the end of a move. The group arrives together.',
       run: 'A run is a route of missions, supply caches and camps to the evacuation point. Ammo and medkits come from a shared reserve. The dead stay dead. Finishing a mission with 2 shots or fewer pays x1.5.',
+      shelter: 'The shelter is your base between expeditions. You take supplies out of its stock and risk them: what a lost squad carried is gone. Scrap, parts, rations and intel are banked the moment a mission succeeds, even if the expedition fails later.',
     } satisfies Record<HelpTab, string>,
     extra: {
       basics: [] as string[],
@@ -65,6 +66,13 @@ export const enHelp = {
       ],
       formations: ['Free: spread around the target. Column: one behind another. Line: side by side. Wedge: an arrow, leader in front.'],
       run: ['Pick one node per layer. Risk (skulls) and reward are shown before you choose.', 'Camp: rest heals everyone a little, medkits heal one soldier a lot.', 'A failed mission (whole squad dead) ends the run.'],
+      shelter: [
+        'Everything has weight. Above 60% of the squad\'s capacity everyone moves slower and louder; at 100% nobody can pick up more. The Load chip at the top shows it, and its sheet lets you drop loot.',
+        'A search takes what fits and leaves the rest. Dropped loot and a fallen soldier\'s kit can be searched again.',
+        'Each expedition eats one ration per soldier. Without enough, some start weak.',
+        'Retreat from the run map brings everyone home with what they carry, but earns no Expansion Point. A won expedition earns one: spend it on module slots.',
+        'Storage has caps. What does not fit is lost, and the debrief says so.',
+      ],
     } satisfies Record<HelpTab, readonly string[]>,
   },
   controls: {

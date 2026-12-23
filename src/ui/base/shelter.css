@@ -1,0 +1,70 @@
+/* The shelter (TASK 13g): hub, provisioning, debrief, load chip/sheet. Dim and makeshift. */
+.shelter { background: radial-gradient(ellipse at top, #171a16 0%, #0a0c0d 70%); }
+.shelter-box { width: min(100%, 760px); gap: var(--s-3); }
+.shelter-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+.shelter-head h1 { margin: 0; }
+
+.shelter-stock { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); }
+.shelter-stock__item {
+  display: flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--border); border-radius: var(--r-2); background: var(--surface-1);
+}
+.shelter-stock__label { flex: 1; color: var(--text-secondary); font-size: var(--fs-small); }
+.shelter-stock__item.is-near-cap { border-color: var(--warning); }
+.shelter-stock__flag { color: var(--warning); font-weight: 700; }
+
+.shelter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+@media (min-width: 720px) { .shelter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.shelter-slot { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3); min-height: 120px; }
+.shelter-slot--core { border-style: dashed; }
+.shelter-slot--empty, .shelter-slot--locked { justify-content: space-between; }
+.shelter-slot__title { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.shelter-slot__effect { margin: 0; font-size: var(--fs-small); color: var(--text-secondary); }
+.shelter-slot__actions { display: flex; flex-direction: column; gap: var(--s-2); margin-top: auto; }
+.shelter-pips { display: inline-flex; gap: 3px; }
+.shelter-pips span { width: 10px; height: 10px; border: 1px solid var(--border-strong); border-radius: 2px; }
+.shelter-pips span.is-on { background: var(--accent); border-color: var(--accent); }
+.shelter-cost { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.shelter-tools { flex-wrap: wrap; }
+.shelter-tools .ui-btn { flex: 1 1 140px; }
+
+.shelter-sheet { display: flex; flex-direction: column; gap: var(--s-2); }
+.shelter-option { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3); }
+
+.shelter-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s-2); }
+.shelter-steps li { flex: 1; padding: var(--s-1) var(--s-2); border-bottom: 3px solid var(--border); color: var(--text-secondary); font-size: var(--fs-small); }
+.shelter-steps li.is-current { border-color: var(--accent); color: var(--text-primary); }
+.shelter-steps li.is-done { border-color: var(--success); }
+.shelter-summary {
+  position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); padding: var(--s-3);
+  border: 1px solid var(--border-strong); border-radius: var(--r-2); background: var(--surface-2);
+}
+.shelter-warning { margin: 0; color: #e6cd8e; }
+.shelter-nav { justify-content: space-between; }
+.shelter-stepper { display: flex; align-items: center; gap: var(--s-2); }
+.shelter-stepper > span:first-child { flex: 1; }
+.shelter-stepper .ui-btn { min-width: 48px; }
+.shelter-stepper__value { min-width: 2ch; text-align: center; }
+.shelter-takes { margin: 0; padding-left: var(--s-4); }
+
+.shelter-load { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--s-2); font-size: var(--fs-small); }
+.shelter-load__track { height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
+.shelter-load__fill { height: 100%; background: var(--success); }
+.shelter-load--normal .shelter-load__fill { background: var(--accent); }
+.shelter-load--heavy .shelter-load__fill { background: repeating-linear-gradient(45deg, var(--warning) 0 4px, #8a6f2e 4px 8px); }
+.shelter-load--overloaded .shelter-load__fill { background: repeating-linear-gradient(45deg, var(--danger) 0 4px, #7a3329 4px 8px); }
+.shelter-load__level { color: var(--text-secondary); }
+
+.shelter-debrief { display: flex; flex-direction: column; gap: var(--s-2); }
+.shelter-debrief p { margin: 0; }
+
+/* In-mission load chip (HUD) */
+.load-chip {
+  display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; padding: 0 var(--s-3);
+  border: 1px solid var(--border-strong); border-radius: var(--r-2); background: var(--overlay); color: var(--text-primary);
+  font: inherit; font-size: var(--fs-small); cursor: pointer; pointer-events: auto;
+}
+.load-chip--heavy { border-color: var(--warning); }
+.load-chip--overloaded { border-color: var(--danger); }
+.load-haul { display: flex; align-items: center; gap: var(--s-2); }
+.load-haul > span:first-child { flex: 1; }

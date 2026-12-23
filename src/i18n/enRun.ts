@@ -188,7 +188,7 @@ export const enRun = {
     title: 'Recent runs',
     empty: 'No finished runs yet.',
     line: (outcome: string, depth: number, layers: number) => `${outcome}, layer ${depth} of ${layers}`,
-    outcome: { won: 'Evacuated', lost: 'Lost', abandoned: 'Abandoned' } as Record<string, string>,
+    outcome: { won: 'Evacuated', lost: 'Lost', abandoned: 'Abandoned', retreated: 'Retreated' } as Record<string, string>,
   },
   dev: {
     addMedkits: 'Add 3 medkits',

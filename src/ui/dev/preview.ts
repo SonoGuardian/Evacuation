@@ -11,6 +11,9 @@ import { MISSION_FIXTURES, type MissionFixture } from './missionFixtures';
 import { missionEndScreen } from '../missionEnd/missionEndScreen';
 import { artBoard } from './artBoard';
 import { unitBoard } from './unitBoard';
+import { debriefFixture, shelterFixture } from './shelterFixtures';
+import { showShelter } from '../base/shelterHub';
+import { showProvision } from '../base/provisionScreen';
 
 /**
  * Dev preview route: `?screen=<name>&fixture=<name>` renders one screen with fixture data, no game.
@@ -54,7 +57,7 @@ export const PREVIEW_SCREENS: Record<string, Render> = {
     root.replaceChildren(
       createMainMenu(12345, {
         single: noop('single mission'),
-        newRun: noop('new run'),
+        shelter: noop('shelter'),
         continueRun: noop('continue run'),
         savedRun: RUN_FIXTURES.runMap(),
         discarded: false,
@@ -74,6 +77,19 @@ export const PREVIEW_SCREENS: Record<string, Render> = {
     root.replaceChildren(runMapScreen(run, null, dispatch, noop('menu')));
     const id = fixture === 'memorial' ? run.fallen[0]?.soldier.id : run.roster[0].id;
     if (id !== undefined) openRunSheet(run, (a) => dispatch(a), id, fixture === 'memorial');
+    return true;
+  },
+  /** Shelter hub (TASK 13g): `fixture=start` or `built`. Read-only. */
+  shelter: (root, fixture) => {
+    showShelter({ root, menu: noop('menu'), prepare: noop('prepare'), runActive: false, preview: shelterFixture(fixture) });
+    return true;
+  },
+  provision: (root, fixture) => {
+    showProvision({ root, cancel: noop('cancel'), started: noop('start'), runSeed: () => 'preview-run', preview: shelterFixture(fixture) });
+    return true;
+  },
+  debrief: (root, fixture) => {
+    root.replaceChildren(runEndScreen(debriefFixture(fixture), { newRun: noop('new run'), sameSeed: noop('same seed'), menu: noop('menu'), shelter: noop('shelter') }));
     return true;
   },
   runEnd: (root, fixture) => {

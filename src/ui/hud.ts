@@ -20,6 +20,7 @@ import { eventFocus, eventText } from './eventText';
 import { Hints } from './hints';
 import { IconButton, TrackerView } from './hudParts';
 import { objectiveTracker } from './objectiveText';
+import { LoadChipView } from './base/loadChip';
 import { loadUiSettings, vibrateCasualty } from './settings';
 import { openHelpMenu } from './sheets/helpMenu';
 import { openShortcuts } from './sheets/howToSheet';
@@ -54,6 +55,7 @@ export class Hud {
   private readonly pressure = el('div', 'hud-pressure');
   private readonly minimap: Minimap;
   private readonly inspect = new InspectCard();
+  private readonly load: LoadChipView;
   private endShown = false;
   /** "?" opens the keyboard shortcuts (desktop). */
   private readonly onKey = (e: KeyboardEvent) => {
@@ -76,7 +78,8 @@ export class Hud {
     this.devMenu = new DevMenu(controller, dev, view);
     const devOn = DEV_TOOLS.enabled && loadUiSettings().devTools;
     this.devMenu.toggle.classList.toggle('hidden', !devOn);
-    this.top.append(this.pauseBtn.root, this.speedBtn.root, this.tracker.root, this.devMenu.toggle, helpBtn.root);
+    this.load = new LoadChipView(controller, selection);
+    this.top.append(this.pauseBtn.root, this.speedBtn.root, this.tracker.root, this.load.root, this.devMenu.toggle, helpBtn.root);
 
     this.paused.setAttribute('role', 'status');
     this.paused.setAttribute('aria-live', 'polite');
@@ -137,6 +140,7 @@ export class Hud {
     const tr = objectiveTracker(c.world);
     this.tracker.set(tr.icon, tr.text, tr.progress);
     this.updatePaused();
+    this.load.update();
     this.log.update(c.world);
     this.updatePressure();
     this.squad.update();

@@ -1,4 +1,5 @@
 import { RUN } from '../../data/run';
+import { syncShelter } from '../base/shelterSync';
 import { migrateRun } from '../../sim/run/migrate';
 import { applyRunAction } from '../../sim/run/reducer';
 import type { RunAction, RunLogEntry, RunState } from '../../sim/run/types';
@@ -67,7 +68,8 @@ function archiveLog(run: RunState): void {
  */
 export class RunStore {
   constructor(private state: RunState) {
-    saveRun(state);
+    this.state = syncShelter(state);
+    saveRun(this.state);
   }
 
   get run(): RunState {
@@ -76,8 +78,9 @@ export class RunStore {
 
   dispatch(action: RunAction): RunState {
     const before = this.state;
-    const next = applyRunAction(before, action);
-    if (next === before) return before;
+    const reduced = applyRunAction(before, action);
+    if (reduced === before) return before;
+    const next = syncShelter(reduced);
     this.state = next;
     saveRun(next);
     const ended = (next.phase === 'won' || next.phase === 'lost') && before.phase !== 'won' && before.phase !== 'lost';

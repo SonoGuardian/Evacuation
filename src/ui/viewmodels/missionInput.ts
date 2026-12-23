@@ -1,3 +1,4 @@
+import type { Resources } from '../../data/resources';
 import type { ObjectiveType } from '../../data/objectives';
 import type { RoleId } from '../../data/roles';
 import type { WeaponId } from '../../data/weapons';
@@ -21,6 +22,8 @@ export interface MissionEndInput {
   soldiers: SoldierInfo[];
   report: PublicReport;
   map: MapInfo | null;
+  /** Shelter runs (13g): haul weight carried out / left behind and banked materials. */
+  haul?: { carriedKg: number; leftKg: number; banked: Partial<Resources> };
   /** Run mode: the run before and after this mission's result is applied (pure reducer preview). */
   run: { before: RunState; after: RunState } | null;
 }

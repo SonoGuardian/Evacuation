@@ -6,7 +6,6 @@ import { STARTING_SQUAD } from './data/soldiers';
 import { applyCallsigns } from './sim/run/rename';
 import { loadSquadPrefs } from './ui/squadPrefs';
 import { applySquadTheme } from './ui/squadTheme';
-import { openSquadSetup } from './ui/sheets/squadSetup';
 import { squadIdentity } from './sim/run/squadIdentity';
 import { DevState } from './input/devState';
 import { ViewRequests } from './input/viewRequests';
@@ -19,6 +18,8 @@ import { SimController } from './sim/controller';
 import { createWorld } from './sim/world';
 import { Hud } from './ui/hud';
 import { createMainMenu } from './ui/mainMenu';
+import { showShelter } from './ui/base/shelterHub';
+import { showProvision } from './ui/base/provisionScreen';
 import { RunFlow, type RunFlowHost } from './ui/run/runFlow';
 import { type RunStore, loadRun } from './ui/run/runStore';
 import type { RunMission } from './sim/run/missionSetup';
@@ -84,7 +85,7 @@ export class App {
     this.menuRoot.replaceChildren(
       createMainMenu(urlSeed() ?? randomSeed(), {
         single: (m, seed) => this.start(m, seed),
-        newRun: (seedText) => openSquadSetup({ mode: 'newRun', onStart: () => RunFlow.start(host, seedText || String(randomSeed())).show() }),
+        shelter: () => this.showShelter(),
         continueRun: saved.run ? () => new RunFlow(host, saved.run as RunState).show() : null,
         savedRun: saved.run,
         discarded: !saved.run && saved.discarded,
@@ -127,7 +128,25 @@ export class App {
       playMission: (m, store, back) => this.start(m.mission, m.seed, { m, store, back }),
       showMenu: () => this.showMenu(),
       newRunSeed: () => String(randomSeed()),
+      showShelter: () => this.showShelter(),
     };
+  }
+
+  /** The shelter hub (TASK 13g); Prepare expedition leads to provisioning and then the run. */
+  showShelter(): void {
+    this.stopMission();
+    showShelter({
+      root: this.menuRoot,
+      menu: () => this.showMenu(),
+      runActive: loadRun().run !== null,
+      prepare: () =>
+        showProvision({
+          root: this.menuRoot,
+          cancel: () => this.showShelter(),
+          runSeed: () => String(randomSeed()),
+          started: (run) => new RunFlow(this.runHost(), run).show(),
+        }),
+    });
   }
 
   private stopMission(): void {

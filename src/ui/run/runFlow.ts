@@ -16,6 +16,8 @@ export interface RunFlowHost {
   playMission: (m: RunMission, store: RunStore, back: () => void) => void;
   showMenu: () => void;
   newRunSeed: () => string;
+  /** The shelter hub (TASK 13g). */
+  showShelter?: () => void;
 }
 
 /** Shows the screen for the run's phase and starts missions. Only dispatches actions. */
@@ -67,6 +69,7 @@ export class RunFlow {
             newRun: () => RunFlow.start(this.host, this.host.newRunSeed()).show(),
             sameSeed: () => RunFlow.start(this.host, run.seed).show(),
             menu: this.host.showMenu,
+            shelter: this.host.showShelter,
           }),
         );
         break;

@@ -1,3 +1,4 @@
+import type { ResourceId } from '../data/resources';
 import { SEARCH } from '../data/containers';
 import { t } from '../i18n/en';
 import { nextFireMode } from '../data/fireModes';
@@ -178,4 +179,9 @@ export function orderHeal(controller: SimController, selection: Selection): bool
 
 export function selectAll(controller: SimController, selection: Selection): void {
   selection.set(controller.world.units.filter(isAlive).map((u) => u.id));
+}
+
+/** Drop part of the haul at the first selected soldier's feet (TASK 13c); works with nobody selected too. */
+export function orderDropLoot(controller: SimController, selection: Selection, resourceId: ResourceId, amount: number): void {
+  controller.issue({ type: 'DropLoot', unitIds: [...selection.list], resourceId, amount });
 }

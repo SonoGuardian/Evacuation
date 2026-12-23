@@ -13,6 +13,7 @@ const TAB_ICONS: Record<HelpTab, IconName[]> = {
   exploring: ['map', 'door', 'search', 'case'],
   formations: ['formationFree', 'formationColumn', 'formationLine', 'formationWedge'],
   run: ['target', 'cache', 'camp', 'flag'],
+  shelter: ['shelter', 'weight', 'scrap', 'rations'],
 };
 
 /** Touch or mouse? Decided by the primary pointer. */

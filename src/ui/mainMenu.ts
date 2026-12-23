@@ -12,8 +12,8 @@ import { runHistory } from './viewmodels/runVM';
 
 export interface MenuActions {
   single: (mission: MissionConfig, seed: number) => void;
-  /** Start a run with the seed field's text (empty = random). */
-  newRun: (seedText: string) => void;
+  /** The shelter hub (TASK 13g), the entry to expeditions. */
+  shelter: () => void;
   continueRun: (() => void) | null;
   savedRun: RunState | null;
   /** A saved run could not be loaded and was dropped. */
@@ -60,7 +60,7 @@ export function createMainMenu(initialSeed: number, actions: MenuActions): HTMLE
   if (actions.continueRun && saved) {
     box.append(big(t.run.menu.continueRun, M.continueHint(saved.position.layer + 1, saved.map.length, saved.roster.length, saved.pack.resources.medkit), actions.continueRun, true));
   }
-  box.append(big(t.run.menu.newRun, t.run.menu.newRunHint, () => actions.newRun(input.value.trim()), !saved));
+  box.append(big(t.base.menu.shelter, t.base.menu.shelterHint, actions.shelter, !saved));
 
   box.append(sectionTitle(t.run.menu.singleMission));
   const list = el('div', 'menu-missions');

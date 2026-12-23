@@ -1057,3 +1057,16 @@ Summary of the main choices (details per step below):
 - Run log: `provisioning` (first entry), `banking` per mission, `retreat`, `settlement`, and the mission
   entries gain `haulPeakKg`, `lootRefusedKg` (counted once per container, when it is first left
   partial) and `encumbrance` time shares.
+
+### 13g: UI
+- Main menu: "The shelter" replaces "New run". `?run=<seed>` still starts a plain run without a base
+  (old flow, for testing), and Single mission is unchanged.
+- The squad name/colour setup no longer opens on the way into an expedition; it stays in
+  Settings → Squad (the provisioning screen already has three steps).
+- Shelter actions are applied and saved at once; there is no undo besides Demolish.
+- The run store keeps the shelter in sync (bank after a successful mission, settle when the run ends),
+  so the debrief always shows a settled run, also after a page reload.
+- Load chip sits in the HUD top bar, only in shelter runs. Drop buttons issue `DropLoot` through the
+  normal command path, so while paused the drop happens on resume like any order.
+- Preview routes: `?screen=shelter&fixture=start|built`, `?screen=provision&fixture=...`,
+  `?screen=debrief&fixture=won|lost|retreated`.

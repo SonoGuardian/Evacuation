@@ -1,3 +1,4 @@
+import { resourceList } from '../resourceText';
 import { t } from '../../i18n/en';
 import { disclosure } from '../components/card';
 import { uiButton } from '../components/button';
@@ -55,6 +56,21 @@ export function missionEndScreen(input: MissionEndInput, actions: MissionEndActi
   );
   if (vm.tone !== 'failed' && ins) right.append(ins);
   if (vm.rewards) right.append(rewards(vm.rewards, prefersReducedMotion()));
+  if (input.haul) {
+    const h = input.haul;
+    const box = document.createElement('section');
+    box.className = 'shelter-debrief';
+    const line = document.createElement('p');
+    line.textContent = t.base.missionEnd.haul(h.carriedKg, h.leftKg);
+    box.append(line);
+    const banked = resourceList(h.banked);
+    if (banked) {
+      const b = document.createElement('p');
+      b.textContent = `${t.base.missionEnd.banked}: ${banked}`;
+      box.append(b);
+    }
+    right.append(box);
+  }
   page.append(left, right);
 
   const footer = document.createElement('footer');

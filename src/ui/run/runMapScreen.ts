@@ -70,6 +70,16 @@ export function runMapScreen(run: RunState, prev: RunState | null, dispatch: Run
         }),
     }).el,
   );
+  if (run.provisioned && run.phase === 'map') {
+    const R = t.base.run;
+    tools.append(
+      uiButton({
+        label: R.retreat,
+        icon: 'shelter',
+        onPress: () => confirmDialog({ title: R.retreatTitle, message: R.retreatMessage, confirmLabel: R.retreatConfirm, cancelLabel: R.retreatCancel, onConfirm: () => dispatch({ type: 'Retreat' }) }),
+      }).el,
+    );
+  }
   if (DEV_TOOLS.enabled) {
     const dev = el('div', 'run-dev');
     dev.append(

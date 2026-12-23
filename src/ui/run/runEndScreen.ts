@@ -10,11 +10,14 @@ import { journey, resourceCurves, runEndVM } from '../viewmodels/runVM';
 import { curvesChart } from './curvesChart';
 import { copyText, loadRunLogs } from './runStore';
 import { table } from './phaseScreens';
+import { debriefSection } from '../base/debrief';
 
 export interface RunEndActions {
   newRun: () => void;
   sameSeed: () => void;
   menu: () => void;
+  /** Shelter runs (13g): back to the shelter hub after the debrief. */
+  shelter?: () => void;
 }
 
 /** Run end: headline + summary, journey, resource curves, survivors and the fallen, totals, actions. */
@@ -29,6 +32,7 @@ export function runEndScreen(run: RunState, actions: RunEndActions): HTMLElement
   h.append(icon(vm.won ? 'flag' : 'kia'), document.createTextNode(vm.headline));
   head.append(h, el('p', '', vm.summary));
   main.append(head);
+  if (run.settlement) main.append(debriefSection(run.settlement));
 
   main.append(sectionTitle(E.journey));
   const strip = el('ol', 'run-journey');
@@ -83,12 +87,15 @@ export function runEndScreen(run: RunState, actions: RunEndActions): HTMLElement
 
   const footer = el('div', 'run-footer');
   const secondary = el('div', 'run-footer__secondary');
+  const home = run.provisioned && actions.shelter;
+  if (!home) secondary.append(uiButton({ label: E.sameSeed, onPress: actions.sameSeed }).el);
   secondary.append(
-    uiButton({ label: E.sameSeed, onPress: actions.sameSeed }).el,
     uiButton({ label: E.copySeed, icon: 'copy', onPress: () => void copyText(run.seed, footer).then((ok) => toast(ok ? t.report.actions.copied : t.report.actions.copyFailed)) }).el,
     uiButton({ label: t.run.end.menu, onPress: actions.menu }).el,
   );
-  const primary = uiButton({ label: t.run.end.newRun, variant: 'primary', onPress: actions.newRun });
+  const primary = home
+    ? uiButton({ label: t.base.debrief.back, icon: 'shelter', variant: 'primary', onPress: actions.shelter! })
+    : uiButton({ label: t.run.end.newRun, variant: 'primary', onPress: actions.newRun });
   footer.append(secondary, primary.el);
   column.append(main, footer);
   root.append(column);
