@@ -18,7 +18,7 @@ import { costRow, pips } from './shelterParts';
 import { openStorage } from './storageScreen';
 import { topBar } from '../components/topBar';
 import { setPendingPick } from '../gear/prepGear';
-import type { ItemId } from '../../data/items';
+import { GEAR_IDS, type ItemId } from '../../data/items';
 import { openArmory, openBarracks, openBuild, openModule, openRecords, openWorkshop } from './shelterSheets';
 
 export interface ShelterHost {
@@ -140,7 +140,9 @@ function slotCard(base: BaseState, c: SlotCard, dispatch: ShelterDispatch): HTML
   return box;
 }
 
-/** Dev tools on the hub (TASK 13h): stock, EP and a full reset. Saved straight away. */
+let devItem = 0;
+
+/** Dev tools on the hub (TASK 13h, 15g): stock, EP, add an item, full reset. Saved straight away. */
 function devRow(base: BaseState, render: () => void): HTMLElement {
   const D = t.base.dev;
   const apply = (a: DevBaseAction) => {
@@ -152,6 +154,11 @@ function devRow(base: BaseState, render: () => void): HTMLElement {
     uiButton({ label: D.fillStock, onPress: () => apply({ type: 'DevSetStock', fill: 'full' }) }).el,
     uiButton({ label: D.emptyStock, onPress: () => apply({ type: 'DevSetStock', fill: 'empty' }) }).el,
     uiButton({ label: D.addEp, onPress: () => apply({ type: 'DevAddEp', amount: 1 }) }).el,
+    uiButton({
+      label: D.addItem,
+      state: t.soldier.items[GEAR_IDS[devItem % GEAR_IDS.length]][0],
+      onPress: () => apply({ type: 'DevAddItem', item: GEAR_IDS[devItem++ % GEAR_IDS.length] }),
+    }).el,
     uiButton({
       label: D.reset,
       onPress: () => confirmDialog({ title: D.resetTitle, message: D.resetMessage, confirmLabel: D.reset, cancelLabel: D.cancel, onConfirm: () => (resetBase(), render()) }),

@@ -117,6 +117,36 @@ needed: `?screen=<name>&fixture=<name>`, for example `?screen=missionEnd&fixture
 | `runMap`, `briefing`, `result`, `camp`, `cache` | the screen's own name |
 | `runEnd` | `won` (default), `lost` |
 | `sheet` | `veteran` (rank 3, gear, armory), `memorial`, or none |
+| `storage` | `fresh`, `mid`, `full`, `nearcap` |
+| `gear` | `light`, `heavy`, `overloaded`, `empty` (the Gear screen in Prepare, presets work in memory) |
+
+## Storage, Gear and Briefing (TASK 15)
+
+**Flow.** Shelter -> Prepare expedition (Squad, Loadout) -> run map -> node sheet -> Briefing ->
+Deploy -> mission. A stepper at the top shows where you are. Every non-mission screen of the
+shelter has the same top bar: title, EP, Settings and the stock strip (tap a resource for Storage).
+
+**Storage** (hub button, the Storage room, or any stock chip): one grid per resource, one cell per
+stack; the number of cells shows the cap, so an upgrade adds cells. Filters, sort, near-cap
+warnings, "Needed for" tags and Pin (pinned resources lead the stock strip). Gear has its own
+section.
+
+**Gear screen** (Prepare: a soldier's Gear button; Briefing: a squad card or Redistribute; the
+character sheet shows the same doll look-only):
+- Tap an item to pick it, then tap where it should go. Valid places light up, invalid ones show the
+  reason. Double tap moves it to the best place for the current soldier. Drag with the mouse or a
+  finger also works. Hold (or press `i`) for details. Esc cancels.
+- Keyboard: arrows move inside a grid, Enter picks and places, Esc cancels.
+- Tools: Auto-fill, Same as last run, Clear soldier, Undo / Redo (20 steps), presets A B C (save,
+  apply with what the stock covers, rename). Overload cannot be created.
+- Prepare keeps the old steppers under "Quick mode".
+
+**Readiness** (Prepare and Briefing): errors block Deploy / Start, warnings and notes do not. Fix
+buttons jump to the right place.
+
+**Adding things:** a doll slot is one entry in `src/data/equipmentSlots.ts`; an item's icon, tier
+and category in `src/data/itemDisplay.ts` (a test fails if one is missing); stack sizes for Storage
+in the same file; icons in `src/ui/theme/icons.ts`; readiness thresholds in `src/data/briefing.ts`.
 
 ## Run mode
 

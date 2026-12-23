@@ -1259,3 +1259,18 @@ Summary of the main choices (details per step below):
 - `Fix` goes to the Gear screen (load, ammo, medkits), the Squad step (no Medic) or back to the shelter (upgrades, storage). The TASK 13 plan errors that readiness does not cover (stock, items, spare cap) stay as lines on Prepare.
 - QoL done, in order: (1) one top bar (title, EP, Settings, stock strip that opens Storage) on the shelter hub, the cross-section view, Prepare and the screens of a shelter expedition (base stock is look-only there; classic runs from the main menu have no base, so no bar); (2) tap-and-hold shows the title of any chip, badge or stock item on touch; (3) last Storage filter and sort, Gear pack tab and character sheet tab are kept in UI settings; (4) Gear has Prev / Next buttons next to the soldier buttons, plus swipe; (6) inventory vibration hooks (`invFeedback`, setting "Inventory vibration", no audio).
 - Not done: QoL 5 (mission end shortcuts). The run Continue already leads to the rewards screen and then the map, and changing that order would touch run flow; the squad and gear are one tap away from the squad strip on the next screen.
+
+### 15g
+- Fixtures: `?screen=briefing`, `?screen=storage&fixture=fresh|mid|full|nearcap`, `?screen=gear&fixture=light|heavy|overloaded|empty`. They use an in-memory base, so a saved shelter is never touched.
+- Dev tools: the shelter dev row gained "Add item" (cycles through every gear item, one per press; "Fill stock to caps" already existed). The Gear screen in Prepare has "Set load to 50/80/95/110%", which sets the squad pack medkits to reach that share of capacity (dev only: it ignores the stock).
+- Summary of TASK 15 choices: single-cell items, no shapes or "Tetris" (the weight bar is the real limit); Storage cells are a readable view over the TASK 13 caps; presets are the only new saved data (base v2); readiness rules and thresholds are data in `src/data/briefing.ts`; squad setup (formation, gait, fire mode, gear moves, renames) moved from the run map to the Briefing.
+
+#### Manual checklist (TASK 15)
+1. Run map at 360 x 640: no squad panel, only the compact strip; choose a node -> sheet -> Go to briefing -> Deploy works; Back keeps the draft.
+2. Briefing: change formation and fire mode, rename a callsign, move a magazine and a medkit in Gear; readiness updates; Deploy applies everything once.
+3. Storage: sections, filters, near-cap chips, "Needed for" tags; upgrading Storage adds cells; tapping a stock chip opens Storage on that resource.
+4. Gear: pick an item in Base storage by tap and place it on a doll slot; drag with the mouse; hold on touch for details; an invalid place shows the reason.
+5. Overload cannot be created; Heavy shows speed and noise numbers; stat deltas show text and arrows; Undo / Redo; presets save and apply with partial stock.
+6. Prepare uses the Gear screen; Quick mode still works; briefing redistribution matches the Prepare loadout.
+7. Keyboard: arrows in grids, Enter picks and places, Esc cancels; screen reader labels read item, count and weight.
+8. Reload mid-briefing (draft kept per node) and mid-Prepare (a new plan is made, as before TASK 15).

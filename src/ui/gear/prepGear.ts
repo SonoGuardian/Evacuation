@@ -6,6 +6,8 @@ import { type InvModel } from '../inventory/model';
 import { planModel, planOf } from '../inventory/planModel';
 import { openGear } from './gearScreen';
 import type { ItemId } from '../../data/items';
+import { DEV_TOOLS } from '../../data/dev';
+import { getResource } from '../../data/resources';
 
 let pending: ItemId | null = null;
 
@@ -49,6 +51,19 @@ export function openPrepGear(host: PrepGearHost, index: number, pickItem?: ItemI
       const p = fromLastLoadout(host.base(), planOf(m).soldiers);
       return p ? model(p) : null;
     },
+    dev: DEV_TOOLS.enabled
+      ? DEV_TOOLS.loadFractions.map((f) => ({
+          label: t.dev.setLoad(Math.round(f * 100)),
+          run: (m: InvModel) => {
+            const plan = planOf(m);
+            const load = m.load();
+            const w = getResource('medkit').weightKg;
+            const others = load.kg - (plan.pack.medkit ?? 0) * w;
+            const n = Math.max(0, Math.round((f * load.cap - others) / w));
+            return model({ ...plan, pack: { ...plan.pack, medkit: n } });
+          },
+        }))
+      : undefined,
     presets: {
       list: () => host.base().loadoutPresets,
       save: (id, m) => host.setBase(savePreset(host.base(), id, planOf(m))),

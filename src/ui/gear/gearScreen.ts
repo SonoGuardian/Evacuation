@@ -4,7 +4,7 @@ import { uiButton } from '../components/button';
 import { openSheet } from '../components/sheet';
 import { toast } from '../components/toast';
 import { el } from '../dom';
-import { recall, remember } from '../settings';
+import { loadUiSettings, recall, remember } from '../settings';
 import { loadBar } from '../base/provisionGear';
 import { type CellVM, entryName, withPick } from '../inventory/cellView';
 import { itemDetail } from '../inventory/itemDetail';
@@ -34,6 +34,8 @@ export interface GearOptions {
   presets?: PresetHooks;
   /** Open with this armory item picked (Storage "Equip…"). */
   pickItem?: ItemId;
+  /** Dev buttons (TASK 15g), e.g. "Set load to 80%". Each returns the new model. */
+  dev?: { label: string; run: (m: InvModel) => InvModel }[];
 }
 
 
@@ -159,6 +161,14 @@ export function openGear(o: GearOptions): void {
     const parts: HTMLElement[] = [switcher(), main];
     if (o.readOnly) parts.push(el('p', 'muted', t.inv.gear.readOnly));
     else parts.push(tools(m), ...(o.presets ? [presetsPanel(o.presets, m, (next) => session.replace(next))] : []));
+    if (o.dev?.length && !o.readOnly && loadUiSettings().devTools) {
+      const dev = el('details', 'shelter-dev');
+      dev.append(el('summary', '', t.dev.open));
+      const row = el('div', 'run-dev');
+      for (const d of o.dev) row.append(uiButton({ label: d.label, onPress: () => session.replace(d.run(session.model())) }).el);
+      dev.append(row);
+      parts.push(dev);
+    }
     parts.push(uiButton({ label: t.inv.gear.done, variant: 'primary', onPress: () => sheet.close() }).el);
     body.replaceChildren(...parts);
     sheet.body.scrollTop = scroll;

@@ -61,6 +61,7 @@ export const enBase = {
   },
   dev: {
     fillStock: 'Fill stock to caps',
+    addItem: 'Add item',
     emptyStock: 'Empty stock',
     addEp: 'Add 1 EP',
     reset: 'Reset base',
