@@ -1122,3 +1122,22 @@ Summary of the main choices (details per step below):
   build or upgrade anything before the first expedition (the cheapest build, Pantry, needs scrap 5).
   Test: `tests/modules.test.ts` "a new shelter cannot afford any build or upgrade". Bot after the change:
   the first build is still affordable after every first run (one mission banks ~10 scrap).
+
+## TASK 14
+
+### 14a: layout and view-model
+- Grid 3 x 3 as in the spec: row 0 Command post, Storage, slot 0; rows 1-2 slots 1-6. Slot cell
+  `slotIndex` i is BaseState slot `i + 1`. Initial slots 0-2 are c2, c3, c4; digging out adds c5, c6,
+  c7, c8, so locked rubble sits at the bottom right. The elevator shaft links the left column (c0-c3-c6);
+  each row has corridors. `validateLayout` checks the unlock order grows one connected region.
+- View context (UI memory, not base state): `newlyBuilt` module ids and `draftSeenAt` (runsStarted when
+  the draft was last opened). Kept in the shelter view prefs (14b).
+- Fill stages: Storage by total weight of all stock vs caps; Pantry rations; Command post ammo mags;
+  Infirmary medkits; Barracks squad size out of 5 bunks. Amounts above a cap count as the cap.
+- Badges are ordered newlyBuilt, storageNearCap, upgradeAffordable, craftAvailable, draftReady,
+  needsPlacement, and cut to 2. Near cap uses the hub strip's 80% rule. `craftAvailable` counts Workshop
+  recipes only (not the Infirmary medkit recipe).
+- Note: the starting rations (12 of 15) already trip "near cap" on a fresh base; that's true and kept.
+- Surface: time of day and weather from `deriveSeed(seed, 'shelter-fx', 'surface', runsStarted)`, so it
+  changes between expeditions; weather is clear half of the time. Figures: squad size (4 without
+  Barracks L2), one per room activity in shuffled rooms, the rest walk the corridors.
