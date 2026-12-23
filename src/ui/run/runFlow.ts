@@ -8,6 +8,7 @@ import { campScreen, cacheScreen, resultScreen } from './phaseScreens';
 import { runEndScreen } from './runEndScreen';
 import { runMapScreen } from './runMapScreen';
 import { RunStore } from './runStore';
+import { type BriefingHooks, briefingScreen } from '../briefing/briefingScreen';
 
 export interface RunFlowHost {
   /** Where run screens are drawn (full-screen DOM layer). */
@@ -18,6 +19,8 @@ export interface RunFlowHost {
   newRunSeed: () => string;
   /** The shelter hub (TASK 13g). */
   showShelter?: () => void;
+  /** Gear screen and readiness for the Briefing (TASK 15e/15f). */
+  briefing?: BriefingHooks;
   /** Shelter return animation before the debrief (TASK 14e); calls `done` when finished or skipped. */
   playReturn?: (run: RunState, done: () => void) => void;
 }
@@ -54,8 +57,10 @@ export class RunFlow {
     root.scrollTop = 0;
     switch (run.phase) {
       case 'map':
-      case 'briefing':
         root.replaceChildren(runMapScreen(run, prev, dispatch, this.host.showMenu));
+        break;
+      case 'briefing':
+        root.replaceChildren(briefingScreen(run, dispatch, this.host.briefing));
         break;
       case 'result':
         root.replaceChildren(resultScreen(run, prev, dispatch));

@@ -202,3 +202,25 @@ button.run-node:focus-visible { outline: 2px solid var(--accent-strong); outline
 /* TASK 12e: squad colour and name in the run squad panel. */
 .run-squad > .ui-section-title { border-bottom: 2px solid var(--squad); padding-bottom: var(--s-1); }
 .run-squad-name { color: var(--squad); font-weight: 600; }
+
+/* Compact squad strip (TASK 15b): the run map's only squad UI, all widths. */
+.squad-strip {
+  display: flex; align-items: center; gap: var(--s-2); flex-wrap: nowrap; overflow: hidden;
+  min-height: 52px;
+  padding: var(--s-2) calc(var(--s-3) + var(--safe-right)) calc(var(--s-2) + var(--safe-bottom)) calc(var(--s-3) + var(--safe-left));
+  border: 0; border-top: 1px solid var(--border); background: var(--surface-2); color: var(--text-primary);
+  font: 500 var(--fs-small) var(--font); text-align: left; cursor: pointer;
+}
+.squad-strip__soldier { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
+.squad-strip__pips { display: flex; gap: 1px; }
+.squad-strip__pips i { width: 5px; height: 4px; border: 1px solid var(--text-secondary); }
+.squad-strip__pips i.is-on { background: var(--text-primary); border-color: var(--text-primary); }
+.squad-strip__soldier.is-wounded .squad-strip__pips i.is-on { background: var(--danger, #c46a5a); border-color: var(--danger, #c46a5a); }
+.squad-strip__wound { position: absolute; top: -4px; right: -8px; width: 12px; height: 12px; color: var(--danger, #c46a5a); }
+.squad-strip__chip { display: inline-flex; align-items: center; gap: var(--s-1); white-space: nowrap; }
+.squad-strip__chips { display: inline-flex; align-items: center; gap: var(--s-2); margin-left: auto; }
+.squad-strip__level { color: var(--text-secondary); }
+.squad-strip__chev { transform: rotate(-90deg); flex: none; }
+@media (max-width: 420px) { .squad-strip__level { display: none; } }
+/* The HUD hides squad badges on small screens; the strip and briefing always need them. */
+.squad-strip .squad-badge, .brief-soldier .squad-badge { display: inline-flex; }

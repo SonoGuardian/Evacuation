@@ -3,7 +3,8 @@ import type { RunNode } from '../../sim/run/types';
 import { chip, riskRow } from '../components/card';
 import { el } from '../dom';
 import { icon } from '../theme/icons';
-import { areaLabel, NODE_ICONS } from '../viewmodels/runVM';
+import { NODE_ICONS } from '../viewmodels/runVM';
+import { nodeInfo } from '../viewmodels/nodeVM';
 import { REWARD_ICONS, rewardText } from './rewardText';
 
 export type NodeState = 'open' | 'chosen' | 'past' | 'locked';
@@ -23,9 +24,14 @@ export function nodeCard(node: RunNode, state: NodeState, onOpen?: () => void): 
   if (node.risk > 0) head.append(riskRow(node.risk, t.run.ui.riskLabel(node.risk)));
   card.append(head);
   if (node.mission) {
-    card.append(el('span', 'run-node-line', t.run.objectives[node.mission.objective]));
-    const area = areaLabel(node);
-    card.append(el('span', 'run-node-line muted', `${area ? `${area} · ` : ''}${t.run.map.zombies(...node.mission.zombieBand)}`));
+    // TASK 15b: what matters for the choice: objective, size and length, hostiles, loot band.
+    const n = nodeInfo(node, state === 'open');
+    const obj = el('span', 'run-node-line');
+    if (n.objectiveIcon) obj.append(icon(n.objectiveIcon));
+    obj.append(document.createTextNode(n.objective ?? ''));
+    card.append(obj);
+    card.append(el('span', 'run-node-line muted', [n.area, n.lengthText, n.hostiles].filter(Boolean).join(' · ')));
+    if (n.loot) card.append(el('span', 'run-node-line muted', `${t.flow.node.loot}: ${n.loot}`));
   } else {
     card.append(el('span', 'run-node-line muted', node.kind === 'camp' ? t.run.map.campText : t.run.map.cacheText));
   }

@@ -1,11 +1,11 @@
 import { DEV_TOOLS } from '../../data/dev';
 import { t } from '../../i18n/en';
-import { currentNode } from '../../sim/run/reducer';
 import type { RunState } from '../../sim/run/types';
 import { uiButton } from '../components/button';
 import { confirmDialog } from '../components/confirmDialog';
 import { el } from '../dom';
-import { briefingSheet, type RunDispatch } from './briefingSheet';
+import { nodeSheet, type RunDispatch } from './nodeSheet';
+import { flowStepper } from '../components/flowStepper';
 import { nodeCard, type NodeState } from './nodeCard';
 import { runLayout } from './runLayout';
 import { loadUiSettings } from '../settings';
@@ -14,11 +14,11 @@ import { Hints } from '../hints';
 /**
  * The route: layers top to bottom (left to right on a landscape phone) joined by a line. Passed
  * layers are dimmed with their outcome, the current one is highlighted. Any node opens details in a
- * sheet; only the current layer can be entered. In the briefing phase the chosen node's sheet is open.
+ * sheet; only the current layer can be entered. Choosing a mission leads to the Briefing screen (TASK 15b).
  */
 export function runMapScreen(run: RunState, prev: RunState | null, dispatch: RunDispatch, onMenu: () => void): HTMLElement {
   const U = t.run.ui;
-  const layout = runLayout(run, prev, undefined, dispatch);
+  const layout = runLayout(run, prev, undefined, dispatch, true);
   const chosen = new Set(run.log.flatMap((e) => (e.type === 'node' ? [e.nodeId] : [])));
   const outcomes = new Map<string, 'success' | 'failed'>();
   let lastNode = '';
@@ -26,6 +26,7 @@ export function runMapScreen(run: RunState, prev: RunState | null, dispatch: Run
     if (e.type === 'node') lastNode = e.nodeId;
     if (e.type === 'mission') outcomes.set(lastNode, e.outcome);
   }
+  if (run.provisioned) layout.main.append(flowStepper('map', () => undefined));
   layout.main.append(el('h2', 'run-title', t.run.map.title));
   const route = el('ol', 'run-route');
   run.map.forEach((layer, i) => {
@@ -37,7 +38,7 @@ export function runMapScreen(run: RunState, prev: RunState | null, dispatch: Run
     const nodes = el('div', 'run-layer-nodes');
     for (const node of layer) {
       const state: NodeState = where === 'current' ? 'open' : where === 'past' ? (chosen.has(node.id) ? 'chosen' : 'past') : 'locked';
-      const open = state === 'past' ? undefined : () => briefingSheet(run, node, state === 'open', dispatch);
+      const open = state === 'past' ? undefined : () => nodeSheet(node, state === 'open', dispatch);
       const card = nodeCard(node, state, open);
       const outcome = outcomes.get(node.id);
       if (outcome === 'failed') card.append(Object.assign(el('span', 'run-node-state run-node-state--bad'), { textContent: t.run.endUi.outcome.failed }));
@@ -93,10 +94,6 @@ export function runMapScreen(run: RunState, prev: RunState | null, dispatch: Run
   layout.main.append(tools);
   layout.footer.remove();
 
-  if (run.phase === 'briefing') {
-    const node = currentNode(run);
-    if (node) requestAnimationFrame(() => briefingSheet(run, node, true, dispatch, () => dispatch({ type: 'Back' })));
-  }
   const current = route.children[run.position.layer] as HTMLElement | undefined;
   requestAnimationFrame(() => current?.scrollIntoView({ block: 'center', inline: 'center' }));
   return layout.root;

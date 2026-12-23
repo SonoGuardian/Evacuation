@@ -7,6 +7,7 @@ import { icon } from '../theme/icons';
 import { squadSummary } from '../viewmodels/runVM';
 import type { SheetDispatch } from './runSheet';
 import { type SoldierExtra, squadPanel } from './squadPanel';
+import { squadStrip } from './squadStrip';
 
 export interface RunLayout {
   root: HTMLElement;
@@ -18,15 +19,19 @@ export interface RunLayout {
  * Run screen frame: content, a sticky footer for the primary action, and the squad: a sidebar on
  * wide screens, a summary strip that opens a bottom sheet on narrow ones.
  */
-export function runLayout(run: RunState, prev: RunState | null, extra?: SoldierExtra, dispatch?: SheetDispatch): RunLayout {
-  const root = el('div', 'run-screen');
+export function runLayout(run: RunState, prev: RunState | null, extra?: SoldierExtra, dispatch?: SheetDispatch, compact = false): RunLayout {
+  const root = el('div', `run-screen${compact ? ' run-screen--compact' : ''}`);
   const column = el('div', 'run-column');
   const main = el('main', 'run-main');
   const footer = el('div', 'run-footer');
-  column.append(main, footer, summaryStrip(run, prev, extra, dispatch));
-  const side = el('aside', 'run-side');
-  side.append(squadPanel(run, prev, extra, dispatch));
-  root.append(column, side);
+  // TASK 15b: the run map has no squad panel, only the compact read-only strip.
+  column.append(main, footer, compact ? squadStrip(run) : summaryStrip(run, prev, extra, dispatch));
+  root.append(column);
+  if (!compact) {
+    const side = el('aside', 'run-side');
+    side.append(squadPanel(run, prev, extra, dispatch));
+    root.append(side);
+  }
   return { root, main, footer };
 }
 

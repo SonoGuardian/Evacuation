@@ -243,10 +243,14 @@ export function fromLastLoadout(base: BaseState, soldiers: SoldierState[]): Expe
   return checkPlan(base, plan).errors.length === 0 ? plan : null;
 }
 
-/** Load level of a run between missions (13g run map): loadouts and the pack against capacity. */
-export function runLoadFraction(run: RunState): number {
+/** Squad load of a run between missions (13g run map, 15b strip): loadouts and the pack against capacity. */
+export function runLoad(run: RunState): { kg: number; cap: number; fraction: number } {
   const alive = run.roster.filter((s) => s.hp > 0);
   const cap = alive.reduce((a, s) => a + soldierCapacity(s), 0);
-  const kgs = alive.reduce((a, s) => a + soldierLoadKg(s, s.ammo.spare), 0) + resourcesWeight(run.pack.resources) + run.pack.items.reduce((a, id) => a + itemKg(id), 0);
-  return cap > 0 ? kgs / cap : 0;
+  const kg = alive.reduce((a, s) => a + soldierLoadKg(s, s.ammo.spare), 0) + resourcesWeight(run.pack.resources) + run.pack.items.reduce((a, id) => a + itemKg(id), 0);
+  return { kg, cap, fraction: cap > 0 ? kg / cap : 0 };
+}
+
+export function runLoadFraction(run: RunState): number {
+  return runLoad(run).fraction;
 }

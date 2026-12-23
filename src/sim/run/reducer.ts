@@ -1,9 +1,9 @@
-import { getWeapon } from '../../data/weapons';
 import { RUN } from '../../data/run';
 import { type ResourceId, type Resources, addResources, ammoResource, emptyResources, getResource } from '../../data/resources';
 import { ammoPct, heal, hpPct, startingRoster, topUpAmmo, weaponOf } from './roster';
 import { applyReward, cacheOptions, earnedReward, isSilent, rollGear } from './rewards';
-import { EQUIP_PHASES, equip, unequip } from './equip';
+import { equip, unequip } from './equip';
+import { deploy, shiftMags } from './deploy';
 import { renameSoldier } from './rename';
 import { cleanIdentity, setSquadIdentity } from './squadIdentity';
 import { applyDevAction } from './devRun';
@@ -72,6 +72,8 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
     }
     case 'ShiftMags':
       return shiftMags(run, action.soldierId, action.delta);
+    case 'Deploy':
+      return deploy(run, action.moves, action.setup, applyRunAction);
     case 'Retreat':
       if (run.phase !== 'map' || !run.provisioned) return run;
       return end(addLog({ ...run, retreated: true }, { type: 'retreat', layer: run.position.layer }), 'retreated');
@@ -270,21 +272,6 @@ function withoutReport(result: MissionResult): MissionResult {
 }
 
 /** Move whole spare magazines between a soldier and the pack (13e redistribution); totals are kept. */
-function shiftMags(run: RunState, soldierId: number, delta: number): RunState {
-  const s = run.roster.find((x) => x.id === soldierId);
-  if (!s || !EQUIP_PHASES.includes(run.phase) || !Number.isInteger(delta) || delta === 0) return run;
-  const id = ammoResource(weaponOf(s));
-  const cap = getWeapon(weaponOf(s)).spareMagazines;
-  const spare = s.ammo.spare + delta;
-  const pack = run.pack.resources[id] - delta;
-  if (spare < 0 || spare > cap || pack < 0) return run;
-  return {
-    ...run,
-    roster: run.roster.map((x) => (x.id === soldierId ? { ...x, ammo: { ...x.ammo, spare } } : x)),
-    pack: { ...run.pack, resources: { ...run.pack.resources, [id]: pack } },
-  };
-}
-
 /** Banked materials (scrap, parts, rations, intel) apart from what the squad carries on. */
 function splitBanked(stash: Partial<Resources>): { banked: Partial<Resources>; carried: Partial<Resources> } {
   const banked: Partial<Resources> = {};

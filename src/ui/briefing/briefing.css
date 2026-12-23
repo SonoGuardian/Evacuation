@@ -1,0 +1,29 @@
+/* Briefing screen (TASK 15b): steps on phones, two columns on wide screens. */
+.brief-grid { display: grid; gap: var(--s-3); }
+.brief-section { border: 1px solid var(--border); border-radius: var(--r-2); background: var(--surface-1); }
+.brief-section__title { min-height: 44px; display: flex; align-items: center; padding: 0 var(--s-3); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+.brief-section__body { display: flex; flex-direction: column; gap: var(--s-3); padding: 0 var(--s-3) var(--s-3); }
+.brief-runid { font-size: var(--fs-small); margin: 0; }
+.brief-soldiers { display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.brief-soldier {
+  display: flex; flex-direction: column; gap: var(--s-1); min-height: 44px; padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border); border-left: 4px solid var(--role, var(--border)); border-radius: var(--r-2);
+  background: var(--surface-2); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer;
+}
+.brief-soldier.is-wounded { border-style: dashed; border-left-style: solid; }
+.brief-soldier__head { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.brief-soldier__line { font-size: var(--fs-small); }
+.brief-choice { display: flex; flex-direction: column; gap: var(--s-1); }
+.brief-choice__label { font-size: var(--fs-small); color: var(--text-secondary); }
+.brief-choice__row { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.brief-choice__btn { min-width: 56px; min-height: 44px; }
+.brief-choice__btn svg { width: 28px; height: 28px; }
+.brief-choice__btn.is-on { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); font-weight: 600; }
+.brief-tools { flex-wrap: wrap; }
+.brief-load { display: flex; align-items: center; gap: var(--s-1); margin: 0; }
+.node-fact { display: inline-flex; align-items: center; gap: var(--s-1); }
+.node-facts .run-warning { display: flex; align-items: center; gap: var(--s-1); }
+@media (min-width: 900px) {
+  .brief-grid { grid-template-columns: 1fr 1.4fr; grid-template-rows: auto 1fr; align-items: start; }
+  .brief-grid > .brief-section:nth-child(2) { grid-row: span 2; grid-column: 2; }
+}

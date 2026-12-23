@@ -1,3 +1,4 @@
+import type { DeployMove, MissionSetupDefaults } from './deploy';
 import type { Settlement } from '../base/types';
 import type { AttributeId, Attributes } from '../../data/attributes';
 import type { BackgroundId } from '../../data/backgrounds';
@@ -193,6 +194,8 @@ export interface RunState {
   missionStart: { ammoPct: number; hpPct: number } | null;
   /** Squad name and colour (TASK 12e). Absent in older saves: defaults apply (squadIdentity). */
   squad?: SquadIdentity;
+  /** Formation and gait for the next mission, set by Deploy (15b). */
+  missionSetup?: MissionSetupDefaults;
 }
 
 export interface Pack {
@@ -234,6 +237,8 @@ export type RunAction =
   | { type: 'SetFireMode'; soldierId: number; mode: FireMode }
   /** Briefing/map (13e): move spare magazines between a soldier and the pack (delta > 0 = to the soldier). */
   | { type: 'ShiftMags'; soldierId: number; delta: number }
+  /** Briefing (15b): commit the draft and start the mission in one reducer call. */
+  | { type: 'Deploy'; moves: DeployMove[]; setup?: MissionSetupDefaults }
   /** Run map (13f): go home now. Everything carried returns to the shelter, no EP. */
   | { type: 'Retreat' }
   | { type: 'DevAddMedkits' }

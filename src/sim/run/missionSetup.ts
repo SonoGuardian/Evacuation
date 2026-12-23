@@ -1,3 +1,4 @@
+import type { MissionSetupDefaults } from './deploy';
 import { itemKg } from '../../data/load';
 import { resourcesWeight } from '../../data/resources';
 import type { MissionConfig } from '../../data/missions';
@@ -14,6 +15,8 @@ export interface RunMission {
   shelter: boolean;
   /** Weight of the pack brought along, medkits excluded (they are counted live). */
   packKg: number;
+  /** Formation and gait chosen on the briefing (15b). */
+  setup?: MissionSetupDefaults;
   /** Watchpost effect fixed at the expedition start (13d). */
   watchpost?: { delaySec: number; firstSmaller: number };
 }
@@ -32,6 +35,7 @@ export function runMission(run: RunState): RunMission | null {
     medkits: run.pack.resources.medkit,
     shelter: run.provisioned !== undefined,
     packKg: packKgOf(run),
+    ...(run.missionSetup ? { setup: { ...run.missionSetup } } : {}),
     ...(run.provisioned?.effects ? { watchpost: { delaySec: run.provisioned.effects.reinforcementDelaySec, firstSmaller: run.provisioned.effects.firstGroupSmaller } } : {}),
   };
 }

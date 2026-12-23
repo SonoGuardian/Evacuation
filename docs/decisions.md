@@ -1214,3 +1214,15 @@ Summary of the main choices (details per step below):
 - The old Review step of Prepare is folded into Loadout (Start is on Loadout; the stock "takes" list is a collapsible block there; the readiness checklist from 15f replaces the rest). Fewer steps, and the stepper matches the spec's four steps.
 - Once the expedition started, Squad and Loadout show as done and are not tappable: the base already paid, so going back there would destroy committed state.
 - The spec names `.tsx` files; the project has no JSX/React (plain DOM components, CLAUDE.md: no new dependencies), so the screens are `.ts` modules with the same names in kebab/camel case.
+
+### 15b
+- The run map uses the compact layout: no squad sidebar at any width, only the one-row strip (role badge + 5 HP pips + a heart mark when under 50% HP, load chip on shelter runs, medkits). Tapping it opens the old squad panel read-only (no rename, sheet without actions).
+- "Weak" (no ration) is not a separate state in the sim (it is just lower HP at the start), so the strip shows it as HP and the Wounded mark; no new flag was added.
+- Node cards show objective icon, area, length, hostiles and loot band. The loot band and building types need the node's map to be generated, so only nodes of the current layer compute them (future layers stay cheap).
+- Threat is the existing 1-4 risk scale (`BRIEFING.threatMax = 4`), not 1-5: the run map generator produces 1-4 and changing it would be a balance change.
+- Length is by map template (block = Short, district = Medium, final = Long), data in `src/data/briefing.ts`.
+- Known intel is what the briefing already showed (building types, loot band). The Command Post has no intel effect in TASK 13 data, so nothing is gated by its level (adding that would be a rule change).
+- Briefing is the screen for the `briefing` run phase. Its draft (`BriefingDraft`: formation, gait, moves) lives in UI storage (`evacuation.briefing.v1`) keyed by run seed and node; choosing another node discards it.
+- `Deploy` is one new run action that replays the draft's moves through the normal reducer (refused moves are skipped), stores `missionSetup` (formation, gait) and runs `StartMission`. The mission applies formation and gait as ordinary commands on its first tick. Fire mode per soldier already existed (TASK 11e); the squad default sets every soldier.
+- Medkits are squad-level in the sim (TASK 6f / 13a: the pack), so "move a medkit" has no per-soldier target during a run; the briefing shows the pack medkit count and the Gear screen (15e) shows medkits in the squad pack grid.
+- `ShiftMags` (13e) had no UI before; it is now reachable from the briefing through the Gear screen. Note the existing rule that StartMission tops up spare magazines from the pack, so giving a soldier fewer mags only lasts until the mission starts; unchanged here.

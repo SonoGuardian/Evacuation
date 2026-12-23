@@ -4,6 +4,7 @@ import { toast } from '../components/toast';
 import { campScreen, cacheScreen, resultScreen } from '../run/phaseScreens';
 import { runEndScreen } from '../run/runEndScreen';
 import { runMapScreen } from '../run/runMapScreen';
+import { briefingScreen } from '../briefing/briefingScreen';
 import { openRunSheet } from '../run/runSheet';
 import { veteranRun } from './runFixtures';
 import { RUN_FIXTURES } from './runFixtures';
@@ -71,7 +72,7 @@ export const PREVIEW_SCREENS: Record<string, Render> = {
     return true;
   },
   runMap: runScreen((run) => runMapScreen(run, RUN_FIXTURES.briefing(), dispatch, noop('menu')), 'runMap'),
-  briefing: runScreen((run) => runMapScreen(run, null, dispatch, noop('menu')), 'briefing'),
+  briefing: runScreen((run) => briefingScreen(run, dispatch), 'briefing'),
   result: runScreen((run) => resultScreen(run, null, dispatch), 'result'),
   camp: runScreen((run) => campScreen(run, null, dispatch), 'camp'),
   cache: runScreen((run) => cacheScreen(run, null, dispatch), 'cache'),

@@ -9,7 +9,7 @@ import { el } from '../dom';
 import { formatTime } from '../format/time';
 import { icon } from '../theme/icons';
 import { healPreview } from '../viewmodels/runVM';
-import type { RunDispatch } from './briefingSheet';
+import type { RunDispatch } from './nodeSheet';
 import { runLayout } from './runLayout';
 import { REWARD_ICONS, rewardContents, rewardName, rewardText } from './rewardText';
 

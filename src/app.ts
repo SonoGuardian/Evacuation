@@ -107,6 +107,12 @@ export class App {
     const dev = new DevState();
     const view = new ViewRequests();
     controller.autoPause = loadAutoPause();
+    // Briefing defaults (TASK 15b): applied as ordinary commands on the first tick.
+    const ids = controller.world.units.map((u) => u.id);
+    if (run?.m.setup) {
+      controller.issue({ type: 'SetFormation', unitIds: ids, formation: run.m.setup.formation });
+      controller.issue({ type: 'SetGait', unitIds: ids, gait: run.m.setup.gait });
+    }
     const deps: GameSceneDeps = { controller, selection, dev, view };
     this.game.scene.start(SCENE_KEY, deps);
     this.hud = new Hud(this.hudRoot, controller, selection, dev, view, {
