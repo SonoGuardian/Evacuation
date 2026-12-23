@@ -86,7 +86,7 @@ export function playBot(seed: number, mission: MissionConfig, style: BotStyle): 
 }
 
 /** Nearest closed container that is outdoors or in a building the squad has entered or can see. */
-function nextContainer(w: World, unreachable: Set<number>): Container | null {
+export function nextContainer(w: World, unreachable: Set<number>): Container | null {
   const c0 = centroid(w);
   if (!c0) return null;
   const from = tileOf(c0);
@@ -106,7 +106,7 @@ function neighbourReachable(w: World, from: TilePos, c: Container): boolean {
 }
 
 /** Next objective step: an uncarried item while more are needed, else the zone; nearest zombie for clear. */
-function objectiveGoal(w: World): TilePos | null {
+export function objectiveGoal(w: World): TilePos | null {
   const o = w.objective;
   if (o.type === 'clear') {
     const z = w.zombies.find(isAlive);
@@ -129,7 +129,7 @@ function centroid(w: World): Vec2 | null {
   return { x: alive.reduce((s, u) => s + u.pos.x, 0) / alive.length, y: alive.reduce((s, u) => s + u.pos.y, 0) / alive.length };
 }
 
-function closest(w: World, p: Vec2): number | null {
+export function closest(w: World, p: Vec2): number | null {
   const alive = w.units.filter(isAlive).sort((a, b) => Math.hypot(a.pos.x - p.x, a.pos.y - p.y) - Math.hypot(b.pos.x - p.x, b.pos.y - p.y));
   return alive[0]?.id ?? null;
 }

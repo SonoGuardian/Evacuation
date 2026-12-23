@@ -99,3 +99,18 @@ describe('expedition provisioning (TASK 13e)', () => {
     expect(applyRunAction(run, { type: 'ShiftMags', soldierId: s.id, delta: 99 })).toBe(run);
   });
 });
+
+describe('emergency issue', () => {
+  it('an empty armory still arms the squad with one free loaded magazine each', () => {
+    const base0 = createBase('empty-armory');
+    const base = { ...base0, stock: { ...base0.stock, 'ammo.rifle': 0, 'ammo.dmr': 0, 'ammo.pdw': 0 } };
+    const plan = { soldiers: squadOptions(base, 'seed').slice(0, 4), spareMags: [0, 0, 0, 0], pack: {} };
+    expect(checkPlan(base, plan).errors).toEqual([]);
+    const started = startExpedition(base, plan, 'seed');
+    expect(started).not.toBeNull();
+    expect(started!.base.stock['ammo.rifle']).toBe(0);
+    expect(started!.run.roster.every((s) => s.ammo.loaded > 0)).toBe(true);
+    // Spare magazines still need stock.
+    expect(checkPlan(base, { ...plan, spareMags: [1, 0, 0, 0] }).errors).toContain('stock');
+  });
+});

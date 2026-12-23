@@ -1070,3 +1070,51 @@ Summary of the main choices (details per step below):
   normal command path, so while paused the drop happens on resume like any order.
 - Preview routes: `?screen=shelter&fixture=start|built`, `?screen=provision&fixture=...`,
   `?screen=debrief&fixture=won|lost|retreated`.
+
+### 13h: balance, dev tools, summary
+- **Summary of TASK 13 rules** (asked for by the spec):
+  - Soldiers do not persist between runs: every expedition drafts a fresh squad (starter four without a
+    Barracks). Persistent progress is the base: stock, modules, slots, armory, records.
+  - Modules build and upgrade instantly (`buildDelayRuns` exists in data, kept at 0).
+  - Encumbrance is squad-level: one load fraction for the whole squad sets speed and footstep noise,
+    so the player manages one number instead of four.
+  - Workshop ammo has a per-run bench cap (Workshop level), so crafting can't replace looting.
+  - Overflow is lost: banking or returning above a stock cap discards the excess and the debrief and
+    banking log list it.
+  - Retreat: only from the run map and only in shelter runs (any layer); carried stock and gear
+    return, no EP.
+  - EP: +1 per won run; slots 4/5/6/7 cost 1/1/2/2 EP.
+- **Emergency loaded magazine (new):** the shelter bot found a soft-lock: a lost run with an empty
+  armory and no scrap/parts left the stock at 0 magazines, so no plan could start. Now the loaded
+  magazine is drawn from the stock while it lasts and is free when the stock is out
+  (`PROVISION.freeLoadedMagWhenShort`). Spare magazines always cost stock.
+- **Loot tuning:** materials rolls had a high empty weight; a block map held ~18 kg of materials for
+  ~50 kg of free haul, so the cap never bound. Lowered the materials `emptyWeight` per table, raised a
+  few amounts and added parts to houses, shops, supermarkets, outdoor and dumpsters. Block maps now
+  hold ~33 kg and district maps ~80 kg.
+- **Shelter bot** (`scripts/playtest/shelter.bot.ts`, `shelterRun.ts`, `shelterMission.ts`): one base
+  per campaign, five runs each. Between runs it builds in a fixed order (Workshop, Pantry, slot,
+  Barracks, Storage, Watchpost, ...), expands slots with EP and crafts magazines to the bench cap.
+  Provisioning is Auto-fill. Missions: sneak with Hold, Free once chased, search the nearest containers
+  until the time budget (block 120 s, district 200 s) or the first "too heavy" refusal, then the
+  objective. It retreats on the map from layer 2 if HP < 50%, the squad is under 3, or ammo is gone.
+- "Materials banked per won run" is measured as banked plus overflow (what the squad brought home),
+  because the bot doesn't spend fast enough and caps would hide the haul.
+- Known gaps (bot numbers, not tuned further, wait for a human playtest): materials per won run are
+  about half the target because won runs average under 2 looting missions; the first upgrade is always
+  affordable (start stock already covers a Pantry); spare mags brought is ~100% of stock because
+  Auto-fill takes everything; retreats are rare because the bot's retreat rule is cautious.
+- Dev tools: hub Fill stock / Empty stock / Add 1 EP / Reset base (confirm); run map Complete run (win)
+  (`DevWinRun`); mission Fill haul (`DevFillHaul`, scrap up to the free capacity) and Set load
+  50/80/95/110% (`DevSetLoad`, adjusts the pack weight; one button per encumbrance band). All go through
+  the reducers or the sim command path, so replays stay exact.
+
+### 13h: manual checklist (headless browser, scripted)
+1. First launch -> shelter hub -> prepare -> start, at 360x640: see screenshots.
+2. Overloaded plan can't start (review shows the error); Heavy slows and is louder (unit tests in
+   `tests/load.test.ts`).
+3. Partial search, drop, search again; corpse cache: unit tests (`tests/load.test.ts`).
+4. Won/retreated/lost settlement: unit tests (`tests/banking.test.ts`) and the debrief fixtures.
+5. Storage full and bench caps: `tests/modules.test.ts`, `tests/banking.test.ts`.
+6. Reload persistence: base and run saved after every step; v3 run conversion covered in tests.
+7. Single mission unaffected: TASK 1-12 tests unchanged and green; carry weight off without a base.

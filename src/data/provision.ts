@@ -9,4 +9,10 @@ export const PROVISION = {
   rationsPerSoldier: 1,
   /** A soldier the squad could not feed starts at this share of max HP ("Weak"). */
   weakHpPct: 0.7,
+  /**
+   * Emergency issue: when the stock can't cover a soldier's loaded magazine, the shelter scrapes
+   * one together for free, so an empty armory never locks the player out of expeditions.
+   * Spare magazines always come from the stock.
+   */
+  freeLoadedMagWhenShort: true,
 } as const;

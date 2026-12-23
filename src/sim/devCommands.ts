@@ -1,6 +1,7 @@
 import { getWeapon } from '../data/weapons';
 import type { DevCommand } from './commands';
 import { isDoorClosed, nearestWalkableTiles, setDoorOpen } from './map';
+import { capacityTotal, haulCapacity, loadTotal, weightOf } from './load';
 import { sendReinforcementsNow } from './pressure';
 import { addZombie } from './spawn';
 import { tileCenter } from './types';
@@ -56,6 +57,17 @@ export function applyDevCommand(world: World, cmd: DevCommand): void {
     case 'DevReinforcements':
       sendReinforcementsNow(world);
       break;
+    case 'DevFillHaul': {
+      const n = Math.floor(haulCapacity(world) / weightOf({ scrap: 1 }));
+      world.stash.scrap += n;
+      world.found.scrap += n;
+      break;
+    }
+    case 'DevSetLoad': {
+      const cap = capacityTotal(world);
+      world.packKg = Math.max(0, world.packKg + cmd.fraction * cap - loadTotal(world));
+      break;
+    }
   }
 }
 

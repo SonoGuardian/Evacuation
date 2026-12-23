@@ -24,7 +24,7 @@ import type { BaseState } from './types';
 /**
  * Expedition provisioning (TASK 13e): who goes, what they carry, what it costs the shelter.
  * A plan lists the chosen soldiers (their equipment may use armory items), each one's spare
- * magazines and the squad pack. The loaded magazine also comes from the stock.
+ * magazines and the squad pack. The loaded magazine also comes from the stock while it lasts.
  */
 export interface ExpeditionPlan {
   soldiers: SoldierState[];
@@ -71,11 +71,23 @@ export function squadOptions(base: BaseState, runSeed: string, callsigns: Readon
   return candidateCount(base) > 0 ? draftCandidates(base) : startingRoster(runSeed, callsigns);
 }
 
-/** Stock needed by a plan: loaded + spare magazines per class, plus the pack. */
-export function planResources(plan: ExpeditionPlan): Resources {
+/**
+ * Stock needed by a plan: loaded + spare magazines per class, plus the pack. With a stock, loaded
+ * magazines the stock can't cover after the spares are an emergency issue and cost nothing.
+ */
+export function planResources(plan: ExpeditionPlan, stock?: Readonly<Resources>): Resources {
   const r = emptyResources();
-  plan.soldiers.forEach((s, i) => (r[ammoResource(weaponOf(s))] += 1 + (plan.spareMags[i] ?? 0)));
-  for (const id of RESOURCE_IDS) r[id] += plan.pack[id] ?? 0;
+  const loaded = emptyResources();
+  plan.soldiers.forEach((s, i) => {
+    const id = ammoResource(weaponOf(s));
+    r[id] += plan.spareMags[i] ?? 0;
+    loaded[id] += 1;
+  });
+  for (const id of RESOURCE_IDS) {
+    r[id] += plan.pack[id] ?? 0;
+    const covered = stock && PROVISION.freeLoadedMagWhenShort ? Math.min(loaded[id], Math.max(0, stock[id] - r[id])) : loaded[id];
+    r[id] += covered;
+  }
   return r;
 }
 
@@ -107,7 +119,7 @@ export function checkPlan(base: BaseState, plan: ExpeditionPlan): PlanCheck {
   const capacityKg = plan.soldiers.reduce((a, s) => a + soldierCapacity(s), 0);
   const packKg = resourcesWeight(plan.pack);
   const loadKg = plan.soldiers.reduce((a, s, i) => a + soldierLoadKg(s, plan.spareMags[i] ?? 0), 0) + packKg;
-  const need = planResources(plan);
+  const need = planResources(plan, base.stock);
   const rationsNeeded = plan.soldiers.length * PROVISION.rationsPerSoldier;
   const rationsShort = Math.max(0, rationsNeeded - (base.stock.rations - (plan.pack.rations ?? 0)));
   const errors: PlanCheck['errors'] = [];
@@ -168,7 +180,7 @@ export function startExpedition(
 ): { base: BaseState; run: RunState } | null {
   const check = checkPlan(base, plan);
   if (check.errors.length > 0) return null;
-  const used = planResources(plan);
+  const used = planResources(plan, base.stock);
   const rationsPaid = Math.min(check.rationsNeeded, base.stock.rations - used.rations);
   const stock = { ...base.stock };
   for (const id of RESOURCE_IDS) stock[id] -= used[id];

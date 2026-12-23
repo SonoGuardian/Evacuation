@@ -86,6 +86,7 @@ export function runMapScreen(run: RunState, prev: RunState | null, dispatch: Run
       uiButton({ label: t.run.dev.addMedkits, onPress: () => dispatch({ type: 'DevAddMedkits' }) }).el,
       uiButton({ label: t.run.dev.addAmmo, onPress: () => dispatch({ type: 'DevAddAmmo' }) }).el,
       uiButton({ label: t.run.dev.skipToFinal, onPress: () => dispatch({ type: 'DevSkipToFinal' }) }).el,
+      uiButton({ label: t.run.dev.winRun, onPress: () => dispatch({ type: 'DevWinRun' }) }).el,
     );
     tools.append(dev);
   }

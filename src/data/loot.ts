@@ -43,15 +43,15 @@ const WAREHOUSE_GEAR: readonly GearId[] = ['boots-quiet', 'ext-mag', 'vest-heavy
 const mat = (resource: ResourceId, min: number, max: number, weight: number): LootEntry => ({ resource, min, max, weight });
 
 export const LOOT_TABLES: Record<string, LootTable> = {
-  house: { containers: ['cabinet', 'shelf'], emptyWeight: 6, entries: [ammo(1, 1, 2), kit(1, 1, 2), gear(0.2, ANY_GEAR)], materials: { emptyWeight: 3, entries: [mat('scrap', 1, 2, 4), mat('rations', 1, 1, 2)] } },
-  shop: { containers: ['shelf', 'crate'], emptyWeight: 4, entries: [ammo(1, 1, 3), kit(1, 1, 2), gear(0.25, ANY_GEAR)], materials: { emptyWeight: 2, entries: [mat('rations', 1, 2, 4), mat('scrap', 1, 1, 2)] } },
-  clinic: { containers: ['medcabinet', 'cabinet'], emptyWeight: 3, entries: [ammo(1, 1, 1), kit(1, 2, 5), intel(0.6), gear(0.8, CLINIC_GEAR)], materials: { emptyWeight: 5, entries: [mat('parts', 1, 1, 1), mat('scrap', 1, 1, 1)] } },
-  police: { containers: ['locker', 'crate'], emptyWeight: 3, entries: [ammo(1, 2, 6), kit(1, 1, 1), intel(1.2), gear(1.2, POLICE_GEAR)], materials: { emptyWeight: 2, entries: [mat('parts', 1, 2, 4), mat('intel', 1, 1, 3), mat('scrap', 1, 1, 1)] } },
-  supermarket: { containers: ['shelf', 'crate'], emptyWeight: 4, entries: [ammo(1, 2, 3), kit(1, 2, 3), gear(0.25, ANY_GEAR)], materials: { emptyWeight: 2, entries: [mat('rations', 2, 3, 5), mat('scrap', 1, 1, 1)] } },
-  warehouse: { containers: ['crate'], emptyWeight: 4, entries: [ammo(1, 2, 5), kit(1, 1, 1), gear(1, WAREHOUSE_GEAR)], materials: { emptyWeight: 1, entries: [mat('scrap', 2, 3, 4), mat('parts', 1, 2, 3)] } },
-  school: { containers: ['locker', 'cabinet'], emptyWeight: 6, entries: [ammo(1, 1, 1), kit(1, 1, 2), intel(1), gear(0.2, ANY_GEAR)], materials: { emptyWeight: 3, entries: [mat('intel', 1, 1, 3), mat('rations', 1, 1, 2), mat('scrap', 1, 1, 1)] } },
-  outdoor: { containers: ['trunk'], emptyWeight: 6, entries: [ammo(1, 1, 2), kit(1, 1, 1), gear(0.15, ANY_GEAR)], materials: { emptyWeight: 3, entries: [mat('scrap', 1, 2, 4), mat('parts', 1, 1, 1)] } },
-  dumpster: { containers: ['dumpster'], emptyWeight: 8, entries: [ammo(1, 1, 1), kit(1, 1, 1)], materials: { emptyWeight: 3, entries: [mat('scrap', 1, 1, 3)] } },
+  house: { containers: ['cabinet', 'shelf'], emptyWeight: 6, entries: [ammo(1, 1, 2), kit(1, 1, 2), gear(0.2, ANY_GEAR)], materials: { emptyWeight: 1, entries: [mat('scrap', 2, 4, 4), mat('rations', 1, 2, 2), mat('parts', 1, 1, 2)] } },
+  shop: { containers: ['shelf', 'crate'], emptyWeight: 4, entries: [ammo(1, 1, 3), kit(1, 1, 2), gear(0.25, ANY_GEAR)], materials: { emptyWeight: 1, entries: [mat('rations', 2, 4, 4), mat('scrap', 1, 3, 2), mat('parts', 1, 2, 1)] } },
+  clinic: { containers: ['medcabinet', 'cabinet'], emptyWeight: 3, entries: [ammo(1, 1, 1), kit(1, 2, 5), intel(0.6), gear(0.8, CLINIC_GEAR)], materials: { emptyWeight: 2, entries: [mat('parts', 1, 2, 2), mat('scrap', 1, 2, 1), mat('intel', 1, 1, 1)] } },
+  police: { containers: ['locker', 'crate'], emptyWeight: 3, entries: [ammo(1, 2, 6), kit(1, 1, 1), intel(1.2), gear(1.2, POLICE_GEAR)], materials: { emptyWeight: 1, entries: [mat('parts', 2, 4, 4), mat('intel', 1, 3, 3), mat('scrap', 1, 2, 1)] } },
+  supermarket: { containers: ['shelf', 'crate'], emptyWeight: 4, entries: [ammo(1, 2, 3), kit(1, 2, 3), gear(0.25, ANY_GEAR)], materials: { emptyWeight: 1, entries: [mat('rations', 2, 5, 5), mat('scrap', 1, 2, 1), mat('parts', 1, 1, 1)] } },
+  warehouse: { containers: ['crate'], emptyWeight: 4, entries: [ammo(1, 2, 5), kit(1, 1, 1), gear(1, WAREHOUSE_GEAR)], materials: { emptyWeight: 1, entries: [mat('scrap', 3, 5, 4), mat('parts', 2, 3, 3)] } },
+  school: { containers: ['locker', 'cabinet'], emptyWeight: 6, entries: [ammo(1, 1, 1), kit(1, 1, 2), intel(1), gear(0.2, ANY_GEAR)], materials: { emptyWeight: 2, entries: [mat('intel', 1, 2, 3), mat('rations', 1, 2, 2), mat('scrap', 1, 2, 1)] } },
+  outdoor: { containers: ['trunk'], emptyWeight: 6, entries: [ammo(1, 1, 2), kit(1, 1, 1), gear(0.15, ANY_GEAR)], materials: { emptyWeight: 2, entries: [mat('scrap', 2, 4, 4), mat('parts', 1, 2, 2)] } },
+  dumpster: { containers: ['dumpster'], emptyWeight: 8, entries: [ammo(1, 1, 1), kit(1, 1, 1)], materials: { emptyWeight: 2, entries: [mat('scrap', 1, 3, 3), mat('parts', 1, 1, 1)] } },
 };
 
 export function getLootTable(id: string): LootTable {

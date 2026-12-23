@@ -194,5 +194,6 @@ export const enRun = {
     addMedkits: 'Add 3 medkits',
     addAmmo: 'Add 2 mags per soldier',
     skipToFinal: 'Skip to final',
+    winRun: 'Complete run (win)',
   },
 } as const;

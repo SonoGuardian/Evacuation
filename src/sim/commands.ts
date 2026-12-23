@@ -74,7 +74,22 @@ export type DevCommand =
   | DevCompleteObjectiveCommand
   | DevOpenDoorsCommand
   | DevGiveResourceCommand
-  | DevReinforcementsCommand;
+  | DevReinforcementsCommand
+  | DevFillHaulCommand
+  | DevSetLoadCommand;
+
+/** Fill the free haul capacity with scrap (TASK 13h; shelter missions). */
+export interface DevFillHaulCommand {
+  type: 'DevFillHaul';
+  unitIds: number[];
+}
+
+/** Set the squad's load fraction by adjusting the pack weight (TASK 13h). */
+export interface DevSetLoadCommand {
+  type: 'DevSetLoad';
+  unitIds: number[];
+  fraction: number;
+}
 
 /** Open every door on the map (TASK 8i). */
 export interface DevOpenDoorsCommand {
@@ -183,6 +198,14 @@ export function devOpenDoors(): DevOpenDoorsCommand {
 
 export function devGiveResource(resource: ResourceId, amount: number): DevGiveResourceCommand {
   return { type: 'DevGiveResource', unitIds: [], resource, amount };
+}
+
+export function devFillHaul(): DevFillHaulCommand {
+  return { type: 'DevFillHaul', unitIds: [] };
+}
+
+export function devSetLoad(fraction: number): DevSetLoadCommand {
+  return { type: 'DevSetLoad', unitIds: [], fraction };
 }
 
 export function devReinforcements(): DevReinforcementsCommand {

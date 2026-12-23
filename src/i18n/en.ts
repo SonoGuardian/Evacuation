@@ -280,6 +280,8 @@ export const en = {
     give: (what: string) => `Give ${what}`,
     teleportBuilding: (id: number, type: string) => `Teleport to building ${id} (${type})`,
     reinforcements: 'Spawn reinforcements now',
+    fillHaul: 'Fill haul with scrap',
+    setLoad: (pct: number) => `Set load to ${pct}%`,
     hint: 'While a "Place" mode is on (Dev button lit), each left click or tap on the map spawns one. Orders and spawns given during pause happen on resume.',
   },
   helpText: {

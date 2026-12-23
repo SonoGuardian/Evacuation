@@ -239,6 +239,7 @@ export type RunAction =
   | { type: 'DevAddMedkits' }
   | { type: 'DevAddAmmo' }
   | { type: 'DevSkipToFinal' }
+  | { type: 'DevWinRun' }
   | { type: 'DevAddXp'; soldierId: number; amount: number }
   | { type: 'DevPromote'; soldierId: number }
   | { type: 'DevGiveItem'; itemId: GearId }

@@ -130,6 +130,8 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
     case 'DevSkipToFinal':
       if (run.phase !== 'map') return run;
       return { ...run, position: { layer: run.map.length - 1, nodeId: null } };
+    case 'DevWinRun':
+      return over ? run : end(run, 'won');
   }
 }
 

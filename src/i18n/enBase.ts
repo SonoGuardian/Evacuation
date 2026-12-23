@@ -34,6 +34,15 @@ export const enBase = {
     shelter: 'The shelter',
     shelterHint: 'Your base: stock, modules, the next expedition.',
   },
+  dev: {
+    fillStock: 'Fill stock to caps',
+    emptyStock: 'Empty stock',
+    addEp: 'Add 1 EP',
+    reset: 'Reset base',
+    resetTitle: 'Reset the shelter?',
+    resetMessage: 'Deletes the saved base. The next screen starts a new one.',
+    cancel: 'Cancel',
+  },
   hub: {
     title: 'The shelter',
     subtitle: 'What is here is what you have. Everything you take out can be lost.',

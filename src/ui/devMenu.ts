@@ -5,7 +5,7 @@ import type { DevState } from '../input/devState';
 import type { ViewRequests } from '../input/viewRequests';
 import { devBarkControls } from './devBarks';
 import { RESOURCE_IDS } from '../data/resources';
-import { devCompleteObjective, devGiveResource, devOpenDoors, devRefillAmmo, devReinforcements, devSpawnZombie, devTeleport } from '../sim/commands';
+import { devCompleteObjective, devFillHaul, devGiveResource, devOpenDoors, devRefillAmmo, devReinforcements, devSetLoad, devSpawnZombie, devTeleport } from '../sim/commands';
 import { resourceAmount } from './resourceText';
 import type { SimController } from '../sim/controller';
 import { tileOf } from '../sim/types';
@@ -54,6 +54,10 @@ export class DevMenu {
     this.buildingBtn = button('dev-item', '', () => this.teleportToBuilding());
     this.reinforceBtn = button('dev-item', t.dev.reinforcements, () => controller.issue(devReinforcements()));
     this.panel.append(this.buildingBtn, this.reinforceBtn);
+    if (controller.world.carryWeight) {
+      this.panel.append(button('dev-item', t.dev.fillHaul, () => controller.issue(devFillHaul())));
+      for (const f of DEV_TOOLS.loadFractions) this.panel.append(button('dev-item', t.dev.setLoad(Math.round(f * 100)), () => controller.issue(devSetLoad(f))));
+    }
     for (const id of RESOURCE_IDS) this.panel.append(button('dev-item', t.dev.give(resourceAmount(id, 1)), () => controller.issue(devGiveResource(id, 1))));
     this.panel.append(devBarkControls(view));
     this.panel.append(el('p', 'dev-hint', t.dev.hint));

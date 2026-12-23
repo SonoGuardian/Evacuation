@@ -43,7 +43,7 @@ export function provisionSummary(base: BaseState, plan: ExpeditionPlan): Provisi
     const level = loadLevel(cap > 0 ? load / cap : 0);
     return { index: i, name: s.callsign, role: t.roles[s.role].name, kg: kg(load), cap: kg(cap), level, levelLabel: t.base.load.levels[level] };
   });
-  const need = planResources(plan);
+  const need = planResources(plan, base.stock);
   const takes = RESOURCE_IDS.filter((id) => need[id] > 0).map((id) => ({ id, amount: need[id] }));
   const paid = Math.min(c.rationsNeeded, Math.max(0, base.stock.rations - need.rations));
   if (paid > 0) {

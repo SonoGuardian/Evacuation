@@ -143,6 +143,44 @@ needed: `?screen=<name>&fixture=<name>`, for example `?screen=missionEnd&fixture
 - **Dev:** with dev tools on, the run map has Add medkits / Add ammo / Skip to final, and the character
   sheet's Overview has Add XP / Promote / Give item / Set attribute.
 
+## The shelter (TASK 13)
+
+The main menu opens **The shelter**: a persistent base that outlives runs. Each expedition is a run
+(the same run map as before) that starts from the shelter and ends back there.
+
+- **Stock:** ammo per weapon class, medkits, and the banked materials scrap, parts, rations and intel.
+  Every resource has a weight and a stock cap (`src/data/resources.ts`); Storage raises the caps.
+  Anything over a cap is lost and reported ("Storage full").
+- **Modules:** Command post and Storage (core), plus Workshop, Barracks, Infirmary, Pantry and
+  Watchpost in slots. Builds and upgrades are instant and cost materials (`src/data/modules.ts`).
+  The shelter starts with 3 slots; each won run gives 1 Expansion Point (EP), and slots 4-7 cost
+  1/1/2/2 EP. Demolish refunds half of the scrap and parts.
+- **Workshop:** crafts magazines (a per-run bench cap), medkits and gear (`src/data/recipes.ts`).
+- **Provisioning:** Squad (draft from the Barracks, or the fixed starter squad) -> Loadout (spare
+  magazines per soldier, squad pack, gear) -> Review. Every soldier eats 1 ration; without one they
+  start Weak (70% HP). The loaded magazine comes from the stock while it lasts; when the stock is out,
+  the shelter issues one loaded magazine per soldier for free, so an empty armory never locks you out.
+- **Carry weight:** soldiers have a capacity (role, Toughness, rank). Kit, weapon, magazines, gear,
+  the pack and the mission haul count against it at squad level. Light <= 60%, Normal <= 85%,
+  Heavy <= 100% (slower, louder footsteps), Overloaded above that. Searching takes what fits and
+  leaves the rest in the container ("Too heavy"); **Drop loot** in the HUD makes room.
+- **Banking:** materials from a successful mission go straight to the shelter, so they stay even if
+  the run is lost later. Ammo, medkits and gear come home only if the squad returns.
+- **Settlement:** **Won** (evacuated): everything carried returns, +1 EP. **Retreated** (from the run
+  map, after a mission): carried stock and gear return, no EP. **Lost**: carried stock and gear are gone,
+  banked materials stay. Soldiers do not persist between runs. The debrief lists returned, banked,
+  lost and overflow.
+- **Save keys:** base `evacuation.base.v1` (format 1), run `evacuation.run.v1` (format 4; format 3
+  saves are converted), run log `evacuation.runlog.v1`, squad prefs `evacuation.squad.v1`.
+- **Plain runs:** `?run=<seed>` still starts a run without a base, and Single mission is unchanged;
+  carry weight only applies in shelter expeditions.
+- **Dev:** with dev tools on, the hub has Fill stock / Empty stock / Add 1 EP / Reset base; the run map
+  has Complete run (win); the mission dev menu (shelter missions) has Fill haul and Set load 50/80/95/110%.
+- **Playtest:** `npm run playtest -- scripts/playtest/shelter.bot.ts` plays shelter campaigns
+  (`SHELTER_CAMPAIGNS` x `SHELTER_RUNS`, default 3 x 5) with a looting bot and prints the 13h table.
+- **Preview routes:** `?screen=shelter&fixture=start|built`, `?screen=provision`,
+  `?screen=debrief&fixture=won|lost|retreated`.
+
 ## Soldiers: attributes, ranks, gear (TASK 11)
 
 - **Attributes** (1-10, 5 = no change): Aim +3% accuracy per point, Reflex -4% reload time, Toughness

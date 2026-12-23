@@ -6,7 +6,10 @@ import { card, chip, sectionTitle } from '../components/card';
 import { toast } from '../components/toast';
 import { el } from '../dom';
 import { type SlotCard, slotCards, stockStrip as stockVM } from '../viewmodels/shelterVM';
-import { loadBase, saveBase } from './baseStore';
+import { loadBase, resetBase, saveBase } from './baseStore';
+import { DEV_TOOLS } from '../../data/dev';
+import { type DevBaseAction, applyDevBaseAction } from '../../sim/base/dev';
+import { confirmDialog } from '../components/confirmDialog';
 import { costRow, pips, stockStrip } from './shelterParts';
 import { openArmory, openBarracks, openBuild, openModule, openRecords, openWorkshop } from './shelterSheets';
 
@@ -33,7 +36,9 @@ export function showShelter(host: ShelterHost): void {
   const render = () => {
     const { base, discarded } = loadBase();
     if (discarded) toast(t.base.discarded, 4000);
-    host.root.replaceChildren(hubScreen(base, host, dispatch));
+    const screen = hubScreen(base, host, dispatch);
+    if (DEV_TOOLS.enabled) screen.querySelector('.shelter-box')?.append(devRow(base, render));
+    host.root.replaceChildren(screen);
     host.root.scrollTop = 0;
   };
   const dispatch: ShelterDispatch = (a) => {
@@ -99,4 +104,24 @@ function slotCard(base: BaseState, c: SlotCard, dispatch: ShelterDispatch): HTML
   actions.append(uiButton({ label: H.details, onPress: () => openModule(base, c.id, dispatch) }).el);
   box.append(actions);
   return box;
+}
+
+/** Dev tools on the hub (TASK 13h): stock, EP and a full reset. Saved straight away. */
+function devRow(base: BaseState, render: () => void): HTMLElement {
+  const D = t.base.dev;
+  const apply = (a: DevBaseAction) => {
+    saveBase(applyDevBaseAction(base, a));
+    render();
+  };
+  const row = el('div', 'run-dev');
+  row.append(
+    uiButton({ label: D.fillStock, onPress: () => apply({ type: 'DevSetStock', fill: 'full' }) }).el,
+    uiButton({ label: D.emptyStock, onPress: () => apply({ type: 'DevSetStock', fill: 'empty' }) }).el,
+    uiButton({ label: D.addEp, onPress: () => apply({ type: 'DevAddEp', amount: 1 }) }).el,
+    uiButton({
+      label: D.reset,
+      onPress: () => confirmDialog({ title: D.resetTitle, message: D.resetMessage, confirmLabel: D.reset, cancelLabel: D.cancel, onConfirm: () => (resetBase(), render()) }),
+    }).el,
+  );
+  return row;
 }
