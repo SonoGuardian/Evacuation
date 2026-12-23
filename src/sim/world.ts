@@ -114,6 +114,8 @@ export interface MissionSetup {
   roster?: readonly SoldierState[];
   /** Field medkits the medic can use (null = unlimited, single-mission mode). */
   medkits?: number | null;
+  /** Shelter run (TASK 13): containers also roll banked materials. */
+  shelter?: boolean;
 }
 
 export function createWorld(
@@ -193,7 +195,7 @@ export function createWorld(
     medkits: setup.medkits !== undefined ? setup.medkits : MEDKIT.unlimitedInSingleMission ? null : 0,
     objective: createObjectiveState(mission.objective),
     formation: 'free',
-    containers: createContainers(map, rng, units.map((u) => u.weaponId), mission.lootFill),
+    containers: createContainers(map, rng, units.map((u) => u.weaponId), mission.lootFill, setup.shelter ?? false),
     stash: emptyResources(),
     found: emptyResources(),
     foundGear: [],

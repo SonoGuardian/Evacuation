@@ -33,7 +33,7 @@ export interface Container {
  * trunks on a share of the wrecked cars, and every dumpster. `squadWeapons` decides which ammo the
  * generic `ammo` entries become (one weapon per soldier, so common classes come up more often).
  */
-export function createContainers(map: GridMap, rng: Rng, squadWeapons: readonly WeaponId[], fill = 1): Container[] {
+export function createContainers(map: GridMap, rng: Rng, squadWeapons: readonly WeaponId[], fill = 1, shelter = false): Container[] {
   const out: Container[] = [];
   const add = (x: number, y: number, buildingId: number, tableId: string) => {
     const table = getLootTable(tableId);
@@ -42,7 +42,9 @@ export function createContainers(map: GridMap, rng: Rng, squadWeapons: readonly 
     const kept = rng.chance(fill);
     const intel = kept && rolled === INTEL;
     const item = kept && isItemRoll(rolled) ? rolled.item : null;
-    const contents = kept && rolled !== INTEL && !isItemRoll(rolled) ? rolled : {};
+    const contents: Partial<Resources> = kept && rolled !== INTEL && !isItemRoll(rolled) ? { ...rolled } : {};
+    // Shelter runs (TASK 13b): a second roll for banked materials, after the TASK 8 roll so that roll is unchanged.
+    if (shelter) for (const [id, n] of Object.entries(rollMaterials(rng, tableId))) if (kept) contents[id as ResourceId] = (contents[id as ResourceId] ?? 0) + (n ?? 0);
     out.push({ id: out.length, x, y, kind, table: tableId, buildingId, state: 'closed', contents, intel, item });
   };
   for (const m of map.markers) {
@@ -72,7 +74,8 @@ export function isItemRoll(r: Partial<Resources> | ItemRoll): r is ItemRoll {
 /** Entry weight with the container kind's bias (intel is not biased). */
 function biasedWeight(e: LootEntry, kind: ContainerKind): number {
   const bias = CONTAINERS[kind].bias;
-  if (e.resource === 'intel' || e.resource === 'item') return e.weight;
+  if (e.resource === 'map' || e.resource === 'item') return e.weight;
+  if (e.resource !== 'ammo' && getResource(e.resource).banked) return e.weight;
   return e.weight * (e.resource === 'ammo' || getResource(e.resource).kind === 'ammo' ? bias.ammo : bias.medical);
 }
 
@@ -85,11 +88,24 @@ export function rollContents(rng: Rng, tableId: string, kind: ContainerKind, squ
   for (const e of table.entries) {
     roll -= weightOf(e);
     if (roll >= 0) continue;
-    if (e.resource === 'intel') return INTEL;
+    if (e.resource === 'map') return INTEL;
     if (e.resource === 'item') return e.items?.length ? { item: rng.pick(e.items) } : {};
     if (e.resource === 'ammo' && squadWeapons.length === 0) return {};
     const id: ResourceId = e.resource === 'ammo' ? ammoResource(rng.pick(squadWeapons)) : e.resource;
     return { [id]: rng.int(e.min, e.max) };
+  }
+  return {};
+}
+
+/** The materials roll of a table (empty when it has none). */
+export function rollMaterials(rng: Rng, tableId: string): Partial<Resources> {
+  const m = getLootTable(tableId).materials;
+  if (!m) return {};
+  const total = m.emptyWeight + m.entries.reduce((s, e) => s + e.weight, 0);
+  let roll = rng.next() * total;
+  for (const e of m.entries) {
+    roll -= e.weight;
+    if (roll < 0 && e.resource !== 'ammo' && e.resource !== 'map' && e.resource !== 'item') return { [e.resource]: rng.int(e.min, e.max) };
   }
   return {};
 }
@@ -99,7 +115,7 @@ export function expectedItems(tableId: string, kind: ContainerKind): number {
   const table = getLootTable(tableId);
   const weightOf = (e: LootEntry) => biasedWeight(e, kind);
   const total = table.emptyWeight + table.entries.reduce((s, e) => s + weightOf(e), 0);
-  return table.entries.filter((e) => e.resource !== 'intel' && e.resource !== 'item').reduce((s, e) => s + (weightOf(e) / total) * ((e.min + e.max) / 2), 0);
+  return table.entries.filter((e) => e.resource !== 'map' && e.resource !== 'item').reduce((s, e) => s + (weightOf(e) / total) * ((e.min + e.max) / 2), 0);
 }
 
 /** Expected loot of a whole map (sum over containers x fill): what the briefing's loot band is based on. */

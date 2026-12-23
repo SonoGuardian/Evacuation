@@ -8,8 +8,8 @@ import type { ResourceId } from './resources';
  * squad composition, so found ammo is always usable. Amounts are magazines or items.
  */
 export interface LootEntry {
-  /** `intel`: a map or radio log that reveals part of the map and tightens a hint circle (TASK 8d). */
-  resource: ResourceId | 'ammo' | 'intel' | 'item';
+  /** `map`: a map or radio log that reveals part of the map and tightens a hint circle (TASK 8d). */
+  resource: ResourceId | 'ammo' | 'map' | 'item';
   /** `item` entries (TASK 11c): one piece of gear picked from this pool. */
   items?: readonly GearId[];
   min: number;
@@ -22,11 +22,16 @@ export interface LootTable {
   containers: readonly ContainerKind[];
   emptyWeight: number;
   entries: readonly LootEntry[];
+  /**
+   * Materials (TASK 13b): a second, independent roll for banked resources. Only rolled in shelter runs,
+   * so single missions and base-less runs keep their TASK 8 loot exactly.
+   */
+  materials?: { emptyWeight: number; entries: readonly LootEntry[] };
 }
 
 const ammo = (min: number, max: number, weight: number): LootEntry => ({ resource: 'ammo', min, max, weight });
 const kit = (min: number, max: number, weight: number): LootEntry => ({ resource: 'medkit', min, max, weight });
-const intel = (weight: number): LootEntry => ({ resource: 'intel', min: 1, max: 1, weight });
+const intel = (weight: number): LootEntry => ({ resource: 'map', min: 1, max: 1, weight });
 const gear = (weight: number, items: readonly GearId[]): LootEntry => ({ resource: 'item', items, min: 1, max: 1, weight });
 
 /** Gear pools (TASK 11c): low weight everywhere, higher in police, clinic and warehouse. */
@@ -35,16 +40,18 @@ const POLICE_GEAR: readonly GearId[] = ['vest-light', 'vest-heavy', 'suppressor'
 const CLINIC_GEAR: readonly GearId[] = ['field-bandage', 'field-bandage', 'vest-light'];
 const WAREHOUSE_GEAR: readonly GearId[] = ['boots-quiet', 'ext-mag', 'vest-heavy', 'scope'];
 
+const mat = (resource: ResourceId, min: number, max: number, weight: number): LootEntry => ({ resource, min, max, weight });
+
 export const LOOT_TABLES: Record<string, LootTable> = {
-  house: { containers: ['cabinet', 'shelf'], emptyWeight: 6, entries: [ammo(1, 1, 2), kit(1, 1, 2), gear(0.2, ANY_GEAR)] },
-  shop: { containers: ['shelf', 'crate'], emptyWeight: 4, entries: [ammo(1, 1, 3), kit(1, 1, 2), gear(0.25, ANY_GEAR)] },
-  clinic: { containers: ['medcabinet', 'cabinet'], emptyWeight: 3, entries: [ammo(1, 1, 1), kit(1, 2, 5), intel(0.6), gear(0.8, CLINIC_GEAR)] },
-  police: { containers: ['locker', 'crate'], emptyWeight: 3, entries: [ammo(1, 2, 6), kit(1, 1, 1), intel(1.2), gear(1.2, POLICE_GEAR)] },
-  supermarket: { containers: ['shelf', 'crate'], emptyWeight: 4, entries: [ammo(1, 2, 3), kit(1, 2, 3), gear(0.25, ANY_GEAR)] },
-  warehouse: { containers: ['crate'], emptyWeight: 4, entries: [ammo(1, 2, 5), kit(1, 1, 1), gear(1, WAREHOUSE_GEAR)] },
-  school: { containers: ['locker', 'cabinet'], emptyWeight: 6, entries: [ammo(1, 1, 1), kit(1, 1, 2), intel(1), gear(0.2, ANY_GEAR)] },
-  outdoor: { containers: ['trunk'], emptyWeight: 6, entries: [ammo(1, 1, 2), kit(1, 1, 1), gear(0.15, ANY_GEAR)] },
-  dumpster: { containers: ['dumpster'], emptyWeight: 8, entries: [ammo(1, 1, 1), kit(1, 1, 1)] },
+  house: { containers: ['cabinet', 'shelf'], emptyWeight: 6, entries: [ammo(1, 1, 2), kit(1, 1, 2), gear(0.2, ANY_GEAR)], materials: { emptyWeight: 3, entries: [mat('scrap', 1, 2, 4), mat('rations', 1, 1, 2)] } },
+  shop: { containers: ['shelf', 'crate'], emptyWeight: 4, entries: [ammo(1, 1, 3), kit(1, 1, 2), gear(0.25, ANY_GEAR)], materials: { emptyWeight: 2, entries: [mat('rations', 1, 2, 4), mat('scrap', 1, 1, 2)] } },
+  clinic: { containers: ['medcabinet', 'cabinet'], emptyWeight: 3, entries: [ammo(1, 1, 1), kit(1, 2, 5), intel(0.6), gear(0.8, CLINIC_GEAR)], materials: { emptyWeight: 5, entries: [mat('parts', 1, 1, 1), mat('scrap', 1, 1, 1)] } },
+  police: { containers: ['locker', 'crate'], emptyWeight: 3, entries: [ammo(1, 2, 6), kit(1, 1, 1), intel(1.2), gear(1.2, POLICE_GEAR)], materials: { emptyWeight: 2, entries: [mat('parts', 1, 2, 4), mat('intel', 1, 1, 3), mat('scrap', 1, 1, 1)] } },
+  supermarket: { containers: ['shelf', 'crate'], emptyWeight: 4, entries: [ammo(1, 2, 3), kit(1, 2, 3), gear(0.25, ANY_GEAR)], materials: { emptyWeight: 2, entries: [mat('rations', 2, 3, 5), mat('scrap', 1, 1, 1)] } },
+  warehouse: { containers: ['crate'], emptyWeight: 4, entries: [ammo(1, 2, 5), kit(1, 1, 1), gear(1, WAREHOUSE_GEAR)], materials: { emptyWeight: 1, entries: [mat('scrap', 2, 3, 4), mat('parts', 1, 2, 3)] } },
+  school: { containers: ['locker', 'cabinet'], emptyWeight: 6, entries: [ammo(1, 1, 1), kit(1, 1, 2), intel(1), gear(0.2, ANY_GEAR)], materials: { emptyWeight: 3, entries: [mat('intel', 1, 1, 3), mat('rations', 1, 1, 2), mat('scrap', 1, 1, 1)] } },
+  outdoor: { containers: ['trunk'], emptyWeight: 6, entries: [ammo(1, 1, 2), kit(1, 1, 1), gear(0.15, ANY_GEAR)], materials: { emptyWeight: 3, entries: [mat('scrap', 1, 2, 4), mat('parts', 1, 1, 1)] } },
+  dumpster: { containers: ['dumpster'], emptyWeight: 8, entries: [ammo(1, 1, 1), kit(1, 1, 1)], materials: { emptyWeight: 3, entries: [mat('scrap', 1, 1, 3)] } },
 };
 
 export function getLootTable(id: string): LootTable {

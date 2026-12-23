@@ -986,3 +986,15 @@ Summary of the main choices (details per step below):
 - The resource registry already gets the 13b fields here (weight, banked, cap, category) because the
   base stock needs them; 13b adds the loot side.
 - Watchpost L2/L3 costs were not specified: scrap 8 + parts 4, scrap 10 + parts 5.
+
+### 13b: resources and loot
+- Registry fields: `weightKg`, `banked`, `stockCap` and the category (kept in the existing `kind`
+  field: ammo, medical, material, food, intel).
+- Materials are a second, independent roll per container (`LootTable.materials`), made only in
+  shelter runs (`MissionSetup.shelter`). The TASK 8 roll for ammo, medkits, maps and gear is unchanged
+  and comes first, so single missions and runs without a base keep their loot exactly (acceptance:
+  "TASK 1-12 behaviours unchanged when no base is used").
+- The TASK 8 map-reveal loot kind was called `intel`; it is now `map` so it can't be confused with the
+  intel resource.
+- Mission-end rewards stay ammo/medkits/survivors/gear for now (the spec allows scrap/parts; left out
+  to keep the reward screen unchanged until the bots show whether income needs it).
