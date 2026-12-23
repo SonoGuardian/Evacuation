@@ -12,5 +12,7 @@ export default defineConfig(({ command, isPreview }) => ({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // Seed sweeps (50 maps, bot runs) take 3-4 s locally and can pass 5 s on shared CI runners.
+    testTimeout: 30000,
   },
 }));
