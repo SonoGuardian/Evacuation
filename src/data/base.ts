@@ -6,7 +6,10 @@ import type { Resources } from './resources';
  */
 export const BASE = {
   saveKey: 'evacuation.base.v1',
-  version: 1 as const,
+  /** 2 = TASK 15e loadout presets (v1 saves migrate with none). */
+  version: 2 as const,
+  presetIds: ['A', 'B', 'C'] as const,
+  presetNameMax: 16,
   startSlots: 3,
   maxSlots: 7,
   /** Starting stock (13b). Missing resources start at 0. */

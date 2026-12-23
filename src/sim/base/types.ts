@@ -23,10 +23,19 @@ export interface LoadoutPreset {
   pack: Partial<Resources>;
 }
 
+export type PresetId = 'A' | 'B' | 'C';
+
+export interface NamedPreset {
+  id: PresetId;
+  /** Optional player name; empty shows the letter only. */
+  name: string;
+  preset: LoadoutPreset;
+}
+
 export type RunOutcome = 'won' | 'retreated' | 'lost';
 
 export interface BaseState {
-  version: 1;
+  version: 2;
   /** Created once by the UI at first launch (outside the sim). */
   seed: string;
   stock: Resources;
@@ -38,6 +47,8 @@ export interface BaseState {
   expansionPoints: number;
   stats: { runsStarted: number; runsWon: number; runsRetreated: number; runsLost: number };
   lastLoadout?: LoadoutPreset;
+  /** Saved loadouts A, B, C (TASK 15e). */
+  loadoutPresets: NamedPreset[];
   /** Per-run counters reset at StartExpedition (Workshop ammo bench, Infirmary medkits, CP reroll). */
   runCounters: { ammoCrafted: number; medkitsCrafted: number };
 }

@@ -3,7 +3,7 @@ import { CORE_MODULES, MODULE_IDS } from '../../data/modules';
 import { emptyResources, RESOURCE_IDS, type Resources } from '../../data/resources';
 import { GEAR_IDS, type ItemId } from '../../data/items';
 import { stockCaps } from './effects';
-import type { BaseState } from './types';
+import type { BaseState, NamedPreset } from './types';
 
 /** A new shelter (13b start values): core modules at L1, 3 slots, starting stock. */
 export function createBase(seed: string): BaseState {
@@ -17,6 +17,7 @@ export function createBase(seed: string): BaseState {
     expansionPoints: 0,
     stats: { runsStarted: 0, runsWon: 0, runsRetreated: 0, runsLost: 0 },
     runCounters: { ammoCrafted: 0, medkitsCrafted: 0 },
+    loadoutPresets: [],
   };
 }
 
@@ -29,7 +30,7 @@ const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isF
 export function parseBase(raw: unknown): BaseState | null {
   if (!raw || typeof raw !== 'object') return null;
   const b = raw as Partial<BaseState>;
-  if (b.version !== BASE.version || typeof b.seed !== 'string' || !b.stock || typeof b.stock !== 'object') return null;
+  if (((b.version as number) !== 1 && b.version !== BASE.version) || typeof b.seed !== 'string' || !b.stock || typeof b.stock !== 'object') return null;
   const stock = emptyResources();
   for (const id of RESOURCE_IDS) {
     const v = (b.stock as Partial<Resources>)[id] ?? 0;
@@ -46,7 +47,15 @@ export function parseBase(raw: unknown): BaseState | null {
     stock,
     armory,
     runCounters: b.runCounters ?? { ammoCrafted: 0, medkitsCrafted: 0 },
+    // v1 -> v2 (TASK 15e): presets added, nothing else changes.
+    version: BASE.version,
+    loadoutPresets: parsePresets(b.loadoutPresets),
   };
+}
+
+function parsePresets(raw: unknown): NamedPreset[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((p): p is NamedPreset => !!p && BASE.presetIds.includes(p.id) && typeof p.name === 'string' && !!p.preset && Array.isArray(p.preset.soldiers) && typeof p.preset.pack === 'object').slice(0, BASE.presetIds.length);
 }
 
 /**

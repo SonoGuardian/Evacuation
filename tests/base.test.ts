@@ -20,7 +20,7 @@ describe('shelter state (TASK 13a)', () => {
   it('discards corrupt or mismatched data', () => {
     const base = createBase('b');
     expect(parseBase(null)).toBeNull();
-    expect(parseBase({ ...base, version: 2 })).toBeNull();
+    expect(parseBase({ ...base, version: 3 })).toBeNull();
     expect(parseBase({ ...base, stock: { ...base.stock, scrap: -1 } })).toBeNull();
     expect(parseBase({ ...base, slots: 9 })).toBeNull();
     expect(parseBase({ ...base, modules: [] })).toBeNull();
