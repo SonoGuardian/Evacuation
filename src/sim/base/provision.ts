@@ -193,6 +193,8 @@ export function startExpedition(
       effects: { reinforcementDelaySec: reinforcementDelayBonus(base), firstGroupSmaller: firstGroupSmaller(base), campHealBonus: campHealBonus(base) },
     },
   };
+  const nonZero = Object.fromEntries(Object.entries(used).filter(([, n]) => n > 0));
+  run.log = [{ type: 'provisioning', squad: roster.length, resources: nonZero, items: planItems(plan).length, rations: rationsPaid, loadPct: Math.round((check.loadKg / Math.max(1, check.capacityKg)) * 100) }];
   const next = startOfRun({
     ...base,
     stock,

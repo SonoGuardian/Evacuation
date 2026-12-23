@@ -149,6 +149,7 @@ export function testWorld(rows: string[], units: Unit[], zombies: Zombie[] = [],
     carryWeight: false,
     packKg: 0,
     loadLevel: 'light',
+    loadStats: { haulPeakKg: 0, lootRefusedKg: 0, ticks: [0, 0, 0, 0] },
     nextId: 1000,
     rng: new Rng(seed),
   };

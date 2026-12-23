@@ -1,6 +1,6 @@
 import { getWeapon } from '../../data/weapons';
 import { RUN } from '../../data/run';
-import { addResources, ammoResource, emptyResources } from '../../data/resources';
+import { type ResourceId, type Resources, addResources, ammoResource, emptyResources, getResource } from '../../data/resources';
 import { ammoPct, heal, hpPct, startingRoster, topUpAmmo, weaponOf } from './roster';
 import { applyReward, cacheOptions, earnedReward, isSilent, rollGear } from './rewards';
 import { EQUIP_PHASES, equip, unequip } from './equip';
@@ -72,6 +72,9 @@ export function applyRunAction(run: RunState, action: RunAction): RunState {
     }
     case 'ShiftMags':
       return shiftMags(run, action.soldierId, action.delta);
+    case 'Retreat':
+      if (run.phase !== 'map' || !run.provisioned) return run;
+      return end(addLog({ ...run, retreated: true }, { type: 'retreat', layer: run.position.layer }), 'retreated');
     case 'CampHeal': {
       const target = run.roster.find((s) => s.id === action.soldierId);
       if (run.phase !== 'camp' || !run.camp || !target || run.pack.resources.medkit <= 0 || target.hp >= target.maxHp) return run;
@@ -187,11 +190,13 @@ function completeMission(run: RunState, result: MissionResult): RunState {
   ];
   const medkit = result.medkitsLeft ?? run.pack.resources.medkit;
   let reserve = { ...run.pack.resources, medkit };
-  // The stash is only brought home on success (TASK 8c).
-  if (result.outcome === 'success' && result.stash) reserve = addResources(reserve, result.stash);
+  // The stash is only brought home on success (TASK 8c). Banked materials wait for BankMissionLoot (13f).
+  const split = splitBanked(result.outcome === 'success' ? (result.stash ?? {}) : {});
+  reserve = addResources(reserve, split.carried);
   // Gear found comes home on success too; a fallen soldier's equipment is lost with them (TASK 11c).
   const gear = result.outcome === 'success' ? (result.gear ?? []) : [];
   let next: RunState = { ...run, roster: withRecords, fallen, pack: { resources: reserve, items: [...run.pack.items, ...gear] } };
+  if (Object.keys(split.banked).length > 0) next = { ...next, toBank: addPartial(run.toBank ?? {}, split.banked) };
   const reward = earnedReward(node, result);
   if (reward) next = applyReward(next, reward, node.id);
   const silent = silentRun;
@@ -209,6 +214,7 @@ function completeMission(run: RunState, result: MissionResult): RunState {
     hpPctAtEnd: round2(hpPct(roster)),
     found: result.outcome === 'success' ? (result.foundItems ?? 0) : 0,
     paid: reward && reward.kind !== 'survivor' ? reward.amount : 0,
+    ...(result.load ? { haulPeakKg: result.load.haulPeakKg, lootRefusedKg: result.load.lootRefusedKg, encumbrance: result.load.encumbrance } : {}),
   });
   for (const itemId of gear) next = addLog(next, { type: 'gear', itemId, from: 'mission' });
   for (const a of xp.awards) next = addLog(next, { type: 'xp', soldierId: a.soldierId, gained: a.gained.total, rankFrom: a.rankFrom, rankTo: a.rankTo });
@@ -223,7 +229,7 @@ function advance(run: RunState): RunState {
   return { ...run, phase: 'map', position: { layer: run.position.layer + 1, nodeId: null }, camp: null, lastResult: null };
 }
 
-function end(run: RunState, outcome: 'won' | 'lost' | 'abandoned'): RunState {
+function end(run: RunState, outcome: 'won' | 'lost' | 'abandoned' | 'retreated'): RunState {
   const done = addLog(run, {
     type: 'end',
     outcome,
@@ -275,4 +281,22 @@ function shiftMags(run: RunState, soldierId: number, delta: number): RunState {
     roster: run.roster.map((x) => (x.id === soldierId ? { ...x, ammo: { ...x.ammo, spare } } : x)),
     pack: { ...run.pack, resources: { ...run.pack.resources, [id]: pack } },
   };
+}
+
+/** Banked materials (scrap, parts, rations, intel) apart from what the squad carries on. */
+function splitBanked(stash: Partial<Resources>): { banked: Partial<Resources>; carried: Partial<Resources> } {
+  const banked: Partial<Resources> = {};
+  const carried: Partial<Resources> = {};
+  for (const [id, n] of Object.entries(stash) as [ResourceId, number][]) {
+    if (!n) continue;
+    if (getResource(id).banked) banked[id] = n;
+    else carried[id] = n;
+  }
+  return { banked, carried };
+}
+
+function addPartial(a: Partial<Resources>, b: Partial<Resources>): Partial<Resources> {
+  const out = { ...a };
+  for (const [id, n] of Object.entries(b) as [ResourceId, number][]) out[id] = (out[id] ?? 0) + n;
+  return out;
 }

@@ -6,7 +6,7 @@ import type { DropLootCommand } from './commands';
 import type { Container } from './containers';
 import { loadLevel } from './encumbrance';
 import { pushEvent } from './events';
-import { DROP_ORDER, capacityTotal, haulCapacity, loadFraction, loadTotal } from './load';
+import { DROP_ORDER, capacityTotal, haulCapacity, haulWeight, loadFraction, loadTotal, weightOf } from './load';
 import { buildingAt } from './map';
 import { tileOf } from './types';
 import { type Unit, isAlive } from './unit';
@@ -54,6 +54,7 @@ export function takeContents(world: World, unit: Unit, c: Container): Partial<Re
     }
   }
   if (leftCount > 0) {
+    if (fresh && c.state === 'closed') world.loadStats.lootRefusedKg += weightOf(left) + leftItems.reduce((a, g) => a + itemKg(g), 0);
     c.state = 'partial';
     c.contents = left;
     c.item = leftItems[0] ?? null;
@@ -131,6 +132,8 @@ export function stepLoad(world: World): void {
   for (const u of world.units) if (u.diedAt === world.tick) dropKit(world, u);
   if (!world.units.some(isAlive)) return;
   const level = loadLevel(loadFraction(world));
+  world.loadStats.ticks[LOAD_LEVELS.indexOf(level)]++;
+  world.loadStats.haulPeakKg = Math.max(world.loadStats.haulPeakKg, Math.round(haulWeight(world) * 10) / 10);
   if (level !== world.loadLevel) {
     world.loadLevel = level;
     pushEvent(world, 'LoadChanged', { params: { level: LOAD_LEVELS.indexOf(level) } });

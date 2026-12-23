@@ -93,6 +93,15 @@ export interface MissionResult {
   gear?: GearId[];
   /** Detailed report (TASK 7b). Not kept in the saved run state (see reducer). */
   report?: PublicReport;
+  /** Carry weight numbers (13f), shelter runs only. */
+  load?: MissionLoad;
+}
+
+/** Per-mission carry weight numbers for the run log (13f). Shares are 0..1 of the mission time. */
+export interface MissionLoad {
+  haulPeakKg: number;
+  lootRefusedKg: number;
+  encumbrance: { light: number; normal: number; heavy: number; overloaded: number };
 }
 
 export type RunLogEntry =
@@ -126,7 +135,16 @@ export type RunLogEntry =
       found?: number;
       /** Supplies paid as the node's reward (ammo / medkits). */
       paid?: number;
+      /** Carry weight numbers (13f), shelter runs only. */
+      haulPeakKg?: number;
+      lootRefusedKg?: number;
+      encumbrance?: MissionLoad['encumbrance'];
     }
+  /** Shelter runs (13f): what the expedition took, what a mission banked, a retreat, the settlement. */
+  | { type: 'provisioning'; squad: number; resources: Partial<Resources>; items: number; rations: number; loadPct: number }
+  | { type: 'banking'; nodeId: string; banked: Partial<Resources>; overflow: Partial<Resources> }
+  | { type: 'retreat'; layer: number }
+  | { type: 'settlement'; outcome: 'won' | 'retreated' | 'lost'; returned: Partial<Resources>; lost: Partial<Resources>; overflow: Partial<Resources>; epEarned: number }
   | { type: 'camp'; rest: boolean; medkitsUsed: number }
   | { type: 'equip'; soldierId: number; itemId: ItemId; slot: ItemSlot; on: boolean }
   | { type: 'gear'; itemId: GearId; from: 'mission' | 'cache' | 'camp' }
@@ -134,7 +152,7 @@ export type RunLogEntry =
   | { type: 'cache'; picked: RewardKind }
   /** A callsign changed (TASK 12d). Names are not logged, only that it happened. */
   | { type: 'rename' }
-  | { type: 'end'; outcome: 'won' | 'lost' | 'abandoned'; missionsCleared: number; fallenCount: number; seed: string };
+  | { type: 'end'; outcome: 'won' | 'lost' | 'abandoned' | 'retreated'; missionsCleared: number; fallenCount: number; seed: string };
 
 export type RunPhase = 'map' | 'briefing' | 'mission' | 'result' | 'camp' | 'cache' | 'won' | 'lost';
 
@@ -160,6 +178,8 @@ export interface RunState {
   settlement?: Settlement;
   /** The player went home from the run map (13f). */
   retreated?: boolean;
+  /** Banked materials of the last successful mission, waiting for BankMissionLoot (13f). */
+  toBank?: Partial<Resources>;
   map: RunNode[][];
   /** nodeId = chosen node of the current layer (null while choosing). */
   position: { layer: number; nodeId: string | null };
@@ -214,6 +234,8 @@ export type RunAction =
   | { type: 'SetFireMode'; soldierId: number; mode: FireMode }
   /** Briefing/map (13e): move spare magazines between a soldier and the pack (delta > 0 = to the soldier). */
   | { type: 'ShiftMags'; soldierId: number; delta: number }
+  /** Run map (13f): go home now. Everything carried returns to the shelter, no EP. */
+  | { type: 'Retreat' }
   | { type: 'DevAddMedkits' }
   | { type: 'DevAddAmmo' }
   | { type: 'DevSkipToFinal' }

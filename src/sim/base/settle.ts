@@ -5,6 +5,7 @@ import { getRole } from '../../data/roles';
 import { getWeapon } from '../../data/weapons';
 import type { RunState, SoldierState } from '../run/types';
 import { addToStock } from './base';
+import { bankMissionLoot, bankingOverflow } from './bank';
 import { pantryProduction } from './effects';
 import type { BaseState, RunOutcome, SettleResult, Settlement } from './types';
 
@@ -51,6 +52,12 @@ export function carried(run: RunState): { resources: Partial<Resources>; items: 
 export function settleRun(base: BaseState, run: RunState): SettleResult | null {
   const outcome = runOutcome(run);
   if (!outcome || run.settled) return null;
+  // A final mission won: its materials are banked first (13f), like any successful mission.
+  const banked = bankMissionLoot(base, run);
+  if (banked) {
+    base = banked.base;
+    run = banked.run;
+  }
   const home = carried(run);
   const summary: Settlement = {
     outcome,
@@ -59,7 +66,7 @@ export function settleRun(base: BaseState, run: RunState): SettleResult | null {
     returnedItems: [],
     lost: {},
     lostItems: [],
-    overflow: {},
+    overflow: bankingOverflow(run),
     rationsSpent: run.provisioned?.rations ?? 0,
     epEarned: 0,
     produced: {},
@@ -74,7 +81,7 @@ export function settleRun(base: BaseState, run: RunState): SettleResult | null {
     next = { ...next, stock: r.stock, armory: [...next.armory, ...home.items] };
     summary.returned = r.added;
     summary.returnedItems = home.items;
-    summary.overflow = r.overflow;
+    for (const [id, n] of Object.entries(r.overflow)) summary.overflow[id as keyof Resources] = (summary.overflow[id as keyof Resources] ?? 0) + (n ?? 0);
     if (outcome === 'won') {
       summary.epEarned = EXPANSION.epPerWin;
       next.expansionPoints += EXPANSION.epPerWin;
@@ -88,5 +95,6 @@ export function settleRun(base: BaseState, run: RunState): SettleResult | null {
       }
     } else next.stats.runsRetreated++;
   }
-  return { base: next, run: { ...run, settled: true, settlement: summary }, summary };
+  const log = [...run.log, { type: 'settlement' as const, outcome, returned: summary.returned, lost: summary.lost, overflow: summary.overflow, epEarned: summary.epEarned }];
+  return { base: next, run: { ...run, settled: true, settlement: summary, log }, summary };
 }

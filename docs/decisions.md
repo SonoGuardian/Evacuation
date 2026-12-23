@@ -1044,3 +1044,16 @@ Summary of the main choices (details per step below):
   Medkits are pack-only, items move with the existing Equip/Unequip actions.
 - Module effects (Watchpost delay, Infirmary camp heal) are snapshotted into `run.provisioned.effects`
   at the start, so building during a run can't change it.
+
+### 13f: banking, retreat, settlement (sim side)
+- The run reducer stays base-free: on a successful mission it moves banked materials of the haul into
+  `run.toBank`; the UI then applies `bankMissionLoot(base, run)` right away and saves both. That is
+  BankMissionLoot. It clears `toBank`, so it can't bank twice. Settlement banks any leftover `toBank`
+  first, so a won final mission's materials are banked even if the UI never got to it.
+- Retreat is a run action, allowed on the run map only, and only in shelter runs. It ends the run like a
+  loss (`phase: 'lost'`, `retreated: true`, end log outcome `retreated`); settlement treats it as
+  "everything carried returns, no EP".
+- Settlement overflow = overflow while banking during the run + overflow while returning/producing.
+- Run log: `provisioning` (first entry), `banking` per mission, `retreat`, `settlement`, and the mission
+  entries gain `haulPeakKg`, `lootRefusedKg` (counted once per container, when it is first left
+  partial) and `encumbrance` time shares.

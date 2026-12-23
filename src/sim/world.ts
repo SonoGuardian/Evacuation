@@ -112,6 +112,8 @@ export interface World {
   packKg: number;
   /** Load level last reported (LoadChanged event). */
   loadLevel: LoadLevel;
+  /** Run log numbers (13f): heaviest haul, loot left behind as too heavy, ticks per load level. */
+  loadStats: { haulPeakKg: number; lootRefusedKg: number; ticks: [number, number, number, number] };
   nextId: number;
   rng: Rng;
 }
@@ -221,6 +223,7 @@ export function createWorld(
     carryWeight: setup.shelter ?? false,
     packKg: setup.packKg ?? 0,
     loadLevel: 'light',
+    loadStats: { haulPeakKg: 0, lootRefusedKg: 0, ticks: [0, 0, 0, 0] },
     nextId: Math.max(0, ...units.map((u) => u.id)) + 1,
     rng,
   };
@@ -278,6 +281,7 @@ export function snapshot(world: World): string {
     stash: world.stash,
     foundGear: world.foundGear,
     loadLevel: world.loadLevel,
+    loadStats: world.loadStats,
     explored: world.explored,
     reveals: world.reveals,
   });
