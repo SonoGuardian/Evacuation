@@ -1,3 +1,4 @@
+import { replaceKeepingScroll } from './keepScroll';
 import { WEAPONS, type WeaponId, getWeapon } from '../../data/weapons';
 import { ammoResource } from '../../data/resources';
 import { t } from '../../i18n/en';
@@ -37,7 +38,7 @@ export function showProvision(host: ProvisionHost): void {
   let plan: ExpeditionPlan = autoFill(base, options.filter((s) => chosen.includes(s.id)));
   let step = 0;
 
-  const render = () => {
+  const render = (keep = true) => {
     const P = t.base.provision;
     const root = el('div', 'main-menu shelter');
     const box = el('div', 'menu-box shelter-box');
@@ -57,12 +58,11 @@ export function showProvision(host: ProvisionHost): void {
     else nav.append(uiButton({ label: P.start, variant: 'primary', disabled: !s.canStart, onPress: start }).el);
     box.append(nav);
     root.append(box);
-    host.root.replaceChildren(root);
+    replaceKeepingScroll(host.root, root, keep);
   };
   const go = (n: number) => {
     step = n;
-    render();
-    host.root.scrollTop = 0;
+    render(false);
   };
   const setPlan = (p: ExpeditionPlan) => {
     plan = p;
@@ -156,7 +156,7 @@ export function showProvision(host: ProvisionHost): void {
     host.started(res.run);
   }
 
-  render();
+  render(false);
 }
 
 function stepper(step: number): HTMLElement {

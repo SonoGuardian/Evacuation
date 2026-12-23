@@ -1,3 +1,4 @@
+import { replaceKeepingScroll } from './keepScroll';
 import { t } from '../../i18n/en';
 import { applyBaseAction, type BaseAction } from '../../sim/base/actions';
 import type { BaseState } from '../../sim/base/types';
@@ -33,13 +34,12 @@ export function showShelter(host: ShelterHost): void {
     host.root.replaceChildren(hubScreen(base, host, (a) => applyBaseAction(base, a) !== base));
     return;
   }
-  const render = () => {
+  const render = (keep = true) => {
     const { base, discarded } = loadBase();
     if (discarded) toast(t.base.discarded, 4000);
     const screen = hubScreen(base, host, dispatch);
     if (DEV_TOOLS.enabled) screen.querySelector('.shelter-box')?.append(devRow(base, render));
-    host.root.replaceChildren(screen);
-    host.root.scrollTop = 0;
+    replaceKeepingScroll(host.root, screen, keep);
   };
   const dispatch: ShelterDispatch = (a) => {
     const before = loadBase().base;
@@ -49,7 +49,7 @@ export function showShelter(host: ShelterHost): void {
     render();
     return true;
   };
-  render();
+  render(false);
 }
 
 function hubScreen(base: BaseState, host: ShelterHost, dispatch: ShelterDispatch): HTMLElement {
