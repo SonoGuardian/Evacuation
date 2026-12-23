@@ -1175,3 +1175,16 @@ Summary of the main choices (details per step below):
   dusk/night tint, the hatch lamp blinks at night. The watchpost glows faint green at night.
 - New setting "Shelter animations" (default on). `shouldAnimate` = setting on and reduced motion off;
   with it off the scene draws one static frame (no tweens, fx end at once).
+
+### 14e/14f: departure, return, feedback
+- Feedback is a pure mapping from (before, after, action) to events (`actionFx`); a no-op result gives
+  nothing, so re-applying a result never replays. The queue (`FxQueue`) never blocks input for
+  feedback (<= 0.6 s each); only departure and return are "moments" (<= 1.5 s) that a tap skips.
+- With animations off every item ends at once and its callback runs (end state, no movement).
+- Departure plays after StartExpedition (the plan is already committed), before the run map. Return
+  plays once per debrief per page load, before the end screen; a reload on the debrief plays it again.
+- Return parameters: group = survivors (won), at most 2 (retreated), 0 (lost: empty hatch, lamp blink);
+  crates = loot stage 1-3 from banked + returned units (<10, <25, more); overflow leaves 2 crates outside.
+  A won run with EP makes the next rubble cell glow once.
+- Spent resources float up from the stock strip as "−6 Scrap, 2 Parts" (DOM; no motion under reduced
+  motion). No audio assets; there are no sound hooks to call yet.

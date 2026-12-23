@@ -18,6 +18,8 @@ export interface RunFlowHost {
   newRunSeed: () => string;
   /** The shelter hub (TASK 13g). */
   showShelter?: () => void;
+  /** Shelter return animation before the debrief (TASK 14e); calls `done` when finished or skipped. */
+  playReturn?: (run: RunState, done: () => void) => void;
 }
 
 /** Shows the screen for the run's phase and starts missions. Only dispatches actions. */
@@ -25,6 +27,8 @@ export class RunFlow {
   private readonly store: RunStore;
   /** The run as the previous screen showed it (for "changes since last screen"). */
   private shown: RunState | null = null;
+  /** The return animation plays once per debrief on this page. */
+  private returnPlayed = false;
 
   constructor(
     private readonly host: RunFlowHost,
@@ -64,6 +68,12 @@ export class RunFlow {
         break;
       case 'won':
       case 'lost':
+        if (run.settlement && this.host.playReturn && !this.returnPlayed) {
+          this.returnPlayed = true;
+          this.shown = prev;
+          this.host.playReturn(run, () => this.show());
+          return;
+        }
         root.replaceChildren(
           runEndScreen(run, {
             newRun: () => RunFlow.start(this.host, this.host.newRunSeed()).show(),

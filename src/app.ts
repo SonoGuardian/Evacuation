@@ -1,3 +1,4 @@
+import { playDeparture, playReturn } from './ui/base/shelterMoments';
 import { SHELTER_SCENE_KEY, ShelterScene } from './render/shelter/ShelterScene';
 import type { ShelterSceneControl } from './ui/base/shelterScreen';
 import Phaser from 'phaser';
@@ -132,6 +133,7 @@ export class App {
       showMenu: () => this.showMenu(),
       newRunSeed: () => String(randomSeed()),
       showShelter: () => this.showShelter(),
+      playReturn: (run, done) => playReturn(this.shelterScene(), this.menuRoot, run, done),
     };
   }
 
@@ -149,7 +151,7 @@ export class App {
           root: this.menuRoot,
           cancel: () => this.showShelter(),
           runSeed: () => String(randomSeed()),
-          started: (run) => new RunFlow(this.runHost(), run).show(),
+          started: (run) => playDeparture(this.shelterScene(), this.menuRoot, run, () => new RunFlow(this.runHost(), run).show()),
         });
       },
     });
