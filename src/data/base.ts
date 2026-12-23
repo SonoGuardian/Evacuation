@@ -11,8 +11,8 @@ export const BASE = {
   maxSlots: 7,
   /** Starting stock (13b). Missing resources start at 0. */
   startStock: {
-    scrap: 10,
-    parts: 4,
+    scrap: 3,
+    parts: 2,
     rations: 12,
     intel: 2,
     'ammo.rifle': 12,

@@ -28,7 +28,7 @@ describe('shelter view-models (TASK 13g)', () => {
   });
 
   it('module cards: core first, affordable / short / maxed, empty and locked slots', () => {
-    let b = createBase('v');
+    let b = withStartStock(createBase('v'));
     const cards = slotCards(b);
     expect(cards.slice(0, 2).map((c) => c.kind === 'module' && c.id)).toEqual(['commandPost', 'storage']);
     expect(cards.filter((c) => c.kind === 'empty')).toHaveLength(3);
@@ -56,7 +56,7 @@ describe('shelter view-models (TASK 13g)', () => {
   });
 
   it('recipe rows: locked without a Workshop, capped after the bench limit', () => {
-    let b: BaseState = createBase('v');
+    let b: BaseState = withStartStock(createBase('v'));
     expect(recipeRows(b, (id) => id).every((r) => r.block === 'locked')).toBe(true);
     b = applyBaseAction(b, { type: 'Build', moduleId: 'workshop', slot: 1 });
     b = { ...b, stock: { ...b.stock, 'ammo.rifle': 0 } };
@@ -106,3 +106,8 @@ describe('shelter view-models (TASK 13g)', () => {
     expect(empty.lines).toEqual(['Nothing changed hands.']);
   });
 });
+
+/** The 13b starting stock (scrap 10, parts 4): enough for the first builds these tests make. */
+function withStartStock(b: BaseState): BaseState {
+  return { ...b, stock: { ...b.stock, scrap: 10, parts: 4 } };
+}

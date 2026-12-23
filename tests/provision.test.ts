@@ -9,7 +9,8 @@ import { getWeapon } from '../src/data/weapons';
 import { weaponOf } from '../src/sim/run/roster';
 
 const withBarracks = (): BaseState => {
-  const b = createBase('shelter-1');
+  const b0 = createBase('shelter-1');
+  const b = { ...b0, stock: { ...b0.stock, scrap: 10, parts: 4 } };
   return applyBaseAction(b, { type: 'Build', moduleId: 'barracks', slot: 1 });
 };
 

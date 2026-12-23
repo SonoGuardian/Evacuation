@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { RECIPES } from '../src/data/recipes';
 import { createBase } from '../src/sim/base/base';
-import { applyBaseAction, craftAllowance, nextSlotCost, recipeCost, startOfRun } from '../src/sim/base/actions';
+import { applyBaseAction, canAfford, craftAllowance, nextLevelCost, nextSlotCost, recipeCost, startOfRun } from '../src/sim/base/actions';
+import { MODULES, type ModuleId } from '../src/data/modules';
 import { campHealBonus, firstGroupSmaller, moduleLevel, reinforcementDelayBonus, squadSizeCap, stockCaps } from '../src/sim/base/effects';
 import type { BaseState } from '../src/sim/base/types';
 import { createPressure } from '../src/sim/pressure';
@@ -92,5 +93,16 @@ describe('shelter modules (TASK 13d)', () => {
     const delayed: BaseState = { ...b, modules: b.modules.map((m) => (m.id === 'pantry' ? { ...m, readyIn: 1 } : m)) };
     expect(moduleLevel(delayed, 'pantry')).toBe(0);
     expect(moduleLevel(startOfRun(delayed), 'pantry')).toBe(1);
+  });
+});
+
+describe('starting stock', () => {
+  it('a new shelter cannot afford any build or upgrade', () => {
+    const b = createBase('fresh');
+    for (const id of Object.keys(MODULES) as ModuleId[]) {
+      const built = b.modules.some((m) => m.id === id);
+      const cost = built ? nextLevelCost(b, id) : MODULES[id].cost[0];
+      if (cost) expect(canAfford(b.stock, cost), id).toBe(false);
+    }
   });
 });

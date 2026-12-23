@@ -11,7 +11,7 @@ const won = (run: RunState): RunState => ({ ...run, phase: 'won' });
 describe('shelter state (TASK 13a)', () => {
   it('starts with the 13b values and survives a JSON round trip', () => {
     const base = createBase('b1');
-    expect(base.stock).toMatchObject({ scrap: 10, parts: 4, rations: 12, intel: 2, 'ammo.rifle': 12, 'ammo.dmr': 8, 'ammo.pdw': 6, medkit: 3 });
+    expect(base.stock).toMatchObject({ scrap: 3, parts: 2, rations: 12, intel: 2, 'ammo.rifle': 12, 'ammo.dmr': 8, 'ammo.pdw': 6, medkit: 3 });
     expect(base.slots).toBe(3);
     expect(base.modules.map((m) => [m.id, m.level, m.slot])).toEqual([['commandPost', 1, 'core'], ['storage', 1, 'core']]);
     expect(parseBase(JSON.parse(JSON.stringify(base)))).toEqual(base);
@@ -30,9 +30,9 @@ describe('shelter state (TASK 13a)', () => {
 
   it('stock is capped; the excess is reported as overflow', () => {
     const base = createBase('b');
-    const r = addToStock(base, { scrap: 15, intel: 1 });
+    const r = addToStock(base, { scrap: 22, intel: 1 });
     expect(r.stock.scrap).toBe(20);
-    expect(r.added).toEqual({ scrap: 10, intel: 1 });
+    expect(r.added).toEqual({ scrap: 17, intel: 1 });
     expect(r.overflow).toEqual({ scrap: 5 });
   });
 

@@ -1102,7 +1102,7 @@ Summary of the main choices (details per step below):
   because the bot doesn't spend fast enough and caps would hide the haul.
 - Known gaps (bot numbers, not tuned further, wait for a human playtest): materials per won run are
   about half the target because won runs average under 2 looting missions; the first upgrade is always
-  affordable (start stock already covers a Pantry); spare mags brought is ~100% of stock because
+  affordable after the first run (one mission banks ~10 scrap); spare mags brought is ~100% of stock because
   Auto-fill takes everything; retreats are rare because the bot's retreat rule is cautious.
 - Dev tools: hub Fill stock / Empty stock / Add 1 EP / Reset base (confirm); run map Complete run (win)
   (`DevWinRun`); mission Fill haul (`DevFillHaul`, scrap up to the free capacity) and Set load
@@ -1118,3 +1118,7 @@ Summary of the main choices (details per step below):
 5. Storage full and bench caps: `tests/modules.test.ts`, `tests/banking.test.ts`.
 6. Reload persistence: base and run saved after every step; v3 run conversion covered in tests.
 7. Single mission unaffected: TASK 1-12 tests unchanged and green; carry weight off without a base.
+- **Starting stock lowered (Sono, after 13h):** scrap 10 -> 3, parts 4 -> 2, so a new shelter can't
+  build or upgrade anything before the first expedition (the cheapest build, Pantry, needs scrap 5).
+  Test: `tests/modules.test.ts` "a new shelter cannot afford any build or upgrade". Bot after the change:
+  the first build is still affordable after every first run (one mission banks ~10 scrap).
