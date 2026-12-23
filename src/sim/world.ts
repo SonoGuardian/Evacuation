@@ -126,6 +126,8 @@ export interface MissionSetup {
   shelter?: boolean;
   /** Shelter runs: weight of the pack (spare ammo, items) brought along, without medkits. */
   packKg?: number;
+  /** Watchpost effect (TASK 13d): first reinforcement later / smaller. */
+  watchpost?: { delaySec: number; firstSmaller: number };
 }
 
 export function createWorld(
@@ -187,7 +189,7 @@ export function createWorld(
     shots: [],
     noises: [],
     lastLoudNoise: null,
-    pressure: createPressure(mission.pressure),
+    pressure: createPressure(mission.pressure, setup.watchpost?.delaySec ?? 0, setup.watchpost?.firstSmaller ?? 0),
     events: [],
     eventSeq: 0,
     stats: {

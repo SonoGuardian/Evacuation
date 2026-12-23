@@ -1016,3 +1016,17 @@ Summary of the main choices (details per step below):
   with the weapon). Recovered gear goes home like found gear. If the survivors are then over capacity,
   hauled resources are dropped heaviest first (ties by id), then found gear heaviest first.
 - The haul is `world.stash` (renamed in docs only, to keep TASK 8 code unchanged).
+
+### 13d: modules, slots, crafting
+- `applyBaseAction` (src/sim/base/actions.ts) is pure; any invalid action returns the same object.
+- Slots are numbered 1..`slots`; Build names the slot. Demolish refunds half of the scrap and parts
+  spent over all levels (rounded down), clamped by the storage caps like any income.
+- Workshop L3 discount: each cost x0.8 rounded, at least 1 (scrap 1 stays 1).
+- Crafting refuses when the result would not fit under the stock cap (nothing is wasted silently).
+  Gear goes to the armory, which has no cap.
+- Ammo bench cap counts magazines (L1: 2 = one rifle/PDW craft). Counters reset in `startOfRun`,
+  which also moves delayed builds one run closer (`buildDelayRuns` is 0 everywhere, so builds are instant).
+- Infirmary medkits: the spec gives no cost, so a `medkit` recipe costs scrap 1, parts 1, rations 1,
+  limited to 1 (L2) or 3 (L3) per run.
+- Watchpost: the first reinforcement comes 20/40/60 s later; L3 makes the first group one zombie
+  smaller (at least 1). Passed to the mission through `MissionSetup.watchpost`.

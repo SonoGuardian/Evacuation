@@ -18,10 +18,16 @@ export interface PressureState {
   /** Zombies spawned so far (capped by cfg.maxTotal). */
   spawned: number;
   groups: number;
+  /** Zombies fewer in the first group (Watchpost L3). */
+  firstSmaller?: number;
 }
 
-export function createPressure(cfg: PressureConfig | null): PressureState | null {
-  return cfg ? { cfg, nextIn: cfg.startSeconds, spawned: 0, groups: 0 } : null;
+/**
+ * Watchpost (TASK 13d): the first group comes `delaySec` later and, with `firstSmaller`, one zombie
+ * smaller. Both 0 outside shelter runs.
+ */
+export function createPressure(cfg: PressureConfig | null, delaySec = 0, firstSmaller = 0): PressureState | null {
+  return cfg ? { cfg, nextIn: cfg.startSeconds + delaySec, spawned: 0, groups: 0, firstSmaller } : null;
 }
 
 /** Seconds to the next group, or null when no more will come. */
@@ -52,7 +58,8 @@ function spawnGroup(world: World, p: PressureState): void {
   const origin = pickEdgeTile(world);
   if (!origin) return; // nowhere hidden to come from: try again next interval
   const [min, max] = p.cfg.groupSize;
-  const size = Math.min(world.rng.int(min, max), p.cfg.maxTotal - p.spawned);
+  const less = p.groups === 0 ? (p.firstSmaller ?? 0) : 0;
+  const size = Math.max(1, Math.min(world.rng.int(min, max) - less, p.cfg.maxTotal - p.spawned));
   const runners = Math.floor(size * PRESSURE.runnerShare);
   const goal = loudestRecent(world) ?? randomStreetTile(world) ?? world.map.spawn;
   const tiles = nearestWalkableTiles(world.map, origin, size).filter((t) => !squadSees(world, tileCenter(t)));

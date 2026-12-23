@@ -33,6 +33,11 @@ export function reinforcementDelayBonus(base: Pick<BaseState, 'modules'>): numbe
   return pick(MODULE_EFFECTS.watchpostDelaySec, moduleLevel(base, 'watchpost'));
 }
 
+/** Zombies fewer in the first reinforcement group (Watchpost L3). */
+export function firstGroupSmaller(base: Pick<BaseState, 'modules'>): number {
+  return pick(MODULE_EFFECTS.watchpostFirstGroupSmaller, moduleLevel(base, 'watchpost'));
+}
+
 /** Extra camp rest heal share (Infirmary), added to RUN.campRestHealPct. */
 export function campHealBonus(base: Pick<BaseState, 'modules'>): number {
   return pick(MODULE_EFFECTS.infirmaryCampHealBonus, moduleLevel(base, 'infirmary'));
