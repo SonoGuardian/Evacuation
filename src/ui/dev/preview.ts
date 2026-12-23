@@ -15,6 +15,9 @@ import { unitBoard } from './unitBoard';
 import { shelterBoard } from './shelterBoard';
 import { debriefFixture, shelterFixture } from './shelterFixtures';
 import { showShelter } from '../base/shelterHub';
+import { openStorage } from '../base/storageScreen';
+import { useSandboxBase } from '../base/baseStore';
+import { storageFixture } from './storageFixtures';
 import { showProvision } from '../base/provisionScreen';
 
 /**
@@ -86,6 +89,13 @@ export const PREVIEW_SCREENS: Record<string, Render> = {
     return true;
   },
   /** Shelter hub (TASK 13g): `fixture=start` or `built`. Read-only. */
+  storage: (root, fixture) => {
+    const base = storageFixture(fixture);
+    useSandboxBase(base);
+    showShelter({ root, menu: noop('menu'), prepare: noop('prepare'), runActive: false, preview: base });
+    openStorage({ base: () => base, dispatch: () => false });
+    return true;
+  },
   shelter: (root, fixture) => {
     showShelter({ root, menu: noop('menu'), prepare: noop('prepare'), runActive: false, preview: shelterFixture(fixture) });
     return true;

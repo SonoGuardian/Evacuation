@@ -39,6 +39,7 @@ export function loadUiSettings(): UiSettings {
     for (const k of ['reduceMotion', 'confirmAbandon', 'noiseRings', 'vibrateOnCasualty', 'highContrast', 'devTools', 'barkLog', 'shelterAnimations', 'shelterListView'] as const) {
       if (typeof saved[k] === 'boolean') s[k] = saved[k] as boolean;
     }
+    if (Array.isArray(saved.pinnedResources)) s.pinnedResources = saved.pinnedResources.filter((x): x is string => typeof x === 'string');
   } catch {
     // defaults
   }

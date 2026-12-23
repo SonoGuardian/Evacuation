@@ -18,15 +18,23 @@ export interface StockItem {
   cap: number;
   /** At or above 80% of the cap. */
   nearCap: boolean;
+  /** Pinned in Storage (TASK 15d): listed first and marked. */
+  pinned: boolean;
 }
 
-export function stockStrip(base: BaseState): StockItem[] {
+export function stockStrip(base: BaseState, pinned: readonly string[] = []): StockItem[] {
   const caps = stockCaps(base);
-  return RESOURCES.map((r) => {
+  const items = RESOURCES.map((r) => {
     const amount = Math.max(0, Math.floor(base.stock[r.id] ?? 0));
     const cap = caps[r.id];
-    return { id: r.id, icon: r.icon as IconName, label: t.resources[r.labelKey].short, amount, cap, nearCap: cap > 0 && amount >= cap * 0.8 };
+    return { id: r.id, icon: r.icon as IconName, label: t.resources[r.labelKey].short, amount, cap, nearCap: cap > 0 && amount >= cap * 0.8, pinned: pinned.includes(r.id) };
   });
+  return [...items.filter((x) => x.pinned), ...items.filter((x) => !x.pinned)];
+}
+
+/** Toggle a pin; order of the other pins is kept. */
+export function togglePin(pinned: readonly string[], id: string): string[] {
+  return pinned.includes(id) ? pinned.filter((x) => x !== id) : [...pinned, id];
 }
 
 export interface CostChip {

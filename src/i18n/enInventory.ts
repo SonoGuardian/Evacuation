@@ -2,7 +2,7 @@
 export const enInventory = {
   categories: {
     ammo: 'Ammo', medical: 'Medical', material: 'Materials', food: 'Food', intel: 'Intel',
-    body: 'Body armor', weaponMod: 'Weapon mod', feet: 'Footwear', utility: 'Utility', weapon: 'Weapon', head: 'Head',
+    body: 'Body armor', weaponMod: 'Weapon mod', feet: 'Footwear', utility: 'Utility', weapon: 'Weapon', head: 'Head', gear: 'Gear',
   } as Record<string, string>,
   slots: {
     head: 'Head', body: 'Body', weapon: 'Weapon', weaponModA: 'Weapon mod 1', weaponModB: 'Weapon mod 2', feet: 'Feet', utilityA: 'Utility 1', utilityB: 'Utility 2',
@@ -54,6 +54,24 @@ export const enInventory = {
   },
   moveN: { title: (name: string) => `Move ${name}`, one: '1', half: 'Half', all: 'All', confirm: (n: number) => `Move ${n}`, amount: 'Amount' },
   history: { undo: 'Undo', redo: 'Redo' },
+  storage: {
+    title: 'Storage',
+    total: (kg: string) => `Stored: ${kg} kg (no weight limit at the base)`,
+    filters: { all: 'All', ammo: 'Ammo', medical: 'Medical', material: 'Materials', food: 'Food', intel: 'Intel', gear: 'Gear' } as Record<string, string>,
+    sortLabel: 'Sort',
+    sorts: { category: 'By category', fullest: 'Fullest first', heaviest: 'Heaviest first' } as Record<string, string>,
+    nearCap: 'Near cap',
+    of: (n: number, cap: number) => `${n} / ${cap}`,
+    pin: 'Pin to shelter strip',
+    unpin: 'Unpin',
+    pinned: 'Pinned',
+    empty: 'Storage is empty. Bring materials home from expeditions.',
+    gearEmpty: 'No spare gear. Craft it in the Workshop or find it on expeditions.',
+    needsModule: (name: string, level: number, n: number) => `${name} L${level} needs ${n}`,
+    needsRecipe: (name: string, n: number) => `${name} needs ${n}`,
+    open: 'Storage',
+    openFor: (name: string) => `Open storage at ${name}`,
+  },
   pickHint: 'Tap an item, then tap where it should go. Double tap moves it to the best place. Esc cancels.',
   cancelPick: 'Cancel',
 };

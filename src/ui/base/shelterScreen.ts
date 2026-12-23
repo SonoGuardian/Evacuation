@@ -17,6 +17,8 @@ import { toast } from '../components/toast';
 import { el } from '../dom';
 import { resourceList } from '../resourceText';
 import { loadUiSettings } from '../settings';
+import { openStorage } from './storageScreen';
+import type { ResourceId } from '../../data/resources';
 import { stockStrip as stockVM } from '../viewmodels/shelterVM';
 import { loadBase, saveBase } from './baseStore';
 import { actionFx } from './shelterFxPlan';
@@ -72,6 +74,7 @@ export function showShelterView(host: ShelterHost & { scene: ShelterSceneControl
     refresh();
     return true;
   };
+  const storage = (focus?: ResourceId) => openStorage({ base: () => loadBase().base, dispatch, pinsChanged: refresh }, focus);
 
   const floatSpent = (spent: Partial<Record<string, number>>) => {
     const text = resourceList(Object.fromEntries(Object.entries(spent).map(([k, v]) => [k, v])) as never);
@@ -97,6 +100,7 @@ export function showShelterView(host: ShelterHost & { scene: ShelterSceneControl
     if (cell.moduleId) {
       markSeen(cell.moduleId);
       refresh();
+      if (cell.moduleId === 'storage') return storage();
       openModule(base, cell.moduleId, dispatch);
     }
   };
@@ -121,10 +125,11 @@ export function showShelterView(host: ShelterHost & { scene: ShelterSceneControl
     const H = t.base.hub;
     const head = el('div', 'shelter-head');
     head.append(el('h1', '', H.title), chip(H.ep(base.expansionPoints), 'ep', base.expansionPoints > 0 ? 'accent' : 'default', H.epHint));
-    top.replaceChildren(head, stockStrip(stockVM(base)));
+    top.replaceChildren(head, stockStrip(stockVM(base, loadUiSettings().pinnedResources), storage));
     const prepare = uiButton({ label: H.prepare, description: H.prepareHint, icon: 'shelter', variant: 'primary', disabled: host.runActive, onPress: hatch });
     const tools = el('div', 'ui-actions shelter-tools');
     tools.append(
+      uiButton({ label: t.inv.storage.open, icon: 'cache', onPress: () => storage() }).el,
       uiButton({ label: H.armory, icon: 'cache', description: H.armoryCount(base.armory.length), onPress: () => openArmory(base) }).el,
       uiButton({ label: H.workshop, icon: 'hammer', onPress: () => openWorkshop(base, dispatch) }).el,
       uiButton({ label: H.records, icon: 'help', onPress: () => openRecords(base) }).el,

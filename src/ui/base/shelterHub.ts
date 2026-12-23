@@ -1,3 +1,4 @@
+import type { ResourceId } from '../../data/resources';
 import { loadUiSettings, saveUiSettings } from '../settings';
 import { type ShelterSceneControl, showShelterView } from './shelterScreen';
 import { replaceKeepingScroll } from './keepScroll';
@@ -14,6 +15,7 @@ import { DEV_TOOLS } from '../../data/dev';
 import { type DevBaseAction, applyDevBaseAction } from '../../sim/base/dev';
 import { confirmDialog } from '../components/confirmDialog';
 import { costRow, pips, stockStrip } from './shelterParts';
+import { openStorage } from './storageScreen';
 import { openArmory, openBarracks, openBuild, openModule, openRecords, openWorkshop } from './shelterSheets';
 
 export interface ShelterHost {
@@ -87,7 +89,8 @@ function hubScreen(base: BaseState, host: ShelterHost, dispatch: ShelterDispatch
   const box = el('div', 'menu-box shelter-box');
   const head = el('div', 'shelter-head');
   head.append(el('h1', '', H.title), chip(H.ep(base.expansionPoints), 'ep', base.expansionPoints > 0 ? 'accent' : 'default', H.epHint));
-  box.append(head, el('p', 'menu-subtitle', H.subtitle), sectionTitle(H.stock), stockStrip(stockVM(base)));
+  const storage = (focus?: ResourceId) => openStorage({ base: () => (host.preview ? base : loadBase().base), dispatch, pinsChanged: () => showShelter(host) }, focus);
+  box.append(head, el('p', 'menu-subtitle', H.subtitle), sectionTitle(H.stock), stockStrip(stockVM(base, loadUiSettings().pinnedResources), storage));
   box.append(sectionTitle(H.modules));
   const grid = el('div', 'shelter-grid');
   for (const c of slotCards(base)) grid.append(slotCard(base, c, dispatch));
@@ -96,6 +99,7 @@ function hubScreen(base: BaseState, host: ShelterHost, dispatch: ShelterDispatch
   const prepare = uiButton({ label: H.prepare, description: H.prepareHint, icon: 'shelter', variant: 'primary', disabled: host.runActive, onPress: host.prepare });
   const tools = el('div', 'ui-actions shelter-tools');
   tools.append(
+    uiButton({ label: t.inv.storage.open, icon: 'cache', onPress: () => storage() }).el,
     uiButton({ label: H.armory, icon: 'cache', state: H.armoryCount(base.armory.length), onPress: () => openArmory(base) }).el,
     uiButton({ label: H.workshop, icon: 'hammer', onPress: () => openWorkshop(base, dispatch) }).el,
     uiButton({ label: H.barracks, icon: 'soldier', onPress: () => openBarracks(base) }).el,

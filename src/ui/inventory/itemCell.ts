@@ -16,7 +16,7 @@ export function itemCellEl(c: CellVM, size: 'md' | 'sm' = 'md'): HTMLButtonEleme
   if (c.state === 'selected') b.setAttribute('aria-pressed', 'true');
   if (c.reason) b.title = c.reason;
   if (c.icon) b.append(icon(c.icon, 'icon inv-cell__icon'));
-  if (c.count !== null && c.count > 1) {
+  if (c.count !== null && (c.count > 1 || c.stack)) {
     const n = document.createElement('span');
     n.className = 'inv-cell__count';
     n.textContent = String(c.count);

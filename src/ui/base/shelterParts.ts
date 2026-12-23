@@ -17,14 +17,22 @@ export function costRow(cost: readonly CostChip[]): HTMLElement {
 }
 
 /** Stock strip: icon, amount / cap, near-cap marker. */
-export function stockStrip(items: readonly StockItem[]): HTMLElement {
+export function stockStrip(items: readonly StockItem[], open?: (id: StockItem['id']) => void): HTMLElement {
   const strip = el('ul', 'shelter-stock');
   strip.setAttribute('aria-label', t.base.hub.stock);
   for (const s of items) {
-    const li = el('li', `shelter-stock__item${s.nearCap ? ' is-near-cap' : ''}`);
+    const li = el('li', `shelter-stock__item${s.nearCap ? ' is-near-cap' : ''}${s.pinned ? ' is-pinned' : ''}`);
+    const inner = open ? el('button', 'shelter-stock__btn') : li;
+    if (open && inner instanceof HTMLButtonElement) {
+      inner.type = 'button';
+      inner.setAttribute('aria-label', `${t.inv.storage.openFor(s.label)}: ${s.amount}/${s.cap}${s.nearCap ? `, ${t.base.hub.nearCap}` : ''}${s.pinned ? `, ${t.inv.storage.pinned}` : ''}`);
+      inner.addEventListener('click', () => open(s.id));
+      li.append(inner);
+    }
     li.title = s.nearCap ? `${s.label}: ${t.base.hub.nearCap}` : s.label;
-    li.append(icon(s.icon), el('span', 'shelter-stock__label', s.label), el('span', 'num', `${s.amount}/${s.cap}`));
-    if (s.nearCap) li.append(el('span', 'shelter-stock__flag', '!'));
+    if (s.pinned) inner.append(icon('flag', 'icon shelter-stock__pin'));
+    inner.append(icon(s.icon), el('span', 'shelter-stock__label', s.label), el('span', 'num', `${s.amount}/${s.cap}`));
+    if (s.nearCap) inner.append(el('span', 'shelter-stock__flag', '!'));
     strip.append(li);
   }
   return strip;

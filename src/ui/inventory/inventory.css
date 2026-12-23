@@ -45,3 +45,24 @@
 .inv-move { display: grid; gap: var(--s-3); }
 .inv-move__step { display: flex; align-items: center; justify-content: center; gap: var(--s-3); }
 .inv-move__n { min-width: 3ch; text-align: center; font-size: 22px; font-variant-numeric: tabular-nums; }
+
+/* Storage screen (TASK 15d). */
+.ui-sheet.ui-sheet--wide { width: 100%; max-height: 94dvh; }
+@media (min-width: 720px) and (min-height: 480px) {
+  .ui-sheet.ui-sheet--wide { width: min(1080px, 96vw); }
+}
+.storage { display: grid; gap: var(--s-4); }
+.storage__main { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
+.storage__detail:empty { display: none; }
+@media (min-width: 760px) {
+  .storage { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+  .storage__detail { position: sticky; top: 0; padding: var(--s-3); border: 1px solid var(--border); border-radius: var(--r-2); background: var(--surface-2); }
+  .storage__detail:empty { display: block; }
+}
+.storage__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.storage__head p { margin: 0; }
+.storage__filters { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.storage__filters .ui-btn { flex: 0 0 auto; }
+.storage__sec { display: grid; gap: var(--s-2); }
+.storage__sec-title { display: flex; align-items: center; gap: var(--s-2); margin: var(--s-2) 0 0; font-size: 16px; }
+.storage__amount { display: inline-flex; align-items: center; gap: var(--s-1); font-variant-numeric: tabular-nums; text-transform: none; letter-spacing: 0; }

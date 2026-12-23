@@ -1234,3 +1234,11 @@ Summary of the main choices (details per step below):
 - The two models mirror the sim rules and never replace them: Prepare (`planModel`) reuses `checkPlan` and `planEquip`, so stock, spare cap, ammo class and overload give the same answers as the provisioning screen; an overloaded plan is refused only when the move adds weight. During a run (`runModel`) moves become the existing `ShiftMags` / `Equip` / `Unequip` actions; there is no base location and medkits stay in the squad pack.
 - Drag and drop uses pointer events with a ghost; the drop target is found under the pointer. Every drag has a tap alternative (tap to pick, tap to place) and double tap quick-moves to the best place for the current soldier.
 - Undo/redo keeps 20 steps per screen session (`History`), reset when the screen closes.
+
+### 15d
+- Storage opens as a large sheet (full height on phones, two columns on wide screens with details on the right), from the hub button "Storage", the Storage room in the cross-section and every stock chip (focused on that resource). The Storage room no longer opens the module sheet directly; the screen has a "Storage Ln" button for upgrades.
+- Cells per resource = `ceil(cap / stackSize)`. If stock is above the cap (a cap can only drop through dev tools), extra cells are added rather than hiding stock. Stack sizes are display data in `src/data/itemDisplay.ts` (ammo 4, medkits 2, scrap 5, parts 4, rations 5, intel 5): small numbers keep one resource to one or two rows on a phone.
+- "Needed for" lists the next level of every module whose cost uses the resource (also modules not built yet: their build cost) and every recipe open right now. Closed recipes are left out so the list matches what the player can do.
+- Pins live in UI settings (`pinnedResources`). The shelter strip always shows every resource; pinned ones come first with a flag icon and an accent border.
+- Gear has no cap (as asked): the section shows 12 cells and grows one cell per item.
+- The "Equip…" action is wired by the Gear screen (15e); the Storage screen only shows it when a gear hook is given.

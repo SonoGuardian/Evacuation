@@ -126,3 +126,14 @@
 .flow-step.is-done { border-color: var(--success); border-bottom-style: double; }
 .flow-step__label, .flow-step__btn { display: flex; align-items: center; min-height: 44px; padding: 0 var(--s-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .flow-step__btn { width: 100%; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* Stock chips open Storage (TASK 15d). */
+.shelter-stock__item:has(> .shelter-stock__btn) { padding: 0; }
+.shelter-stock__btn {
+  display: flex; align-items: center; gap: inherit; width: 100%; min-height: 44px; padding: var(--s-1) var(--s-3);
+  background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: inherit;
+}
+.shelter-stock__btn:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 1px; }
+.shelter-view .shelter-stock__btn { min-height: 44px; padding: 2px var(--s-2); gap: var(--s-1); }
+.shelter-stock__item.is-pinned { border-color: var(--accent); }
+.shelter-stock__pin { width: 12px; height: 12px; color: var(--accent); }

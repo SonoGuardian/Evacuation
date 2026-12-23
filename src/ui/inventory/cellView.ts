@@ -20,6 +20,8 @@ export interface CellVM {
   label: string;
   state: CellState;
   reason?: string;
+  /** Storage stacks always show their count, even 1. */
+  stack?: boolean;
 }
 
 export function locKey(l: Loc): string {
