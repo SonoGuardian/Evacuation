@@ -93,7 +93,7 @@
   background: linear-gradient(to top, rgba(10, 11, 12, 0.96), rgba(10, 11, 12, 0.84));
 }
 .shelter-view .shelter-head h1 { font-size: var(--fs-title, 1.2rem); margin: 0; letter-spacing: 0.2em; text-transform: uppercase; }
-.shelter-view .shelter-stock { display: flex; flex-wrap: nowrap; gap: var(--s-1); overflow-x: auto; scrollbar-width: none; }
+.shelter-view .shelter-stock { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .shelter-view .shelter-stock__item { min-height: 30px; padding: 2px var(--s-2); gap: var(--s-1); flex: 0 0 auto; }
 .shelter-view .shelter-stock__label { display: none; }
 .shelter-view .shelter-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
