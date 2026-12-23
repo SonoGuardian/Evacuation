@@ -154,7 +154,6 @@ export const enBase = {
   },
   provision: {
     title: 'Prepare expedition',
-    steps: ['Squad', 'Loadout', 'Review'],
     next: 'Next',
     back: 'Back',
     start: 'Start expedition',
@@ -179,7 +178,6 @@ export const enBase = {
     free: (kg: number) => `Free for loot: ${kg} kg`,
     medkitsLine: (n: number) => `Medkits ${n}`,
     rations: (need: number, have: number) => `Rations: ${need} of ${have} (-${need})`,
-    reviewTitle: 'Before you go',
     takes: 'Taken from the stock',
     errors: {
       empty: 'Choose at least one soldier.',

@@ -1206,3 +1206,11 @@ Summary of the main choices (details per step below):
 - [ ] Fixtures fresh / mid / full / nearcap / locked / night / rain look right; `?screen=shelterboard` shows every room x level x stage.
 - [ ] Keyboard: arrows move the focus frame, Enter opens; the hidden list reads every room.
 - [ ] Frame rate on a real mid-range phone (not checked headless).
+
+## TASK 15
+
+### 15a
+- Audit in `docs/ui-audit-2.md`. The expedition stepper (`Squad -> Loadout -> Map -> Briefing`) is a pure view-model (`flowVM.ts`) plus one component used on Prepare, the run map and Briefing.
+- The old Review step of Prepare is folded into Loadout (Start is on Loadout; the stock "takes" list is a collapsible block there; the readiness checklist from 15f replaces the rest). Fewer steps, and the stepper matches the spec's four steps.
+- Once the expedition started, Squad and Loadout show as done and are not tappable: the base already paid, so going back there would destroy committed state.
+- The spec names `.tsx` files; the project has no JSX/React (plain DOM components, CLAUDE.md: no new dependencies), so the screens are `.ts` modules with the same names in kebab/camel case.

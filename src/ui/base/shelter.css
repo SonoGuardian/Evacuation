@@ -31,10 +31,6 @@
 .shelter-sheet { display: flex; flex-direction: column; gap: var(--s-2); }
 .shelter-option { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3); }
 
-.shelter-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s-2); }
-.shelter-steps li { flex: 1; padding: var(--s-1) var(--s-2); border-bottom: 3px solid var(--border); color: var(--text-secondary); font-size: var(--fs-small); }
-.shelter-steps li.is-current { border-color: var(--accent); color: var(--text-primary); }
-.shelter-steps li.is-done { border-color: var(--success); }
 .shelter-summary {
   position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); padding: var(--s-3);
   border: 1px solid var(--border-strong); border-radius: var(--r-2); background: var(--surface-2);
@@ -122,3 +118,11 @@
   to { transform: translateY(-28px); opacity: 0; }
 }
 .reduce-motion .shelter-spend { animation: none; }
+
+/* Expedition stepper (TASK 15a) */
+.flow-steps ol { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s-1); }
+.flow-step { flex: 1; min-width: 0; display: flex; border-bottom: 3px solid var(--border); font-size: var(--fs-small); color: var(--text-secondary); }
+.flow-step.is-current { border-color: var(--accent); color: var(--text-primary); font-weight: 600; }
+.flow-step.is-done { border-color: var(--success); border-bottom-style: double; }
+.flow-step__label, .flow-step__btn { display: flex; align-items: center; min-height: 44px; padding: 0 var(--s-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flow-step__btn { width: 100%; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }

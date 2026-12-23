@@ -7,6 +7,7 @@ import { enBase } from './enBase';
 import { enHelp } from './enHelp';
 import { enReport } from './enReport';
 import { enRun } from './enRun';
+import { enFlow } from './enFlow';
 import type { WeaponId } from '../data/weapons';
 import type { LogEventType } from '../data/events';
 import { enBarks } from './enBarks';
@@ -24,6 +25,7 @@ export const en = {
   base: enBase,
   report: enReport,
   help: enHelp,
+  flow: enFlow,
   title: 'Evacuation',
   loading: 'Loading…',
   menu: {

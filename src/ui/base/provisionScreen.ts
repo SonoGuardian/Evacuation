@@ -16,6 +16,7 @@ import { loadSquadPrefs } from '../squadPrefs';
 import { provisionSummary } from '../viewmodels/provisionVM';
 import { loadBase, saveBase } from './baseStore';
 import { loadBar, openPlanGear } from './provisionGear';
+import { flowStepper } from '../components/flowStepper';
 
 export interface ProvisionHost {
   root: HTMLElement;
@@ -42,11 +43,10 @@ export function showProvision(host: ProvisionHost): void {
     const P = t.base.provision;
     const root = el('div', 'main-menu shelter');
     const box = el('div', 'menu-box shelter-box');
-    box.append(el('h1', '', P.title), stepper(step));
+    box.append(el('h1', '', P.title), flowStepper(step === 0 ? 'squad' : 'loadout', (to) => go(to === 'squad' ? 0 : 1)));
     const s = provisionSummary(base, plan);
     if (step === 0) squadStep(box);
     if (step === 1) loadoutStep(box);
-    if (step === 2) reviewStep(box);
     const summary = el('div', 'shelter-summary');
     summary.append(el('strong', 'num', s.loadText), el('span', 'num', s.freeText), el('span', 'num', s.medkitsText), el('span', 'num', s.rationsText));
     box.append(summary);
@@ -54,7 +54,7 @@ export function showProvision(host: ProvisionHost): void {
     for (const w of s.warnings) box.append(el('p', 'shelter-warning', w));
     const nav = el('div', 'ui-actions shelter-nav');
     nav.append(uiButton({ label: step === 0 ? P.cancel : P.back, onPress: () => (step === 0 ? host.cancel() : go(step - 1)) }).el);
-    if (step < 2) nav.append(uiButton({ label: P.next, variant: 'primary', disabled: plan.soldiers.length === 0, onPress: () => go(step + 1) }).el);
+    if (step < 1) nav.append(uiButton({ label: P.next, variant: 'primary', disabled: plan.soldiers.length === 0, onPress: () => go(step + 1) }).el);
     else nav.append(uiButton({ label: P.start, variant: 'primary', disabled: !s.canStart, onPress: start }).el);
     box.append(nav);
     root.append(box);
@@ -136,17 +136,19 @@ export function showProvision(host: ProvisionHost): void {
       pack.append(stepperRow(P.extraMags(t.soldier.items[w][0]), plan.pack[id] ?? 0, 0, base.stock[id], (v) => setPlan({ ...plan, pack: { ...plan.pack, [id]: v } })));
     }
     box.append(pack);
+    takesList(box);
   }
 
-  function reviewStep(box: HTMLElement): void {
+  /** What the expedition takes from the stock (the old Review step, folded into Loadout in TASK 15a). */
+  function takesList(box: HTMLElement): void {
     const P = t.base.provision;
     const s = provisionSummary(base, plan);
-    box.append(sectionTitle(P.reviewTitle));
-    for (const r of s.soldiers) box.append(el('p', '', `${r.name}: ${r.kg} / ${r.cap} kg, ${r.levelLabel}`));
-    box.append(sectionTitle(P.takes));
+    const d = el('details', 'shelter-takes-box');
+    d.append(el('summary', '', P.takes));
     const list = el('ul', 'shelter-takes');
     for (const x of s.takes) list.append(el('li', 'num', `${x.amount} ${t.resources[x.id].short}`));
-    box.append(list);
+    d.append(list);
+    box.append(d);
   }
 
   function start(): void {
@@ -157,12 +159,6 @@ export function showProvision(host: ProvisionHost): void {
   }
 
   render(false);
-}
-
-function stepper(step: number): HTMLElement {
-  const ol = el('ol', 'shelter-steps');
-  t.base.provision.steps.forEach((name, i) => ol.append(el('li', i === step ? 'is-current' : i < step ? 'is-done' : '', name)));
-  return ol;
 }
 
 /** Label with − value + (44 px targets). */
