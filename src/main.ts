@@ -9,6 +9,7 @@ import { activePack } from './data/art';
 import { setLoadedPack, setLoadedUnitSheets } from './render/art/active';
 import { logCoverage } from './render/art/coverage';
 import { loadArtPack, loadUnitSheets } from './render/art/loader';
+import { loadShelterArt } from './render/shelter/shelterArt';
 
 document.title = t.title;
 const hud = document.getElementById('hud');
@@ -27,7 +28,7 @@ if (hud && menu && !preview) {
   loading.className = 'boot-loading';
   loading.textContent = t.loading;
   menu.replaceChildren(loading);
-  void Promise.all([loadArtPack(), loadUnitSheets()]).then(([pack, unitSheets]) => {
+  void Promise.all([loadArtPack(), loadUnitSheets(), loadShelterArt()]).then(([pack, unitSheets]) => {
     setLoadedPack(pack);
     setLoadedUnitSheets(unitSheets);
     if (import.meta.env.DEV) logCoverage(activePack());

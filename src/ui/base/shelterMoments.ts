@@ -1,6 +1,6 @@
 import { t } from '../../i18n/en';
 import { shouldAnimate } from '../../render/shelter/ambientMath';
-import { FALLBACK_ONLY } from '../../render/shelter/roomPainter';
+import { shelterArt } from '../../render/shelter/shelterArt';
 import { DISPLAY_PREFS } from '../../render/displayPrefs';
 import type { ModuleId } from '../../data/modules';
 import type { RunState } from '../../sim/run/types';
@@ -9,7 +9,7 @@ import { loadBase } from './baseStore';
 import { departureParams, returnParams } from './shelterFxPlan';
 import type { ShelterSceneControl } from './shelterScreen';
 import { buildShelterView } from './shelterView';
-import { viewCtx } from './shelterViewPrefs';
+import { SHELTER_DEV, viewCtx } from './shelterViewPrefs';
 
 /**
  * Departure and return (TASK 14e): the shelter scene alone (no chrome), one short skippable moment,
@@ -35,7 +35,7 @@ function moment(control: ShelterSceneControl, root: HTMLElement, play: (fx: impo
     insets: () => ({ top: 0, bottom: 0 }),
     names: (id) => t.base.modules[id as ModuleId]?.name ?? id,
     animate: () => shouldAnimate({ shelterAnimations: loadUiSettings().shelterAnimations, reduceMotion: DISPLAY_PREFS.reduceMotion }),
-    art: () => FALLBACK_ONLY,
+    art: () => shelterArt(SHELTER_DEV.fallbackArt),
     onCell: () => undefined,
     onHatch: () => undefined,
     onBadge: () => undefined,

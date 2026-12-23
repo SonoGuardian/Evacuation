@@ -2,7 +2,7 @@ import { MODULES, type ModuleId } from '../../data/modules';
 import { SHELTER_LAYOUT } from '../../data/shelterLayout';
 import { t } from '../../i18n/en';
 import type { ShelterFx } from '../../render/shelter/fx';
-import { FALLBACK_ONLY } from '../../render/shelter/roomPainter';
+import { shelterArt } from '../../render/shelter/shelterArt';
 import type { ShelterSceneDeps } from '../../render/shelter/ShelterScene';
 import { shouldAnimate } from '../../render/shelter/ambientMath';
 import { DISPLAY_PREFS } from '../../render/displayPrefs';
@@ -164,7 +164,7 @@ export function showShelterView(host: ShelterHost & { scene: ShelterSceneControl
     insets: () => ({ top: top.getBoundingClientRect().height, bottom: bottom.getBoundingClientRect().height }),
     names: name,
     animate: () => shouldAnimate({ shelterAnimations: loadUiSettings().shelterAnimations, reduceMotion: DISPLAY_PREFS.reduceMotion }),
-    art: () => (SHELTER_DEV.fallbackArt ? FALLBACK_ONLY : FALLBACK_ONLY),
+    art: () => shelterArt(SHELTER_DEV.fallbackArt),
     onCell: openCell,
     onHatch: hatch,
     onBadge: openBadge,

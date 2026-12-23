@@ -1188,3 +1188,8 @@ Summary of the main choices (details per step below):
   A won run with EP makes the next rubble cell glow once.
 - Spent resources float up from the stock strip as "−6 Scrap, 2 Parts" (DOM; no motion under reduced
   motion). No audio assets; there are no sound hooks to call yet.
+
+### 14g
+- Shelter art keys are generated from the room data (`shelterArtKeys()`), so adding a prop adds its key; there is no hand-kept key list to drift.
+- No shelter pack exists, so `ACTIVE_SHELTER_PACK = null` and everything is procedural. A pack maps keys to sheet rects; missing keys fall back per key. Surface, figures, fx, badges and the ghost state are fallback-only for now (animated or text-like, cheaper in code).
+- The shelter art board bakes rooms straight to canvases (no Phaser), so it loads instantly and screenshots are exact.

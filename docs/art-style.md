@@ -106,6 +106,45 @@ canvas renders at the device pixel ratio up to 2.
 - **Adding a zombie type:** add it to `src/data/zombies.ts`, give it a `UNIT_KIND_DEFS` entry and a
   variant count, and (optionally) a mapping.
 
+## Shelter (TASK 14)
+
+The shelter is a **side-on cross-section** (an "ant farm"), not top-down like the map. It is its own
+style layer: a pack for the shelter never has to match the map tiles, only itself.
+
+- **Perspective:** flat side view, floor line at the bottom of each room, light from ceiling lamps.
+  No isometric depth; props stand on `FLOOR_Y` (112 of 128) or hang from the back wall.
+- **Cell size:** 192 x 128 logical px per room, 10 px rock between rooms, 44 px elevator shaft,
+  150 px surface strip, 26 px soil band. Rooms are baked to textures at 2x / 1.5x / 1x by zoom.
+- **Palette:** `src/render/shelter/shelterPalette.ts` (`SP`): warm concrete walls (#3a3530),
+  dark floor (#2a2420), rust and olive accents, paper for maps and notes. Unbuilt cells are bare
+  concrete; locked cells are rock with a faint outline (the next one shows a pickaxe mark).
+- **Lighting:** one warm lamp per built room (flickers slightly when animations are on), cold blue
+  light at night on the surface, a warm lamp over the hatch.
+- **Signature silhouettes:** every module must read at the smallest zoom (96 css px per cell) by
+  one shape: Command post map table, Storage crate stacks, Workshop bench with a vice, Barracks
+  bunk beds, Infirmary cots, Pantry shelves of cans and jars, Watchpost ladder and periscope tube.
+- **Figures:** light capsules with a dark rim so they read on dark walls; no faces.
+
+### Shelter art keys
+
+All keys come from `shelterArtKeys()` in `src/data/art/shelterPack.ts`; the art board
+`?screen=shelterboard` lists them and draws every room x level x dressing stage, the states, the
+surface at three times of day, and the badges. A pack maps keys to rects on its sheets
+(`ShelterPackMapping`) and is set in `ACTIVE_SHELTER_PACK`; any key it leaves out is drawn
+procedurally. Keys marked fallback-only (surface layers, figures, fx, badges, the ghost state) are
+always drawn in code for now. Budget: 600 KB for shelter sheets, pages <= 2048 x 2048.
+
+| Priority | What | Count |
+|---|---|---|
+| P0 | room backdrops, empty / locked states, surface layers | 13 |
+| P1 | Command post and Storage props and dressing | 41 |
+| P2 | other module props and dressing | 81 |
+| P3 | figures, fx, badges (fallback-only) | 24 |
+
+To add a module room: give it props per level in `ROOMS` in `src/data/shelterRooms.ts` (optional
+dressing in `DRESSING`), add a drawer to `propDrawers.ts` if it uses a new shape, and check it on
+the shelter art board. The keys follow automatically.
+
 ## Kinds still drawn procedurally
 All of them, for now: no map pack and no character pack has been added yet. The art board, the unit
 board and the dev-console coverage table list them.

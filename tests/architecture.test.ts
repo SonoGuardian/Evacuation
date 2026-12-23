@@ -26,4 +26,12 @@ describe('architecture', () => {
       expect(src).not.toMatch(/\.issue\(/);
     });
   }
+
+  for (const file of files('src/render/shelter')) {
+    it(`${file} reads only the shelter view-model, never the sim`, () => {
+      const src = readFileSync(file, 'utf8');
+      expect(src).not.toMatch(/from ['"][./]*sim\//);
+      expect(src).not.toMatch(/import \{[^}]*\} from ['"]\.\.\/\.\.\/ui\//);
+    });
+  }
 });

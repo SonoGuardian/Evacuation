@@ -11,6 +11,7 @@ import { MISSION_FIXTURES, type MissionFixture } from './missionFixtures';
 import { missionEndScreen } from '../missionEnd/missionEndScreen';
 import { artBoard } from './artBoard';
 import { unitBoard } from './unitBoard';
+import { shelterBoard } from './shelterBoard';
 import { debriefFixture, shelterFixture } from './shelterFixtures';
 import { showShelter } from '../base/shelterHub';
 import { showProvision } from '../base/provisionScreen';
@@ -39,6 +40,10 @@ export const PREVIEW_SCREENS: Record<string, Render> = {
   },
   unitboard: (root) => {
     unitBoard(root);
+    return true;
+  },
+  shelterboard: (root) => {
+    shelterBoard(root);
     return true;
   },
   missionEnd: (root, fixture) => {
